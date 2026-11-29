@@ -4,6 +4,7 @@ import { query } from '../db';
 import { authMiddleware, AuthRequest, generateToken } from '../middleware/auth';
 import { normalizeEmail } from '../lib/normalize';
 import { langFromRequest, t } from '../lib/i18n';
+import { profileUpdate } from '../lib/profile';
 
 const router = Router();
 
@@ -197,43 +198,15 @@ router.post('/refresh', authMiddleware, async (req: AuthRequest, res) => {
 router.put('/profile', authMiddleware, async (req: AuthRequest, res) => {
     const lang = langFromRequest(req);
     try {
-        const { name, avatar_url } = req.body as { name?: unknown; avatar_url?: unknown };
-
-        const fields: string[] = [];
-        const values: unknown[] = [];
-        let idx = 1;
-
-        if (typeof name === 'string') {
-            const cleaned = name.trim();
-            if (cleaned.length === 0 || cleaned.length > 255) {
-                return res.status(400).json({ success: false, error: 'Invalid name' });
-            }
-            fields.push(`name = $${idx++}`);
-            values.push(cleaned);
+        const update = profileUpdate(req.body, lang);
+        if ('error' in update) {
+            return res.status(400).json({ success: false, error: update.error });
         }
-
-        if (avatar_url === null) {
-            fields.push(`avatar_url = $${idx++}`);
-            values.push(null);
-        } else if (typeof avatar_url === 'string') {
-            // Accept only data-URL images and cap the size (~1.5 MB of base64).
-            if (!/^data:image\/(png|jpeg|jpg|webp|gif);base64,/.test(avatar_url)) {
-                return res.status(400).json({ success: false, error: 'Invalid image format' });
-            }
-            if (avatar_url.length > 1_500_000) {
-                return res.status(400).json({ success: false, error: t(lang, 'auth.imageTooLarge') });
-            }
-            fields.push(`avatar_url = $${idx++}`);
-            values.push(avatar_url);
-        }
-
-        if (fields.length === 0) {
-            return res.status(400).json({ success: false, error: 'No changes provided' });
-        }
+        const { fields, values } = update;
 
         values.push(req.userId);
         const result = await query(
-            `UPDATE users SET ${fields.join(', ')} WHERE id = $${idx} RETURNING ${USER_FIELDS}`,
+            `UPDATE users SET ${fields.join(', ')} WHERE id = $${values.length} RETURNING ${USER_FIELDS}`,
             values
         );
 

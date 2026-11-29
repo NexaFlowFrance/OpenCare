@@ -5,6 +5,7 @@ import { authMiddleware, AuthRequest } from '../middleware/auth';
 import { circleMiddleware, requireAdmin, CircleRequest } from '../middleware/circle';
 import { broadcastToCircle } from '../lib/broadcaster';
 import { langFromRequest, t } from '../lib/i18n';
+import { profileUpdate } from '../lib/profile';
 import { withPublicSettings, validateSettingsPatch, mergeCircleSettings, inheritedSettings } from '../lib/circleSettings';
 
 const router = Router();
@@ -434,6 +435,40 @@ router.put('/:circleId/members/:memberId', circleMiddleware, requireAdmin, async
         res.json({ success: true, data: result.rows[0] });
     } catch (error) {
         console.error('Update member error:', error);
+        res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+});
+
+// Edit a member's name or photo (admin), with the same rules as PUT /api/auth/profile.
+// The profile belongs to the account, so it changes in every circle of that member.
+// Email and password stay with the person: setting the email would hand over the account.
+router.put('/:circleId/members/:memberId/profile', circleMiddleware, requireAdmin, async (req: CircleRequest, res: Response) => {
+    const lang = langFromRequest(req);
+    try {
+        if (!UUID_RE.test(req.params.memberId)) {
+            return res.status(404).json({ success: false, error: 'Member not found' });
+        }
+        const update = profileUpdate(req.body, lang);
+        if ('error' in update) {
+            return res.status(400).json({ success: false, error: update.error });
+        }
+        const { fields, values } = update;
+
+        values.push(req.params.memberId, req.circleId);
+        const result = await query(
+            `UPDATE users SET ${fields.join(', ')}
+             WHERE id = (SELECT user_id FROM circle_members WHERE id = $${values.length - 1} AND circle_id = $${values.length})
+             RETURNING id, name, avatar_url`,
+            values
+        );
+        if (result.rows.length === 0) {
+            return res.status(404).json({ success: false, error: 'Member not found' });
+        }
+
+        await broadcastToCircle(req.circleId!, { type: 'update', entity: 'circle', action: 'updated' });
+        res.json({ success: true, data: result.rows[0] });
+    } catch (error) {
+        console.error('Update member profile error:', error);
         res.status(500).json({ success: false, error: 'Internal server error' });
     }
 });

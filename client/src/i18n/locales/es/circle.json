@@ -68,7 +68,11 @@
     "leave": "Salir del círculo",
     "leaveTitle": "Salir del círculo",
     "leaveConfirm": "Ya no tendrá acceso a la información de este círculo. Un administrador tendrá que invitarle de nuevo para volver.",
-    "left": "Ha salido del círculo"
+    "left": "Ha salido del círculo",
+    "editProfile": "Editar el perfil",
+    "profileTitle": "Perfil del miembro",
+    "profileHint": "El nombre y la foto son los de la cuenta: cambian en todos los círculos de esta persona. La dirección de correo y la contraseña siguen siendo suyas.",
+    "profileSaved": "Perfil actualizado"
   },
   "invites": {
     "title": "Invitaciones",
