@@ -29,6 +29,7 @@ import KioskDevicesCard from '../components/app/KioskDevicesCard';
 import EscalationCard from '../components/app/EscalationCard';
 import RegionSettingsCard from '../components/app/RegionSettingsCard';
 import { refreshAiStatus } from '../lib/aiStatus';
+import { avatarDataUrl } from '../lib/avatar';
 import { aiErrorKey } from '../components/app/MagicInput';
 
 // Per-circle import: counts keyed by table name (journal_entries, vitals...).
@@ -403,43 +404,14 @@ const Settings: React.FC = () => {
         }
     };
 
-    // Resize/compress the selected image client-side to keep the stored data URL small.
     const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (avatarInputRef.current) avatarInputRef.current.value = '';
         if (!file) return;
-        if (!file.type.startsWith('image/')) {
-            setAvatarError(t('settings:errors.avatarImage'));
-            return;
-        }
         setAvatarError('');
         setAvatarLoading(true);
         try {
-            const dataUrl = await new Promise<string>((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result as string);
-                reader.onerror = () => reject(new Error(t('settings:errors.avatarRead')));
-                reader.readAsDataURL(file);
-            });
-            const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-                const image = new Image();
-                image.onload = () => resolve(image);
-                image.onerror = () => reject(new Error(t('settings:errors.avatarInvalid')));
-                image.src = dataUrl;
-            });
-            const size = 256;
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            if (!ctx) throw new Error(t('settings:errors.avatarCanvas'));
-            // Cover-crop to a square.
-            const min = Math.min(img.width, img.height);
-            const sx = (img.width - min) / 2;
-            const sy = (img.height - min) / 2;
-            ctx.drawImage(img, sx, sy, min, min, 0, 0, size, size);
-            const compressed = canvas.toDataURL('image/jpeg', 0.85);
-            await updateProfile({ avatar_url: compressed });
+            await updateProfile({ avatar_url: await avatarDataUrl(file) });
         } catch (err) {
             setAvatarError(err instanceof Error ? err.message : t('settings:errors.avatarUpdate'));
         } finally {

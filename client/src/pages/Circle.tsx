@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import {
-    Copy, Link2, Unlink, LogOut, Mail, Plus, RotateCcw, Ban, Trash2, UserMinus, KeyRound,
+    Copy, Link2, Unlink, LogOut, Mail, Plus, RotateCcw, Ban, Trash2, UserMinus, KeyRound, Pencil, Camera,
 } from 'lucide-react';
 import { api } from '../lib/api';
+import { avatarDataUrl } from '../lib/avatar';
 import { useAuth } from '../contexts/AuthContext';
 import { useCircle, CircleRole } from '../contexts/CircleContext';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
@@ -300,6 +301,13 @@ const Circle: React.FC = () => {
     const [linkSaving, setLinkSaving] = useState(false);
     const [createdLinkUrl, setCreatedLinkUrl] = useState<string | null>(null);
 
+    // Member profile (name + photo) edited by an administrator
+    const [profileMember, setProfileMember] = useState<Member | null>(null);
+    const [profileName, setProfileName] = useState('');
+    const [profileAvatar, setProfileAvatar] = useState<string | null>(null);
+    const [profileSaving, setProfileSaving] = useState(false);
+    const profileFileRef = useRef<HTMLInputElement>(null);
+
     // Confirmations
     const [memberToRemove, setMemberToRemove] = useState<Member | null>(null);
     const [leaveOpen, setLeaveOpen] = useState(false);
@@ -403,6 +411,46 @@ const Circle: React.FC = () => {
             await refreshCircles();
         } catch (error) {
             onError(error);
+        }
+    };
+
+    const openMemberProfile = (member: Member) => {
+        setProfileMember(member);
+        setProfileName(member.name);
+        setProfileAvatar(member.avatar_url);
+    };
+
+    const pickMemberPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (profileFileRef.current) profileFileRef.current.value = '';
+        if (!file) return;
+        try {
+            setProfileAvatar(await avatarDataUrl(file));
+        } catch (error) {
+            onError(error);
+        }
+    };
+
+    const saveMemberProfile = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!circleId || !profileMember) return;
+        const changes: { name?: string; avatar_url?: string | null } = {};
+        if (profileName.trim() !== profileMember.name) changes.name = profileName.trim();
+        if (profileAvatar !== profileMember.avatar_url) changes.avatar_url = profileAvatar;
+        if (Object.keys(changes).length === 0) {
+            setProfileMember(null);
+            return;
+        }
+        setProfileSaving(true);
+        try {
+            await api.put(`/api/circles/${circleId}/members/${profileMember.id}/profile`, changes);
+            setProfileMember(null);
+            showToast({ title: t('circle:members.profileSaved') });
+            await loadAll();
+        } catch (error) {
+            onError(error);
+        } finally {
+            setProfileSaving(false);
         }
     };
 
@@ -723,6 +771,18 @@ const Circle: React.FC = () => {
                                             options={roleOptions}
                                             className="h-11 w-44 md:h-10"
                                         />
+                                        {!isSelf && (
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-11 w-11 text-muted-foreground md:h-10 md:w-10"
+                                                aria-label={`${t('circle:members.editProfile')}: ${member.name}`}
+                                                title={t('circle:members.editProfile')}
+                                                onClick={() => openMemberProfile(member)}
+                                            >
+                                                <Pencil className="h-4 w-4" />
+                                            </Button>
+                                        )}
                                         {!isSelf && (
                                             <Button
                                                 variant="ghost"
@@ -1223,6 +1283,54 @@ const Circle: React.FC = () => {
                             </Button>
                             <Button type="submit" disabled={linkSaving || !linkName.trim()}>
                                 {linkSaving ? t('common:states.saving') : t('circle:links.submit')}
+                            </Button>
+                        </div>
+                    </form>
+                )}
+            </Dialog>
+
+            {/* Dialog: profil d'un membre (nom et photo), administrateur seulement */}
+            <Dialog
+                open={profileMember !== null}
+                onOpenChange={(open) => { if (!open) setProfileMember(null); }}
+                title={t('circle:members.profileTitle')}
+                description={t('circle:members.profileHint')}
+            >
+                {profileMember && (
+                    <form onSubmit={(e) => void saveMemberProfile(e)} className="space-y-4">
+                        <div className="flex flex-wrap items-center gap-3">
+                            <MemberAvatar member={{ ...profileMember, name: profileName, avatar_url: profileAvatar }} />
+                            <input
+                                ref={profileFileRef}
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) => void pickMemberPhoto(e)}
+                            />
+                            <Button type="button" variant="secondary" size="sm" onClick={() => profileFileRef.current?.click()}>
+                                <Camera className="mr-2 h-4 w-4" />
+                                {profileAvatar ? t('settings:profile.change') : t('settings:profile.choose')}
+                            </Button>
+                            {profileAvatar && (
+                                <Button type="button" variant="ghost" size="sm" onClick={() => setProfileAvatar(null)}>
+                                    <Trash2 className="mr-2 h-4 w-4" />
+                                    {t('settings:profile.remove')}
+                                </Button>
+                            )}
+                        </div>
+                        <Input
+                            label={t('settings:profile.name')}
+                            value={profileName}
+                            onChange={(e) => setProfileName(e.target.value)}
+                            maxLength={255}
+                            required
+                        />
+                        <div className="flex justify-end gap-2 pt-2">
+                            <Button type="button" variant="ghost" onClick={() => setProfileMember(null)}>
+                                {t('common:actions.cancel')}
+                            </Button>
+                            <Button type="submit" disabled={profileSaving || !profileName.trim()}>
+                                {profileSaving ? t('common:states.saving') : t('settings:profile.save')}
                             </Button>
                         </div>
                     </form>

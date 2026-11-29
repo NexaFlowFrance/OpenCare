@@ -994,6 +994,12 @@ async function route(method: string, path: string, q: Record<string, string>, bo
                 }
                 if (method === 'DELETE') { removeFrom(target.members, seg[4]); return ok({}); }
             }
+            if (seg[3] === 'members' && seg[5] === 'profile' && seg.length === 6 && method === 'PUT') {
+                const patch: Json = {};
+                if (typeof body.name === 'string' && body.name.trim()) patch.name = body.name.trim();
+                if ('avatar_url' in body) patch.avatar_url = body.avatar_url ?? null;
+                return ok(updateIn(target.members, seg[4], patch));
+            }
             if (seg[3] === 'recipient') {
                 if (method === 'GET') return ok(target.recipient);
                 if (method === 'PUT') {

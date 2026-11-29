@@ -68,7 +68,11 @@
     "leave": "Quitter le cercle",
     "leaveTitle": "Quitter le cercle",
     "leaveConfirm": "Vous n'aurez plus accès aux informations de ce cercle. Un administrateur devra vous inviter de nouveau pour y revenir.",
-    "left": "Vous avez quitté le cercle"
+    "left": "Vous avez quitté le cercle",
+    "editProfile": "Modifier le profil",
+    "profileTitle": "Profil du membre",
+    "profileHint": "Le nom et la photo sont ceux du compte : ils changent dans tous les cercles de cette personne. L'adresse e-mail et le mot de passe restent les siens.",
+    "profileSaved": "Profil mis à jour"
   },
   "invites": {
     "title": "Invitations",
