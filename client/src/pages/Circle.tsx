@@ -42,6 +42,8 @@ interface Member {
     name: string;
     email: string;
     avatar_url: string | null;
+    /** The name and photo are the account's: editable only by an admin of each of the member's circles. */
+    profile_editable?: boolean;
 }
 
 interface CircleDetail {
@@ -771,7 +773,7 @@ const Circle: React.FC = () => {
                                             options={roleOptions}
                                             className="h-11 w-44 md:h-10"
                                         />
-                                        {!isSelf && (
+                                        {!isSelf && member.profile_editable && (
                                             <Button
                                                 variant="ghost"
                                                 size="icon"

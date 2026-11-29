@@ -917,7 +917,9 @@ async function route(method: string, path: string, q: Record<string, string>, bo
         const target = circleById(seg[2]);
         if (target) {
             if (seg.length === 3 && method === 'GET') {
-                return ok({ circle: circleRow(target), recipient: target.recipient, members: target.members, my_role: target.role });
+                // The demo circles share no member with a circle the visitor does not manage.
+                const members = target.members.map((m: Json) => ({ ...m, profile_editable: target.role === 'admin' && m.user_id !== store.user.id }));
+                return ok({ circle: circleRow(target), recipient: target.recipient, members, my_role: target.role });
             }
             if (seg.length === 3 && method === 'PUT') {
                 if (typeof body.name === 'string' && body.name.trim()) target.name = body.name.trim();

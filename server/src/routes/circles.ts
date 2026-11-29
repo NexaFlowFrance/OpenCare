@@ -5,7 +5,8 @@ import { authMiddleware, AuthRequest } from '../middleware/auth';
 import { circleMiddleware, requireAdmin, CircleRequest } from '../middleware/circle';
 import { broadcastToCircle } from '../lib/broadcaster';
 import { langFromRequest, t } from '../lib/i18n';
-import { profileUpdate } from '../lib/profile';
+import { profileUpdate, canEditMemberProfile } from '../lib/profile';
+import type { Membership } from '../lib/resetRelay';
 import { withPublicSettings, validateSettingsPatch, mergeCircleSettings, inheritedSettings } from '../lib/circleSettings';
 
 const router = Router();
@@ -147,6 +148,17 @@ router.post('/', async (req: AuthRequest, res: Response) => {
     }
 });
 
+// Memberships of every circle the given people belong to (rule in lib/profile).
+const membershipsAroundUsers = async (userIds: string[]): Promise<Membership[]> => {
+    if (userIds.length === 0) return [];
+    const result = await query(
+        `SELECT user_id, circle_id, role FROM circle_members
+         WHERE circle_id IN (SELECT circle_id FROM circle_members WHERE user_id = ANY($1::uuid[]))`,
+        [userIds]
+    );
+    return result.rows as Membership[];
+};
+
 // Circle detail: circle + recipient + members
 router.get('/:circleId', circleMiddleware, async (req: CircleRequest, res: Response) => {
     try {
@@ -168,12 +180,20 @@ router.get('/:circleId', circleMiddleware, async (req: CircleRequest, res: Respo
             return res.status(404).json({ success: false, error: 'Circle not found' });
         }
 
+        // profile_editable: the "Edit profile" button, only where lib/profile allows it.
+        const isAdmin = req.circleRole === 'admin';
+        const around = isAdmin ? await membershipsAroundUsers(membersResult.rows.map((m) => m.user_id)) : [];
+        const members = membersResult.rows.map((m) => ({
+            ...m,
+            profile_editable: isAdmin && canEditMemberProfile(around, req.userId!, m.user_id),
+        }));
+
         res.json({
             success: true,
             data: {
                 circle: withPublicSettings(circleResult.rows[0]),
                 recipient: recipientResult.rows[0] ?? null,
-                members: membersResult.rows,
+                members,
                 my_role: req.circleRole,
             },
         });
@@ -440,7 +460,8 @@ router.put('/:circleId/members/:memberId', circleMiddleware, requireAdmin, async
 });
 
 // Edit a member's name or photo (admin), with the same rules as PUT /api/auth/profile.
-// The profile belongs to the account, so it changes in every circle of that member.
+// The profile belongs to the account, so it changes in every circle of that member:
+// only an admin of each of those circles may change it (lib/profile).
 // Email and password stay with the person: setting the email would hand over the account.
 router.put('/:circleId/members/:memberId/profile', circleMiddleware, requireAdmin, async (req: CircleRequest, res: Response) => {
     const lang = langFromRequest(req);
@@ -448,24 +469,34 @@ router.put('/:circleId/members/:memberId/profile', circleMiddleware, requireAdmi
         if (!UUID_RE.test(req.params.memberId)) {
             return res.status(404).json({ success: false, error: 'Member not found' });
         }
+        const memberResult = await query(
+            'SELECT user_id FROM circle_members WHERE id = $1 AND circle_id = $2',
+            [req.params.memberId, req.circleId]
+        );
+        const targetUserId: string | undefined = memberResult.rows[0]?.user_id;
+        if (!targetUserId) {
+            return res.status(404).json({ success: false, error: 'Member not found' });
+        }
+        const memberships = await membershipsAroundUsers([targetUserId]);
+        if (!canEditMemberProfile(memberships, req.userId!, targetUserId)) {
+            return res.status(403).json({ success: false, error: t(lang, 'circles.profileOtherCircles') });
+        }
+
         const update = profileUpdate(req.body, lang);
         if ('error' in update) {
             return res.status(400).json({ success: false, error: update.error });
         }
         const { fields, values } = update;
 
-        values.push(req.params.memberId, req.circleId);
+        values.push(targetUserId);
         const result = await query(
-            `UPDATE users SET ${fields.join(', ')}
-             WHERE id = (SELECT user_id FROM circle_members WHERE id = $${values.length - 1} AND circle_id = $${values.length})
-             RETURNING id, name, avatar_url`,
+            `UPDATE users SET ${fields.join(', ')} WHERE id = $${values.length} RETURNING id, name, avatar_url`,
             values
         );
-        if (result.rows.length === 0) {
-            return res.status(404).json({ success: false, error: 'Member not found' });
-        }
 
-        await broadcastToCircle(req.circleId!, { type: 'update', entity: 'circle', action: 'updated' });
+        // The new name shows in each of the member's circles.
+        const circleIds = new Set(memberships.filter((m) => m.user_id === targetUserId).map((m) => m.circle_id));
+        await Promise.all([...circleIds].map((id) => broadcastToCircle(id, { type: 'update', entity: 'circle', action: 'updated' })));
         res.json({ success: true, data: result.rows[0] });
     } catch (error) {
         console.error('Update member profile error:', error);

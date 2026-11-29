@@ -1,4 +1,17 @@
 import { Lang, t } from './i18n';
+import { relayAdminIds, type Membership } from './resetRelay';
+
+/**
+ * Le nom et la photo sont ceux du compte : ils changent dans TOUS les cercles
+ * de la personne. L'admin d'un seul cercle partage ne doit pas pouvoir la
+ * renommer, ou lui donner le visage de quelqu'un d'autre, dans des cercles ou
+ * il n'a aucun role. Meme regle que pour relayer un lien de reinitialisation
+ * (lib/resetRelay) : il faut etre admin de chacun de ses cercles.
+ * `memberships` : les adhesions de tous les cercles dont la personne est membre.
+ */
+export function canEditMemberProfile(memberships: Membership[], requesterId: string, targetUserId: string): boolean {
+    return requesterId !== targetUserId && relayAdminIds(memberships, targetUserId).includes(requesterId);
+}
 
 /**
  * Nom et photo d'un compte, tels qu'une requete les change. Partage par

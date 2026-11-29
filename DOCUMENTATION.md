@@ -107,7 +107,7 @@ Toutes les routes (sauf mention contraire) exigent un JWT (`Authorization: Beare
 - `GET / POST /api/circles` : lister ses cercles, créer un cercle.
 - `GET / PUT / DELETE /api/circles/:circleId` : détail, réglages, suppression (admin).
 - `PUT / DELETE /api/circles/:circleId/members/:memberId` : rôle, couleur, retrait d'un membre.
-- `PUT /api/circles/:circleId/members/:memberId/profile` : nom et photo d'un membre (admin). Mêmes règles que `PUT /api/auth/profile` ; l'e-mail et le mot de passe restent à la personne.
+- `PUT /api/circles/:circleId/members/:memberId/profile` : nom et photo d'un membre. Mêmes règles que `PUT /api/auth/profile` ; l'e-mail et le mot de passe restent à la personne. Le nom et la photo valent pour tous ses cercles : il faut être administrateur de chacun d'eux (403 sinon), et `GET /api/circles/:circleId` l'indique pour chaque membre (`profile_editable`).
 - `GET / PUT /api/circles/:circleId/recipient` : profil du proche (identité, médecin traitant, allergies, antécédents, directives anticipées...).
 
 ### Invitations (`/api/invites`)

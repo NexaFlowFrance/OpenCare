@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { profileUpdate } from '../../server/src/lib/profile';
+import { profileUpdate, canEditMemberProfile } from '../../server/src/lib/profile';
 
 /**
  * Memes regles pour la personne (PUT /api/auth/profile) et pour un
@@ -34,5 +34,36 @@ describe('profileUpdate', () => {
     it('ignore les autres champs et refuse une requete sans changement', () => {
         expect(profileUpdate({ email: 'x@example.com', role: 'admin' }, 'fr')).toEqual({ error: 'No changes provided' });
         expect(profileUpdate(undefined, 'fr')).toEqual({ error: 'No changes provided' });
+    });
+});
+
+/**
+ * Le nom et la photo valent pour tous les cercles de la personne : seul un
+ * admin de chacun d'eux peut les changer.
+ */
+describe('canEditMemberProfile', () => {
+    const m = (user_id: string, circle_id: string, role = 'family') => ({ user_id, circle_id, role });
+
+    it('autorise l admin du seul cercle de la personne', () => {
+        expect(canEditMemberProfile([m('admin', 'A', 'admin'), m('aide', 'A')], 'admin', 'aide')).toBe(true);
+    });
+
+    it('refuse l admin d un seul des cercles de la personne', () => {
+        const memberships = [m('admin', 'A', 'admin'), m('aide', 'A'), m('aide', 'B'), m('other', 'B', 'admin')];
+        expect(canEditMemberProfile(memberships, 'admin', 'aide')).toBe(false);
+    });
+
+    it('refuse un simple membre de l autre cercle', () => {
+        const memberships = [m('admin', 'A', 'admin'), m('aide', 'A'), m('aide', 'B'), m('admin', 'B')];
+        expect(canEditMemberProfile(memberships, 'admin', 'aide')).toBe(false);
+    });
+
+    it('autorise l admin de tous les cercles de la personne', () => {
+        const memberships = [m('admin', 'A', 'admin'), m('aide', 'A'), m('aide', 'B'), m('admin', 'B', 'admin')];
+        expect(canEditMemberProfile(memberships, 'admin', 'aide')).toBe(true);
+    });
+
+    it('ne passe pas par cette route pour son propre profil', () => {
+        expect(canEditMemberProfile([m('admin', 'A', 'admin')], 'admin', 'admin')).toBe(false);
     });
 });
