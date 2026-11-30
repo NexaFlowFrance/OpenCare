@@ -11,7 +11,7 @@ import { EmptyState } from '../components/app';
 import { cn } from '../lib/utils';
 
 // Catégories normalisées côté serveur (tasks.ts: TASK_CATEGORIES)
-const TASK_CATEGORIES = ['shopping', 'pharmacy', 'laundry', 'admin', 'transport', 'other'] as const;
+const TASK_CATEGORIES = ['shopping', 'pharmacy', 'laundry', 'admin', 'transport', 'home_maintenance', 'other'] as const;
 
 // Valeurs historiques de frequency / priority (stockées telles quelles en base)
 const FREQUENCY_VALUES = ['Une fois', 'Quotidien', 'Hebdomadaire', 'Mensuel', 'Annuel'] as const;

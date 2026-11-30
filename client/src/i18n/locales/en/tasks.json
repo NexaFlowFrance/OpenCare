@@ -10,6 +10,7 @@
     "laundry": "Laundry",
     "admin": "Paperwork",
     "transport": "Transport",
+    "home_maintenance": "Home maintenance",
     "other": "Other"
   },
   "frequencies": {
