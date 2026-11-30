@@ -535,7 +535,8 @@ const Kiosk: React.FC<KioskProps> = ({ device }) => {
     const widthClass = isPhone ? 'max-w-[640px]' : isFullscreen ? 'max-w-none' : 'max-w-[1400px]';
 
     return (
-        <div className="relative min-h-screen font-kiosk" style={rootStyle}>
+        // overflow-x-clip : rien ne doit depasser la largeur de l'ecran, sinon l'iPad garde un zoom apres rotation.
+        <div className="relative min-h-screen overflow-x-clip font-kiosk" style={rootStyle}>
             <div className={cn('mx-auto flex min-h-screen w-full flex-col gap-4 px-4 pb-40 pt-3 sm:gap-5 sm:px-6 lg:px-8', widthClass)}>
                 {/* Barre du haut : marque, date, heure, plein ecran */}
                 <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2 sm:px-5" style={tile}>
@@ -744,7 +745,8 @@ const Kiosk: React.FC<KioskProps> = ({ device }) => {
                         );
                     })}
                 </div>
-                <div className={cn('grid gap-4 sm:gap-5', isPhone ? 'grid-cols-1' : 'lg:grid-cols-2')}>
+                {/* grid-cols-1 borne la colonne a l'ecran : sans elle, un long texte elargit la page en portrait et l'iPad reste zoome. */}
+                <div className={cn('grid gap-4 sm:gap-5', isPhone ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-2')}>
                     <section className="rounded-3xl p-5 sm:p-6" style={{ backgroundColor: C.blueSoft, border: `1px solid ${C.border}` }}>
                         <h2 className="mb-4 flex items-center gap-3" style={sectionTitle(C.blueDark)}>
                             <Users className="h-8 w-8 shrink-0" aria-hidden="true" />
