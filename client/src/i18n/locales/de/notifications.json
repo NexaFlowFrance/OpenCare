@@ -1,0 +1,17 @@
+{
+  "title": "Benachrichtigungen",
+  "markAll": "Alle als gelesen markieren",
+  "empty": "Keine Benachrichtigungen",
+  "manage": "Benachrichtigungen verwalten →",
+  "timeAgo": {
+    "justNow": "Gerade eben",
+    "minutes": "Vor {{count}} Min.",
+    "hours": "Vor {{count}} Std.",
+    "days": "Vor {{count}} T."
+  },
+  "push": {
+    "unsupported": "Dieser Browser unterstützt keine Push-Benachrichtigungen.",
+    "denied": "Keine Berechtigung für Benachrichtigungen",
+    "noVapid": "VAPID-Schlüssel nicht verfügbar"
+  }
+}

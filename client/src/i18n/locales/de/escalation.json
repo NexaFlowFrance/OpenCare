@@ -1,0 +1,28 @@
+{
+  "title": "Erinnerungen und Eskalation",
+  "subtitle": "Legen Sie fest, wer wann benachrichtigt wird, wenn eine Einnahme überfällig ist oder die betreute Person um Hilfe bittet.",
+  "enabled": "Eskalation aktivieren",
+  "enabledHint": "Bei deaktivierter Eskalation löst eine überfällige Einnahme keine Benachrichtigung aus. Die Schaltfläche „Ich brauche Hilfe“ benachrichtigt weiterhin den gesamten Pflegekreis.",
+  "minutes": "min",
+  "medication": {
+    "title": "Überfällige Einnahmen",
+    "patient": "Betreute Person am Kiosk erinnern nach",
+    "primary": "Zuständige Betreuungspersonen benachrichtigen nach",
+    "secondary": "Stellvertretende Betreuungspersonen benachrichtigen nach",
+    "off": "Mit 0 deaktivieren Sie den jeweiligen Schritt. Nach vier Stunden gilt die Einnahme als verpasst und die Eskalation endet."
+  },
+  "help": {
+    "title": "Schaltfläche „Ich brauche Hilfe“",
+    "immediate": "Die zuständigen Betreuungspersonen werden sofort benachrichtigt.",
+    "ack": "Stellvertretende Betreuungspersonen benachrichtigen, wenn nach dieser Zeit noch niemand die Hilfeanfrage übernommen hat"
+  },
+  "primary": "Zuständige Betreuungspersonen",
+  "primaryHint": "Ohne Auswahl werden die Administratoren des Pflegekreises benachrichtigt.",
+  "secondary": "Stellvertretende Betreuungspersonen",
+  "secondaryHint": "Ohne Auswahl werden die Mitglieder mit der Rolle „Familie“ benachrichtigt.",
+  "saved": "Regeln gespeichert.",
+  "errors": {
+    "load": "Die Eskalationsregeln konnten nicht geladen werden.",
+    "save": "Die Eskalationsregeln konnten nicht gespeichert werden."
+  }
+}

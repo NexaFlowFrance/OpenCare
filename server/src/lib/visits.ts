@@ -1,7 +1,7 @@
 import { query } from '../db';
 import { createNotification } from './notifications';
 import { broadcastToCircle } from './broadcaster';
-import { pick, pickLang, type Lang } from './i18n';
+import { isGerman, pick, pickLang, textLang, type TextLang, type Lang } from './i18n';
 
 /**
  * Visites declarees en mode Kiosk : arrivee, note de passage, depart.
@@ -15,16 +15,18 @@ export type VisitorType = typeof VISITOR_TYPES[number];
 /** Les professionnels peuvent laisser une note et confirmer les medicaments. */
 export const PROFESSIONAL_VISITOR_TYPES: VisitorType[] = ['caregiver', 'nurse', 'doctor'];
 
-const TYPE_LABELS: Record<Lang, Record<VisitorType, string>> = {
+const TYPE_LABELS: Record<TextLang, Record<VisitorType, string>> = {
     fr: { family: 'famille', friend: 'ami ou voisin', caregiver: 'aide à domicile', nurse: 'infirmier(ère)', doctor: 'médecin', other: 'visiteur' },
     en: { family: 'family', friend: 'friend or neighbor', caregiver: 'home aide', nurse: 'nurse', doctor: 'doctor', other: 'visitor' },
     es: { family: 'familia', friend: 'amigo o vecino', caregiver: 'auxiliar a domicilio', nurse: 'enfermero/a', doctor: 'médico', other: 'visitante' },
+    de: { family: "Familie", friend: "Freund oder Nachbar", caregiver: "Haushilfe", nurse: "Pflegefachperson", doctor: "Arztpraxis", other: "Besucher" },
 };
 
 const fmtTime = (d: Date, lang: Lang): string => pick(lang, {
     fr: `${d.getHours()} h${d.getMinutes() > 0 ? ` ${String(d.getMinutes()).padStart(2, '0')}` : ''}`,
     en: d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
     es: `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`,
+    de: d.toLocaleTimeString(lang === 'de-CH' ? 'de-CH' : 'de-DE', { hour: '2-digit', minute: '2-digit' }),
 });
 
 /** "a las 10:30", ou "a la 1:30" : l'article espagnol suit l'heure. */
@@ -47,11 +49,15 @@ export interface VisitRow {
 }
 
 export function journalContent(visit: { visitor_name: string; visitor_type: VisitorType; checked_in_at: Date; checked_out_at?: Date | null }, lang: Lang, recipientName: string): string {
-    const type = TYPE_LABELS[lang][visit.visitor_type];
+    const type = TYPE_LABELS[textLang(lang)][visit.visitor_type];
     const arrived = fmtTime(visit.checked_in_at, lang);
     if (lang === 'es') {
         const base = `${visit.visitor_name} (${type}) llegó ${esAt(visit.checked_in_at)}${recipientName ? ` a casa de ${recipientName}` : ''}`;
         return visit.checked_out_at ? `${base}, se fue ${esAt(visit.checked_out_at)}` : base;
+    }
+    if (isGerman(lang)) {
+        const base = `${visit.visitor_name} (${type}) ist um ${arrived} Uhr${recipientName ? ` bei ${recipientName}` : ''} angekommen`;
+        return visit.checked_out_at ? `${base} und um ${fmtTime(visit.checked_out_at, lang)} Uhr gegangen` : base;
     }
     if (lang === 'en') {
         const base = `${visit.visitor_name} (${type}) checked in at ${arrived}${recipientName ? ` to see ${recipientName}` : ''}`;
@@ -104,7 +110,7 @@ export async function checkIn(input: {
     );
     await Promise.all((members.rows as Array<{ user_id: string; language: string }>).map((member) => {
         const lang = pickLang(member.language);
-        const type = TYPE_LABELS[lang][input.visitorType];
+        const type = TYPE_LABELS[textLang(lang)][input.visitorType];
         return createNotification({
             userId: member.user_id,
             circleId: input.circleId,
@@ -112,11 +118,13 @@ export async function checkIn(input: {
                 fr: `${input.visitorName} est arrivé(e)`,
                 en: `${input.visitorName} checked in`,
                 es: `${input.visitorName} ha llegado`,
+                de: `${input.visitorName} ist angekommen`,
             }),
             message: pick(lang, {
                 fr: `${input.visitorName} (${type}) est arrivé(e) à ${fmtTime(now, 'fr')}${recipientName ? ` chez ${recipientName}` : ''}.`,
                 en: `${input.visitorName} (${type}) checked in at ${fmtTime(now, 'en')}${recipientName ? ` to see ${recipientName}` : ''}.`,
                 es: `${input.visitorName} (${type}) ha llegado ${esAt(now)}${recipientName ? ` a casa de ${recipientName}` : ''}.`,
+                de: `${journalContent({ visitor_name: input.visitorName, visitor_type: input.visitorType, checked_in_at: now }, lang, recipientName)}.`,
             }),
             type: 'visitor_checkin',
             relatedId: row.id,

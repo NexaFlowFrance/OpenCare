@@ -112,7 +112,7 @@ class ApiClient {
             'Content-Type': 'application/json',
             // Langue courante de l'interface: le serveur en déduit la langue de
             // ses messages d'erreur (validation, tests d'intégration...).
-            'Accept-Language': i18n.language || 'fr',
+            'Accept-Language': i18n.resolvedLanguage || 'fr',
         };
 
         if (this.token) {
@@ -209,7 +209,7 @@ class ApiClient {
     async getBlob(endpoint: string): Promise<Blob> {
         if (IS_DEMO) throw new Error('Binary endpoints are not available in demo mode');
 
-        const headers: Record<string, string> = { 'Accept-Language': i18n.language || 'fr' };
+        const headers: Record<string, string> = { 'Accept-Language': i18n.resolvedLanguage || 'fr' };
         if (this.token) headers['Authorization'] = `Bearer ${this.token}`;
         if (this.circleId) headers['X-Circle-Id'] = this.circleId;
         const kioskToken = getKioskToken();

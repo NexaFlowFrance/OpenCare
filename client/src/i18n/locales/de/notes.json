@@ -1,0 +1,35 @@
+{
+  "title": "Familiennotizen",
+  "add": "Eine Notiz hinzufügen",
+  "addTitle": "Neue Kühlschranknotiz",
+  "placeholder": "Vergiss nicht deine Turntasche!",
+  "counter": "{{count}} / {{max}}",
+  "colorLabel": "Farbe",
+  "colors": {
+    "yellow": "Gelb",
+    "pink": "Rosa",
+    "blue": "Blau",
+    "green": "Grün",
+    "orange": "Orange"
+  },
+  "expiryLabel": "Sichtbar bis",
+  "expiry": {
+    "today": "Bis heute Abend",
+    "day": "24 Stunden",
+    "week": "1 Woche",
+    "never": "Ohne Ablaufdatum"
+  },
+  "submit": "Notiz anheften",
+  "cancel": "Abbrechen",
+  "delete": "Diese Notiz entfernen",
+  "deleted": "Notiz entfernt",
+  "added": "Notiz angeheftet",
+  "emptyHint": "Hinterlassen Sie eine Notiz für die Familie. Sie erscheint hier und am Kiosk.",
+  "by": "von {{name}}",
+  "age": {
+    "now": "Gerade eben",
+    "minutes": "Vor {{count}} Min.",
+    "hours": "Vor {{count}} Std.",
+    "days": "Vor {{count}} T."
+  }
+}

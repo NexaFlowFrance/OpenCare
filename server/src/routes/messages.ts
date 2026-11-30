@@ -1,3 +1,4 @@
+import { germanError } from '../lib/i18n';
 import { Router, Response } from 'express';
 import { query } from '../db';
 import { authMiddleware } from '../middleware/auth';
@@ -252,7 +253,7 @@ router.post('/', requireJournalWriter, async (req: CircleRequest, res: Response)
             return res.status(400).json({ success: false, error: 'Content is required' });
         }
         if (cleanContent.length > MAX_CONTENT_LENGTH) {
-            return res.status(400).json({ success: false, error: `Content must be at most ${MAX_CONTENT_LENGTH} characters` });
+            return res.status(400).json({ success: false, error: germanError(req, `Content must be at most ${MAX_CONTENT_LENGTH} characters`, `Der Inhalt darf höchstens ${MAX_CONTENT_LENGTH} Zeichen lang sein`) });
         }
 
         const cleanChannel = channel === undefined || channel === null ? 'circle' : channel;
@@ -277,7 +278,7 @@ router.post('/', requireJournalWriter, async (req: CircleRequest, res: Response)
         const cleanAttachments: Array<{ name: string; path: string; mime: string }> = [];
         if (attachments !== undefined && attachments !== null) {
             if (!Array.isArray(attachments) || attachments.length > MAX_ATTACHMENTS) {
-                return res.status(400).json({ success: false, error: `Attachments must be an array of at most ${MAX_ATTACHMENTS} files` });
+                return res.status(400).json({ success: false, error: germanError(req, `Attachments must be an array of at most ${MAX_ATTACHMENTS} files`, `Es sind höchstens ${MAX_ATTACHMENTS} Anhänge erlaubt`) });
             }
             for (const attachment of attachments) {
                 if (!attachment || typeof attachment !== 'object') {
@@ -347,7 +348,7 @@ router.put('/:id', async (req: CircleRequest, res: Response) => {
             return res.status(400).json({ success: false, error: 'Content is required' });
         }
         if (cleanContent.length > MAX_CONTENT_LENGTH) {
-            return res.status(400).json({ success: false, error: `Content must be at most ${MAX_CONTENT_LENGTH} characters` });
+            return res.status(400).json({ success: false, error: germanError(req, `Content must be at most ${MAX_CONTENT_LENGTH} characters`, `Der Inhalt darf höchstens ${MAX_CONTENT_LENGTH} Zeichen lang sein`) });
         }
 
         const result = await query(

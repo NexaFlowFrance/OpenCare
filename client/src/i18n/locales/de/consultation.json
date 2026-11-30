@@ -1,0 +1,70 @@
+{
+  "title": "Arzttermin vorbereiten",
+  "subtitle": "Druckbare Zusammenfassung für den Arzttermin mit wichtigen Ereignissen, Messwerten, laufenden Behandlungen und Fragen der Familie.",
+  "noCircle": "Wählen Sie einen Pflegekreis, um einen Arzttermin vorzubereiten.",
+  "error": "Das Dokument konnte nicht erstellt werden.",
+  "controls": {
+    "since": "Einträge seit",
+    "sinceHint": "Standard: die letzten 90 Tage.",
+    "questions": "Fragen der Familie",
+    "questionsPlaceholder": "Eine Frage pro Zeile. Zum Beispiel: sollte die Schmerzbehandlung angepasst werden?",
+    "print": "Drucken / PDF",
+    "preview": "Dokumentvorschau"
+  },
+  "doc": {
+    "title": "Unterlagen für den Arzttermin",
+    "patient": "Betreute Person",
+    "birthDate": "Geburtsdatum: {{date}}",
+    "generatedOn": "Erstellt am {{date}}",
+    "period": "Zeitraum: von {{from}} bis {{to}}",
+    "gp": "Hausarztpraxis: {{name}}",
+    "bloodType": "Blutgruppe: {{value}}",
+    "allergies": "Allergien: {{value}}",
+    "history": "Krankengeschichte: {{value}}",
+    "medications": "Aktuelle Behandlungen",
+    "medsName": "Arzneimittel",
+    "medsDosage": "Dosierung",
+    "medsSchedule": "Einnahmezeiten",
+    "medsInstructions": "Anweisungen",
+    "noMedications": "Keine aktive Behandlung.",
+    "intakes": "Einnahmen im gewählten Zeitraum",
+    "intakesSummary": "{{taken}} von {{scheduled}} geplanten Einnahmen bestätigt ({{percent}} %), {{skipped}} ausgelassen, {{missed}} verpasst.",
+    "noIntakes": "In diesem Zeitraum waren keine Einnahmen geplant.",
+    "missed": "Verpasste Einnahmen",
+    "vitals": "Messwerte",
+    "vitalsType": "Messwerttyp",
+    "vitalsFirst": "Erste Messung im Zeitraum",
+    "vitalsLast": "Letzte Messung",
+    "vitalsTrend": "Trend",
+    "vitalsCount_one": "{{count}} Messung",
+    "vitalsCount_other": "{{count}} Messungen",
+    "trend": {
+      "up": "steigend",
+      "down": "sinkend",
+      "stable": "stabil"
+    },
+    "noVitals": "In diesem Zeitraum wurden keine Messwerte erfasst.",
+    "highlights": "Wichtige Ereignisse",
+    "noHighlights": "Keine besonderen Ereignisse in diesem Zeitraum.",
+    "entryTypes": {
+      "visit": "Besuch",
+      "incident": "Vorfall",
+      "mood": "Stimmung"
+    },
+    "prescriptions": "Rezepte",
+    "renewalOn": "Zu erneuern am {{date}}",
+    "noRenewal": "Kein Erneuerungsdatum",
+    "questions": "Fragen der Familie",
+    "noQuestions": "Es wurden keine Fragen erfasst."
+  },
+  "vitalTypes": {
+    "weight": "Gewicht",
+    "bp": "Blutdruck",
+    "pain": "Schmerzen",
+    "mood": "Stimmung",
+    "temperature": "Temperatur",
+    "glucose": "Blutzucker",
+    "spo2": "Sauerstoffsättigung",
+    "heart_rate": "Herzfrequenz"
+  }
+}

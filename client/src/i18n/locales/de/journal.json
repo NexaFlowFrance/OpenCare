@@ -1,0 +1,100 @@
+{
+  "title": "Pflegetagebuch",
+  "subtitle": "Besuche, Beobachtungen und Messwerte im Pflegekreis",
+  "loading": "Pflegetagebuch wird geladen …",
+  "composer": {
+    "placeholder": "Beispiel: Gut gegessen, Blutdruck 130/80, gute Stimmung.",
+    "typeLabel": "Art des Eintrags",
+    "dateLabel": "Datum und Uhrzeit des Besuchs",
+    "addPhotos": "Fotos hinzufügen",
+    "photoHint": "{{current}} / {{max}} Fotos",
+    "removePhoto": "Entfernen Sie das Foto",
+    "publish": "Eintrag hinzufügen",
+    "publishing": "Eintrag wird gespeichert …",
+    "vitalTypeLabel": "Messwerttyp",
+    "valueWithUnit": "Wert ({{unit}})",
+    "systolicLabel": "Systolisch",
+    "diastolicLabel": "Diastolisch"
+  },
+  "types": {
+    "visit": "Besuch",
+    "note": "Notiz",
+    "vital": "Messwert",
+    "medication": "Medikament",
+    "incident": "Vorfall",
+    "mood": "Stimmung"
+  },
+  "vitalTypes": {
+    "weight": "Gewicht",
+    "bp": "Blutdruck",
+    "pain": "Schmerzen",
+    "mood": "Stimmung",
+    "temperature": "Temperatur",
+    "glucose": "Blutzucker",
+    "spo2": "Sauerstoffsättigung",
+    "heart_rate": "Herzfrequenz"
+  },
+  "vitalSummary": "{{label}}: {{measure}}",
+  "filters": {
+    "all": "Alle"
+  },
+  "days": {
+    "today": "Heute",
+    "yesterday": "Gestern"
+  },
+  "timeline": {
+    "loadMore": "Weitere Einträge laden",
+    "loadingMore": "Wird geladen …"
+  },
+  "photo": {
+    "title": "Foto:",
+    "alt": "Foto im Pflegetagebuch",
+    "open": "Foto öffnen"
+  },
+  "edit": {
+    "title": "Eintrag bearbeiten",
+    "contentLabel": "Text",
+    "dateLabel": "Datum und Uhrzeit"
+  },
+  "actions": {
+    "edit": "Eintrag bearbeiten",
+    "delete": "Eintrag löschen"
+  },
+  "empty": {
+    "title": "Noch keine Einträge",
+    "description": "Halten Sie einen Besuch, eine Beobachtung oder einen Messwert fest, damit alle im Pflegekreis informiert sind.",
+    "filtered": "Keine Einträge dieses Typs."
+  },
+  "confirmDelete": "Diesen Eintrag löschen?",
+  "voice": {
+    "record": "Diktieren",
+    "stop": "Aufnahme beenden",
+    "transcribing": "Aufnahme wird in Text umgewandelt …",
+    "autoFile": "Automatisch zuordnen",
+    "autoFiling": "Eintrag wird zugeordnet …",
+    "filedTitle": "Eintrag „{{type}}“ erstellt",
+    "filedShopping": "Artikel hinzugefügt: {{items}}",
+    "emptyTranscript": "In der Aufnahme wurde kein Text erkannt.",
+    "tooLong": "Die Aufnahme ist zu lang zum Hochladen.",
+    "micDeniedTitle": "Mikrofon nicht verfügbar",
+    "micDeniedBody": "Erlauben Sie Mikrofonzugriff, um eine Notiz zu diktieren.",
+    "notConfiguredTitle": "Spracheingabe nicht eingerichtet",
+    "notConfiguredBody": "Richten Sie auf der Seite „Integrationen“ die Spracherkennung mit Whisper ein, um Notizen zu diktieren.",
+    "transcribeError": "Die Aufnahme konnte nicht in Text umgewandelt werden.",
+    "fileError": "Die Notiz konnte nicht automatisch zugeordnet werden."
+  },
+  "toasts": {
+    "published": "Eintrag hinzugefügt",
+    "updated": "Eintrag aktualisiert",
+    "deleted": "Eintrag gelöscht"
+  },
+  "errors": {
+    "load": "Das Pflegetagebuch konnte nicht geladen werden.",
+    "publish": "Der Eintrag konnte nicht hinzugefügt werden.",
+    "update": "Der Eintrag konnte nicht aktualisiert werden.",
+    "delete": "Der Eintrag konnte nicht gelöscht werden.",
+    "valueRequired": "Geben Sie einen gültigen Zahlenwert ein.",
+    "photoTooLarge": "Das Foto ist nach der Kompression zu groß (1,5 MB max).",
+    "photoRead": "Das Bild konnte nicht gelesen werden."
+  }
+}

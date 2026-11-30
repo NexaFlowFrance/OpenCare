@@ -1,0 +1,8 @@
+{
+  "invites": {
+    "emailPlaceholder": "vorname.nachname@beispiel.ch"
+  },
+  "settings": {
+    "dangerHint": "Alle Daten des Pflegekreises werden dauerhaft gelöscht, einschliesslich Pflegetagebuch, Medikamenten, Dokumenten und Ausgaben."
+  }
+}

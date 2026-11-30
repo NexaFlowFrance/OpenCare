@@ -6,10 +6,16 @@ import type { Request } from 'express';
  * messages tels quels dans ses toasts : ils doivent donc suivre la langue de
  * l'utilisateur, et non rester en francais.
  */
-export type Lang = 'fr' | 'en' | 'es';
+export type TextLang = 'fr' | 'en' | 'es' | 'de';
+export type Lang = TextLang | 'de-CH';
+
+export const textLang = (lang: Lang): TextLang => lang === 'de-CH' ? 'de' : lang;
+export const isGerman = (lang: Lang): boolean => textLang(lang) === 'de';
+
+export const toSwissGerman = (text: string): string => text.replace(/\u00df/g, 'ss').replace(/\u1e9e/g, 'SS').replace(/(\d),(?=\d)/g, '$1.');
 
 /** Les langues de l'interface, dans l'ordre ou le client les propose. */
-export const LANGS: readonly Lang[] = ['fr', 'en', 'es'];
+export const LANGS: readonly Lang[] = ['fr', 'en', 'es', 'de', 'de-CH'];
 
 /**
  * 'en' ou 'es' pour toute valeur qui commence ainsi (en-US, ES, es-419...),
@@ -20,22 +26,24 @@ export function pickLang(value: unknown): Lang {
     const tag = value.trim().toLowerCase();
     if (tag.startsWith('en')) return 'en';
     if (tag.startsWith('es')) return 'es';
+    if (tag === 'de-ch') return 'de-CH';
+    if (tag === 'de' || tag.startsWith('de-')) return 'de';
     return 'fr';
 }
 
 /**
  * Le texte d'une langue, pour les phrases construites dans le code (notifications,
- * reponses du compagnon...) plutot que dans MESSAGES. Le type impose les trois
+ * reponses du compagnon...) plutot que dans MESSAGES. Le type impose les
  * variantes : une langue ajoutee plus tard fera echouer la compilation a chaque
  * phrase oubliee, au lieu de tomber en silence sur le francais.
  */
-export function pick<T>(lang: Lang, variants: Record<Lang, T>): T {
-    return variants[lang];
+export function pick<T>(lang: Lang, variants: Record<TextLang, T>): T {
+    return variants[textLang(lang)];
 }
 
 /** Locale Intl d'une langue, pour les nombres et les dates produits par le serveur. */
 export function intlLocale(lang: Lang): string {
-    return pick(lang, { fr: 'fr-FR', en: 'en-US', es: 'es-ES' });
+    return lang === 'de-CH' ? lang : pick(lang, { fr: 'fr-FR', en: 'en-US', es: 'es-ES', de: 'de-DE' });
 }
 
 /**
@@ -45,20 +53,27 @@ export function intlLocale(lang: Lang): string {
  * 2. req.language, pose par authMiddleware depuis la colonne users.language ;
  * 3. francais.
  */
-export function langFromRequest(req: Request & { language?: string }): Lang {
+function requestedLanguage(req: Request & { language?: string }): string | undefined {
     const header = req.headers['accept-language'];
     const raw = Array.isArray(header) ? header[0] : header;
     const firstTag = typeof raw === 'string' ? raw.split(',')[0]?.split(';')[0]?.trim() : '';
-    if (firstTag) return pickLang(firstTag);
-    if (req.language) return pickLang(req.language);
-    return 'fr';
+    return firstTag || req.language;
+}
+
+export function langFromRequest(req: Request & { language?: string }): Lang {
+    return pickLang(requestedLanguage(req));
+}
+
+/** Localizes legacy inline API errors without altering interpolated data. */
+export function germanError(req: Request & { language?: string }, fallback: string, german: string): string {
+    return isGerman(langFromRequest(req)) ? german : fallback;
 }
 
 // Les textes francais reprennent mot pour mot les anciens litteraux des routes
 // (aucun changement pour les utilisateurs francophones).
 // Exporte pour le test de parite (tests/server/i18n.test.ts) : une cle absente
 // d'une langue retomberait en silence sur le francais.
-export const MESSAGES: Record<Lang, Record<string, string>> = {
+const BASE_MESSAGES: Record<TextLang, Record<string, string>> = {
     fr: {
         'events.not_recurring': "Cet événement ne se répète pas : modifiez-le directement.",
         'medications.stockInvalid': 'Quantité de stock invalide.',
@@ -438,6 +453,139 @@ export const MESSAGES: Record<Lang, Record<string, string>> = {
 
         'voice.whisperTimeout': 'El servicio Whisper no ha respondido en {{seconds}} s',
     },
+    de: {
+        'events.not_recurring': "Dieser Termin wiederholt sich nicht. Bearbeiten Sie ihn direkt.",
+        'medications.stockInvalid': "Ungültige Lagermenge.",
+        'medications.stockRequired': "Geben Sie einen Vorrat oder eine Warnschwelle an.",
+        'vitals.thresholdInvalid': "Ungültige Grenzwerte. Der Mindestwert muss unter dem Höchstwert liegen.",
+        'vitals.thresholdType': "Unbekannter Messwerttyp.",
+        'events.no_occurrence': "An diesem Datum gibt es keinen Einzeltermin.",
+        'events.move_too_far': "Ein Einzeltermin kann höchstens um {{days}} Tage verschoben werden.",
+        'url.invalid': "Ungültige URL",
+        'url.protocol': "Nur HTTP und HTTPS sind erlaubt",
+        'url.ws_invalid': "Ungültige WebSocket-URL",
+        'url.ws_protocol': "Nur die WebSocket-Protokolle ws und wss sind erlaubt",
+        'url.cloud_metadata': "Diese Adresse ist gesperrt (Cloud-Metadatendienst)",
+        'url.blocked': "Diese Adresse ist gesperrt ({{reason}})",
+        'url.private': "Diese Adresse ist gesperrt (private Adresse)",
+        'url.dns': "Der Hostname konnte per DNS nicht aufgelöst werden",
+        'url.no_ip': "Für diesen Host wurde keine IP-Adresse gefunden",
+        'url.redirect': "SSRF_REDIRECT_BLOCKED: Umleitung zu einem anderen Host abgelehnt",
+        'url.redirect_invalid': "SSRF_REDIRECT_BLOCKED: Ungültiges Weiterleitungsziel",
+        'url.too_many_redirects': "SSRF_REDIRECT_BLOCKED: zu viele Umleitungen",
+
+        'ai.AI_UNREACHABLE': "Der KI-Anbieter ist nicht erreichbar",
+        'ai.AI_UNAUTHORIZED': "API-Schlüssel vom KI-Anbieter abgelehnt",
+        'ai.AI_MODEL_NOT_FOUND': "Beim KI-Anbieter wurde das Modell nicht gefunden",
+        'ai.AI_INVALID_RESPONSE': "Das Modell lieferte eine ungültige Antwort",
+        'ai.AI_PROVIDER_ERROR': "Der KI-Anbieter gab einen Fehler zurück",
+        'ai.AI_NOT_CONFIGURED': "Der KI-Assistent ist nicht konfiguriert",
+        'ai.testNotJson': "Die Antwort des Modells hat nicht das erwartete JSON-Format",
+        'ai.modelRequired': "Das Feld model ist erforderlich",
+
+        'medications.schedulesArray': "schedules muss eine Liste sein",
+        'medications.scheduleInvalid': "Ungültiger Einnahmezeitplan",
+        'medications.timeInvalid': "Ungültige Einnahmezeit (erwartetes Format HH:MM)",
+        'medications.daysInvalid': "Ungültige Einnahmetage (ganze Zahlen von 1 bis 7 erwartet)",
+        'medications.photoDataUrl': "photo_url muss eine Bild-Daten-URL sein",
+        'medications.photoTooLarge': "Foto zu groß (maximal 1,5 MB)",
+        'medications.dateFormat': "{{field}} muss ein Datum im Format YYYY-MM-DD sein",
+        'medications.statusInvalid': "Ungültiger Status",
+        'medications.intakeNotFound': "Einnahme nicht gefunden",
+        'medications.activeParam': "Ungültiger Parameter active (erlaubt sind true, false und all)",
+        'medications.nameRequired': "Geben Sie den Namen des Medikaments ein",
+        'medications.activeBoolean': "active muss true oder false sein",
+        'medications.notFound': "Medikament nicht gefunden",
+        'medications.datesInvalid': "Ungültige Datumsangabe (erwartetes Format YYYY-MM-DD)",
+        'medications.endBeforeStart': "Das Enddatum muss nach dem Startdatum liegen",
+        'medications.prescriptionTitleRequired': "Geben Sie einen Titel für das Rezept ein",
+        'medications.reminderDays': "reminder_days muss eine positive ganze Zahl sein",
+        'medications.prescriptionNotFound': "Rezept nicht gefunden",
+        'medications.quantityInvalid': "Ungültige Menge pro Einnahme (erlaubter Bereich 0,25 bis 99)",
+        'medications.unitInvalid': "Ungültige Einheit für die Einnahme",
+        'medications.prnBoolean': "prn muss true oder false sein",
+        'medications.withFoodInvalid': "Ungültiger Wert für with_food (erlaubt sind with, without und any)",
+
+        'expenses.splitsRequired': "Für eine individuelle Aufteilung ist splits erforderlich",
+        'expenses.splitsInvalidMember': "splits enthält ein ungültiges Mitglied",
+        'expenses.splitsDuplicateMember': "splits enthält dasselbe Mitglied mehrmals",
+        'expenses.sharePositive': "Jeder Anteil muss positiv sein",
+        'expenses.sharesSum': "Die Summe der Anteile muss dem Gesamtbetrag entsprechen",
+        'expenses.amountPositive': "Der Betrag muss grösser als Null sein",
+        'expenses.categoryInvalid': "Ungültige Kategorie",
+        'expenses.dateInvalid': "Ungültiges Datum (erwartetes Format YYYY-MM-DD)",
+        'expenses.fieldDateInvalid': "Ungültiges Feld {{field}} (erwartetes Format YYYY-MM-DD)",
+        'expenses.splitModeInvalid': "Ungültiger Wert für split_mode",
+        'expenses.payerInvalid': "Ungültige Angabe zur zahlenden Person",
+        'expenses.receiptInvalid': "Ungültiger Beleg",
+        'expenses.notFound': "Ausgabe nicht gefunden",
+        'expenses.onlyAuthorEdit': "Nur die Person, die die Ausgabe erfasst hat, oder ein Administrator darf sie bearbeiten",
+        'expenses.onlyAuthorDelete': "Nur die Person, die die Ausgabe erfasst hat, oder ein Administrator darf sie löschen",
+        'expenses.membersInvalid': "Ungültige Mitglieder",
+        'expenses.settlementNotFound': "Ausgleichszahlung nicht gefunden",
+        'expenses.onlySettlementAuthorDelete': "Nur die Person, die den Ausgleich erfasst hat, oder ein Administrator darf ihn löschen",
+        'expenses.aidTypeInvalid': "Ungültige Leistungsart",
+        'expenses.aidNotFound': "Leistung nicht gefunden",
+
+        'circles.recipientFirstNameRequired': "Der Vorname der betreuten Person ist erforderlich",
+        'circles.mustAdminLinked': "Sie müssen den zu verknüpfenden Pflegekreis verwalten",
+        'circles.targetInvalid': "Ungültiger Zielpflegekreis",
+        'circles.mustAdminBoth': "Sie müssen ein Administrator beider Kreise sein",
+        'circles.alreadyInHousehold': "Einer der Kreise gehört bereits zu einem anderen Haushalt",
+        'circles.profileOtherCircles': "Diese Person ist auch Mitglied in Pflegekreisen, die Sie nicht verwalten. Sie kann ihren Namen und ihr Foto selbst ändern.",
+        'circles.notInHousehold': "Dieser Kreis ist nicht Teil eines Haushalts",
+        'circles.keepOneAdmin': "Im Pflegekreis muss mindestens ein Administrator bleiben",
+        'circles.firstNameRequired': "Der Vorname ist erforderlich",
+
+        'invites.invalidOrExpired': "Ungültige oder abgelaufene Einladung",
+        'invites.reservedForOtherEmail': "Diese Einladung ist für eine andere E-Mail-Adresse bestimmt",
+        'invites.alreadyMember': "Sie sind bereits Mitglied dieses Kreises",
+
+        'auth.imageTooLarge': "Bild zu gross",
+        'handover.notFound': "Übergabepaket nicht gefunden",
+        'handover.expired': "Dieses Übergabepaket ist abgelaufen",
+        'emergency.notFound': "Notfallblatt nicht gefunden",
+
+        'integrations.typeAndUrlRequired': "type und base_url sind erforderlich",
+        'integrations.unknownType': "Unbekannter Integrationstyp",
+        'integrations.unknownError': "Unbekannter Fehler",
+        'integrations.notFound': "Integration nicht gefunden",
+        'integrations.unreachable': "Der Server ist nicht erreichbar",
+        'integrations.httpError': "HTTP-Fehler {{status}}",
+        'integrations.immichNotConfigured': "Es ist keine Immich-Integration eingerichtet",
+        'integrations.immichUnavailable': "Immich nicht verfügbar",
+        'integrations.whisperKeyInvalid': "Ungültiger Whisper-API-Schlüssel",
+        'integrations.whisperStatus': "Der Whisper-Dienst antwortete mit Status {{status}}",
+        'integrations.whisperOk': "Verbindung zum Whisper-Dienst hergestellt",
+        'integrations.whisperTimeout': "Der Whisper-Dienst hat nach 10 Sekunden nicht geantwortet",
+        'integrations.whisperUnreachable': "Der Whisper-Dienst ist nicht erreichbar",
+        'integrations.ha.tokenInvalid': "Ungültiger oder abgelaufener Token",
+        'integrations.ha.shoppingList': "Verbindung mit Home Assistant (shopping_list-Integration erkannt)",
+        'integrations.ha.todo': "Mit Home Assistant verbunden (Aufgabenliste erkannt, Einträge: {{count}})",
+        'integrations.ha.none': "Mit Home Assistant verbunden. Weder shopping_list noch todo.shopping_list wurde gefunden. Aktivieren Sie eine der Integrationen oder geben Sie die ID Ihrer Aufgabenliste ein.",
+        'integrations.ha.wsTimeout': "Zeitüberschreitung beim Aufbau der WebSocket-Verbindung mit Home Assistant",
+        'integrations.ha.wsTokenInvalid': "Ungültiger Home-Assistant-Token",
+        'integrations.ha.entityNotFound': "Die Entität {{entityId}} wurde in Home Assistant nicht gefunden",
+        'integrations.ha.wsError': "WebSocket-Verbindung mit Home Assistant fehlgeschlagen: {{detail}}",
+        'integrations.ha.tokenMissing': "Fehlendes Token",
+        'integrations.nextcloud.serverUnreachable': "Server nicht erreichbar (HTTP {{status}})",
+        'integrations.nextcloud.badCredentials': "Die Zugangsdaten sind ungültig. Wenn die Zwei-Faktor-Authentifizierung aktiv ist, verwenden Sie ein App-Passwort.",
+        'integrations.nextcloud.userNotFound': "Der Benutzer {{username}} wurde auf diesem Server nicht gefunden.",
+        'integrations.nextcloud.davError': "DAV-Fehler {{status}}",
+        'integrations.nextcloud.connected': "Mit Nextcloud {{version}} verbunden (gefundene Kalender: {{count}})",
+        'integrations.grocy.connected': "Verbindung mit Grocy {{version}}",
+        'integrations.immich.keyInvalid': "Ungültiger API-Schlüssel",
+        'integrations.immich.connected': "Verbindung mit Immich {{version}}",
+
+        'voice.whisperTimeout': "Der Whisper-Dienst hat innerhalb von {{seconds}} Sekunden nicht geantwortet",
+    },
+};
+
+export const MESSAGES: Record<Lang, Record<string, string>> = {
+    ...BASE_MESSAGES,
+    'de-CH': Object.fromEntries(Object.entries(BASE_MESSAGES.de).map(([key, text]) => [
+        key, toSwissGerman(text),
+    ])),
 };
 
 /**

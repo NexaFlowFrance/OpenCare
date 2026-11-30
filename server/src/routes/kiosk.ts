@@ -16,7 +16,7 @@ import { loadRules, createHelpRequest, resolveTargets } from '../lib/escalation'
 import { fetchImmichRandomPhoto } from '../services/integrations/immich';
 import { checkIn, checkOut, addVisitNote, VISITOR_TYPES, VisitorType } from '../lib/visits';
 import { assertSafeIntegrationUrl, UnsafeUrlError } from '../utils/urlGuard';
-import { pickLang, type Lang } from '../lib/i18n';
+import { langFromRequest, pickLang, textLang, type TextLang, type Lang } from '../lib/i18n';
 
 // Kiosk routes: the wall tablet at the care recipient's home, and the same
 // screen on the recipient's phone. Two ways in:
@@ -46,7 +46,7 @@ interface KioskStrings {
     helpMessage: (name: string) => string;
 }
 
-const STRINGS: Record<Lang, KioskStrings> = {
+const STRINGS: Record<TextLang, KioskStrings> = {
     fr: {
         okContent: 'Tout va bien (signal envoyé depuis le kiosk)',
         helpContent: "J'ai besoin d'aide (signal envoyé depuis le kiosk)",
@@ -68,6 +68,13 @@ const STRINGS: Record<Lang, KioskStrings> = {
         helpTitle: (name: string) => `${name} pide ayuda`,
         helpMessage: (name: string) => `${name} ha pulsado el botón de ayuda del modo Kiosco. Pregunte enseguida cómo se encuentra.`,
     },
+    de: {
+        okContent: "Alles in Ordnung (vom Kiosk gemeldet)",
+        helpContent: "Ich brauche Hilfe (vom Kiosk gemeldet)",
+        hydrationContent: "Wasser getrunken (am Kiosk erfasst)",
+        helpTitle: (name: string) => `${name} bittet um Hilfe`,
+        helpMessage: (name: string) => `${name} hat am Kiosk auf «Ich brauche Hilfe» getippt. Bitte erkundigen Sie sich sofort, wie es der Person geht.`,
+    },
 };
 
 // Journal entry type written for each kiosk button.
@@ -84,7 +91,7 @@ const newPairingCode = (): string =>
 
 /** Langue de la personne devant l'ecran : reglage de l'appareil, sinon compte de l'aidant. */
 async function screenLanguage(req: KioskRequest): Promise<Lang> {
-    if (req.kioskDevice) return pickLang(req.kioskDevice.settings?.language);
+    if (req.kioskDevice) return req.kioskDevice.settings?.language ? pickLang(req.kioskDevice.settings.language) : langFromRequest(req);
     const result = await query('SELECT language FROM users WHERE id = $1', [req.userId]);
     return pickLang(result.rows[0]?.language);
 }
@@ -201,7 +208,7 @@ router.post('/status', kioskOrMember(), allowDeviceOr(...JOURNAL_WRITER_ROLES), 
         ]);
 
         const firstName: string = recipientResult.rows[0]?.first_name?.trim() || 'Kiosk';
-        const sessionStrings = STRINGS[sessionLang];
+        const sessionStrings = STRINGS[textLang(sessionLang)];
 
         const content = kind === 'help'
             ? sessionStrings.helpContent
@@ -245,7 +252,7 @@ router.post('/status', kioskOrMember(), allowDeviceOr(...JOURNAL_WRITER_ROLES), 
                     [req.circleId]
                 )).rows;
             await Promise.all(recipients.map((member) => {
-                const strings = STRINGS[pickLang(member.language)];
+                const strings = STRINGS[textLang(pickLang(member.language))];
                 return createNotification({
                     userId: member.user_id,
                     circleId: req.circleId,

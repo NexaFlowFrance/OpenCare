@@ -11,7 +11,7 @@ import { formatAmount } from '../lib/medications';
 import { clearPairedDevice, type PairedDevice } from '../lib/kioskDevice';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { formatClock, intlLocale } from '../i18n/format';
-import { SUPPORTED_LANGUAGES } from '../i18n';
+import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from '../i18n';
 import { cn } from '../lib/utils';
 import KioskCompanion from '../components/app/KioskCompanion';
 import KioskEmergency from '../components/app/KioskEmergency';
@@ -1100,11 +1100,13 @@ const Kiosk: React.FC<KioskProps> = ({ device }) => {
                                             key={lng}
                                             type="button"
                                             onClick={() => updateSettings({ language: lng })}
-                                            aria-pressed={(settings.language ?? i18n.language.slice(0, 2)) === lng}
+                                            aria-label={LANGUAGE_NAMES[lng] ?? lng}
+                                            lang={lng === 'de' ? 'de-DE' : lng}
+                                            aria-pressed={(settings.language ?? i18n.resolvedLanguage) === lng}
                                             className="min-h-[52px] rounded-xl font-bold uppercase"
-                                            style={{ ...fs(18), backgroundColor: (settings.language ?? i18n.language.slice(0, 2)) === lng ? C.blue : C.bg, color: (settings.language ?? i18n.language.slice(0, 2)) === lng ? '#fff' : C.text, border: `1px solid ${C.border}` }}
+                                            style={{ ...fs(18), backgroundColor: (settings.language ?? i18n.resolvedLanguage) === lng ? C.blue : C.bg, color: (settings.language ?? i18n.resolvedLanguage) === lng ? '#fff' : C.text, border: `1px solid ${C.border}` }}
                                         >
-                                            {lng}
+                                            {lng === 'de' ? 'DE-DE' : lng}
                                         </button>
                                     ))}
                                 </div>

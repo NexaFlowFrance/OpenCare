@@ -1,0 +1,91 @@
+{
+  "greeting": "Wie geht es {{name}}?",
+  "greetingFallback": "Guten Tag",
+  "seeAll": "Alle anzeigen",
+  "household": {
+    "label": "Gemeinsamer Haushalt:",
+    "viewAll": "Haushaltsübersicht",
+    "current": "Aktueller Stand",
+    "nextEvent": "Um {{time}}: {{title}}",
+    "eventsDone": "{{count}} Termine heute",
+    "noEvent": "Heute ist nichts geplant",
+    "meds": "{{taken}} / {{total}} Medikamente genommen",
+    "medsNone": "Keine Medikamente heute",
+    "lastNews": "Letzter Eintrag: {{when}} ({{author}})",
+    "noNews": "Noch keine Notiz",
+    "open": "Öffnen"
+  },
+  "unreadMessages_one": "{{count}} ungelesene Nachricht",
+  "unreadMessages_other": "{{count}} ungelesene Nachrichten",
+  "today": {
+    "title": "Heute",
+    "empty": "Heute ist nichts geplant."
+  },
+  "categories": {
+    "visit": "Besuch",
+    "medical": "Arzttermin",
+    "nurse": "Pflegefachperson",
+    "aide": "Haushaltshilfe",
+    "other": "Sonstige"
+  },
+  "medications": {
+    "title": "Heutige Medikamente",
+    "takenCount": "{{taken}} von {{total}} Einnahmen bestätigt",
+    "next": "Nächste Einnahmen",
+    "allDone": "Alle heutigen Einnahmen sind erfasst.",
+    "empty": "Für heute sind keine Einnahmen geplant."
+  },
+  "journal": {
+    "title": "Letzte Einträge",
+    "empty": "Hier erscheinen Besuche und Notizen aus dem Pflegekreis."
+  },
+  "tasks": {
+    "title": "Aufgaben",
+    "count_one": "{{count}} offene Aufgabe",
+    "count_other": "{{count}} offene Aufgaben",
+    "empty": "Alle Aufgaben sind erledigt."
+  },
+  "vitals": {
+    "title": "Messwerte",
+    "empty": "Noch keine Messungen.",
+    "types": {
+      "weight": "Gewicht",
+      "bp": "Blutdruck",
+      "temperature": "Temperatur",
+      "glucose": "Blutzucker",
+      "spo2": "Sauerstoffsättigung",
+      "heart_rate": "Herzfrequenz",
+      "pain": "Schmerzen",
+      "mood": "Stimmung"
+    }
+  },
+  "errors": {
+    "load": "Die Übersicht konnte nicht geladen werden."
+  },
+  "attention": {
+    "title": "Bitte beachten",
+    "empty": "Alles ist in Ordnung.",
+    "help_one": "{{count}} Alarmsignal in den letzten 24 h",
+    "help_other": "{{count}} Alarmsignale in den letzten 24 h",
+    "presence": "Kein Aktivitätssignal vor {{time}}",
+    "presenceDetail": "Rufen Sie an oder schauen Sie vorbei, um zu prüfen, ob alles in Ordnung ist.",
+    "missed_intakes_one": "Heute {{count}} verpasste Einnahme",
+    "missed_intakes_other": "Heute {{count}} verpasste Einnahmen",
+    "prescriptions_one": "{{count}} Rezept zur Erneuerung",
+    "prescriptions_other": "{{count}} Rezepte zur Erneuerung",
+    "tasks_overdue_one": "{{count}} überfällige Aufgabe",
+    "tasks_overdue_other": "{{count}} überfällige Aufgaben",
+    "visitor_present": "{{name}} ist seit {{time}} hier",
+    "appointments": "Demnächst: {{title}} um {{time}}",
+    "acknowledge": "Ich übernehme",
+    "helpOpen_one": "{{count}} offene Hilfeanfrage",
+    "helpOpen_other": "{{count}} offene Hilfeanfragen",
+    "vitals_out_of_range_one": "{{count}} Messwert jenseits der Grenzwerte",
+    "vitals_out_of_range_other": "{{count}} Messwerte jenseits der Grenzwerte",
+    "medication_stock_one": "Bei {{count}} Medikament geht der Vorrat zur Neige",
+    "medication_stock_other": "Bei {{count}} Medikamenten geht der Vorrat zur Neige",
+    "stockLeft_one": "{{name}} (noch {{count}} Einheit)",
+    "stockLeft_other": "{{name}} (noch {{count}} Einheiten)"
+  },
+  "openKiosk": "Kiosk-Modus"
+}

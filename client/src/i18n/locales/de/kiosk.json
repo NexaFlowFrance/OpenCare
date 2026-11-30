@@ -1,0 +1,284 @@
+{
+  "greeting": "Guten Tag, {{name}}!",
+  "greetingEvening": "Guten Abend, {{name}}!",
+  "greetingNoName": "Hallo!",
+  "exit": "Kiosk verlassen",
+  "fullscreen": "Vollbild",
+  "exitFullscreen": "Vollbild beenden",
+  "and": "und",
+  "hero": {
+    "tagline": "Gemeinsam durch den Tag.",
+    "cheer": "Schön, dass Sie da sind!"
+  },
+  "today": {
+    "title": "Heute",
+    "empty": "Heute ist kein Besuch geplant."
+  },
+  "visit": {
+    "one": "{{name}} kommt um {{time}}",
+    "many": "{{names}} kommen um {{time}}",
+    "nurse": "Die Pflegefachperson kommt um {{time}}",
+    "aide": "Die Haushaltshilfe kommt um {{time}}",
+    "medical": "Termin um {{time}}: {{title}}",
+    "other": "{{title}} um {{time}}"
+  },
+  "day": {
+    "label": "Angezeigter Tag",
+    "today": "Heute",
+    "tomorrow": "Morgen"
+  },
+  "visitors": {
+    "title": {
+      "today": "Wer kommt heute?",
+      "tomorrow": "Wer kommt morgen?"
+    },
+    "empty": {
+      "today": "Heute ist kein Besuch geplant.",
+      "tomorrow": "Morgen ist kein Besuch geplant."
+    },
+    "nurse": "Pflegefachperson",
+    "aide": "Haushaltshilfe",
+    "someone": "Jemand kommt",
+    "roles": {
+      "admin": "Familie",
+      "family": "Familie",
+      "professional": "Fachperson",
+      "neighbor": "Nachbarschaft",
+      "viewer": "Betreute Person"
+    }
+  },
+  "appointments": {
+    "title": {
+      "today": "Heutige Termine",
+      "tomorrow": "Morgige Termine"
+    },
+    "empty": {
+      "today": "Kein Termin heute.",
+      "tomorrow": "Kein Termin morgen."
+    }
+  },
+  "meds": {
+    "title": "Ihre Medikamente",
+    "timeTitle": "Es ist Zeit für Ihre Medikamente",
+    "at": "um {{time}}",
+    "taken": "Eingenommen",
+    "take": "{{amount}}",
+    "takeAll": "Ich habe alles eingenommen",
+    "takeAllHint": "Damit bestätigen Sie alle angezeigten Einnahmen.",
+    "confirmed": "Einnahme erfasst",
+    "nothingTitle": "Im Moment ist keine Einnahme fällig",
+    "nextAt": "Nächste Einnahme um {{time}}",
+    "allDone": "Alle heutigen Einnahmen bestätigt",
+    "someDone": "Heute {{taken}} von {{total}} Einnahmen bestätigt"
+  },
+  "actions": {
+    "ask": "Eine Frage stellen",
+    "askHint": "Medikamente, Besuche, Termine",
+    "info": "Meine Informationen",
+    "infoHint": "Adresse, Arzt, Kontakte",
+    "settings": "Einstellungen",
+    "settingsHint": "Text, Wetter, Fotos"
+  },
+  "status": {
+    "ok": "Alles in Ordnung",
+    "okHint": "Mir geht es gut.",
+    "help": "Ich brauche Hilfe",
+    "helpHint": "Meine Familie jetzt benachrichtigen",
+    "sentTitle": "Gesendet",
+    "sentDetail": "Ihre Familie wurde benachrichtigt.",
+    "errorTitle": "Das hat nicht funktioniert.",
+    "errorDetail": "Tippen Sie noch einmal auf die Schaltfläche."
+  },
+  "heat": {
+    "banner": "Es ist heute heiß. Denken Sie daran, Wasser regelmäßig zu trinken.",
+    "drink": "Ich habe Wasser getrunken",
+    "thanks": "Sehr gut, notiert"
+  },
+  "companion": {
+    "open": "Ein Gespräch beginnen"
+  },
+  "info": {
+    "title": "Meine Informationen",
+    "name": "Mein Name",
+    "address": "Meine Adresse",
+    "phone": "Meine Telefonnummer",
+    "contacts": "Wen ich anrufen kann",
+    "empty": "Noch keine Informationen hinterlegt.",
+    "close": "Schließen",
+    "categories": {
+      "doctor": "Arztpraxis",
+      "nurse": "Pflegefachperson",
+      "pharmacy": "Apotheke",
+      "aide": "Haushaltshilfe",
+      "physio": "Physiotherapie"
+    }
+  },
+  "pin": {
+    "title": "PIN für Betreuungspersonen",
+    "hint": "Geben Sie die PIN ein, um die Einstellungen zu öffnen.",
+    "placeholder": "PIN",
+    "submit": "Bestätigen",
+    "wrong": "Falsche PIN",
+    "cancel": "Abbrechen"
+  },
+  "leave": {
+    "title": "Kiosk-Modus verlassen",
+    "unpairHint": "Dieses Gerät wird vom Pflegekreis getrennt. Es kann in den Einstellungen erneut gekoppelt werden.",
+    "unpair": "Gerät entkoppeln",
+    "back": "Zurück zur OpenCare-App"
+  },
+  "pair": {
+    "title": "Dieses Gerät koppeln",
+    "subtitle": "Geben Sie den Code ein, den OpenCare unter „Einstellungen“ im Bereich „Kiosk-Modus“ anzeigt.",
+    "codeLabel": "Kopplungscode",
+    "submit": "Koppeln",
+    "error": "Der Code ist ungültig oder abgelaufen. Bitten Sie eine Betreuungsperson um einen neuen Code.",
+    "caregiver": "Als Betreuungsperson anmelden",
+    "success": "Fertig! Dieses Gerät ist bereit für {{name}}."
+  },
+  "weather": {
+    "clear": "Es ist sonnig",
+    "partlyCloudy": "Ein paar Wolken",
+    "cloudy": "Der Himmel ist bewölkt",
+    "fog": "Es ist neblig",
+    "drizzle": "Es nieselt",
+    "rain": "Es regnet",
+    "snow": "Es schneit",
+    "storm": "Es gibt einen Sturm"
+  },
+  "displaySettings": {
+    "open": "Anzeigeeinstellungen",
+    "title": "Anzeigeeinstellungen",
+    "close": "Schließen",
+    "location": "Ort für die Wetteranzeige",
+    "searchPlaceholder": "Ort suchen …",
+    "noResults": "Keine Ergebnisse",
+    "noLocation": "Wählen Sie einen Ort, um das Wetter auf diesem Bildschirm anzuzeigen.",
+    "change": "Ändern",
+    "photoBackground": "Familienfotos",
+    "photoBackgroundHint": "Zeigt Familienfotos im Begrüßungsbereich an. Dazu muss Immich verbunden sein.",
+    "fontSize": "Textgröße",
+    "fontNormal": "Normal",
+    "fontLarge": "Groß",
+    "fontXL": "Extra groß",
+    "language": "Sprache des Bildschirms",
+    "deviceName": "Dieses Gerät: {{name}}",
+    "browserSpeech": "Spracheingabe im Browser",
+    "browserSpeechHint": "Bei aktivierter Einstellung und ohne Whisper-Server kann der Browser die Aufnahme über einen Dienst von Google, Apple oder Microsoft verarbeiten. Bei deaktivierter Einstellung bleibt nur die lokale Spracheingabe verfügbar."
+  },
+  "settings": {
+    "title": "Kiosk-Modus (Tablet und Telefon)",
+    "subtitle": "Auf dem Wandtablet oder Telefon sehen Sie fällige Medikamente, Besuche und Termine. Dort stehen auch die Sprachhilfe und die Schaltflächen „Alles in Ordnung“ und „Ich brauche Hilfe“ bereit.",
+    "open": "Kiosk-Modus öffnen",
+    "devices": "Gekoppelte Geräte",
+    "noDevices": "Noch kein Gerät gekoppelt. Sie können ein Wandtablet oder das Telefon der betreuten Person ohne eigenes Konto koppeln.",
+    "pairKiosk": "Tablet koppeln",
+    "pairPhone": "Telefon koppeln",
+    "deviceName": "Name des Geräts",
+    "deviceNamePlaceholder": "z. B. Tablet im Wohnzimmer",
+    "kinds": {
+      "kiosk": "Wandtablet",
+      "phone": "Telefon der betreuten Person"
+    },
+    "lastSeen": "Zuletzt verbunden: {{when}}",
+    "neverSeen": "Nie verbunden",
+    "revoke": "Zugriff entziehen",
+    "revoked": "Gerät entkoppelt",
+    "pairingTitle": "Kopplungscode",
+    "pairingHint": "Öffnen Sie {{url}} auf dem Gerät und geben Sie den Code ein. Alternativ können Sie den QR-Code scannen. Der Code ist 15 Minuten lang gültig und einmal verwendbar.",
+    "pairingDone": "Schließen",
+    "pin": "PIN für Betreuungspersonen",
+    "pinHint": "Die PIN schützt die Einstellungen und das Verlassen des Kiosk-Modus. Verwenden Sie 4 bis 8 Ziffern.",
+    "pinSet": "Eine PIN ist eingerichtet.",
+    "pinNotSet": "Keine PIN eingerichtet. Die Kiosk-Einstellungen sind für alle zugänglich.",
+    "pinPlaceholder": "z. B. 2468",
+    "setPin": "PIN festlegen",
+    "changePin": "PIN ändern",
+    "removePin": "PIN entfernen",
+    "pinSaved": "PIN gespeichert",
+    "pinRemoved": "PIN entfernt",
+    "pinInvalid": "Die PIN muss aus 4 bis 8 Ziffern bestehen."
+  },
+  "visitor": {
+    "button": "Besuch",
+    "title": "Wer ist zu Besuch?",
+    "subtitle": "Wählen Sie die Art des Besuchs.",
+    "nameTitle": "Wie heißen Sie?",
+    "namePlaceholder": "Ihr Vorname",
+    "namePick": "Oder wählen Sie Ihren Namen",
+    "back": "Zurück zur Übersicht",
+    "continue": "Weiter",
+    "checkIn": "Ankunft erfassen",
+    "welcome": "Hallo {{name}}!",
+    "thanks": "Danke für Ihren heutigen Besuch bei {{recipient}}.",
+    "thanksNoName": "Danke für den Besuch heute.",
+    "recorded": "Ihr Besuch wurde erfasst und die Familie wurde benachrichtigt.",
+    "present": "{{name}} ist seit {{time}} hier",
+    "checkOut": "Besuch beenden",
+    "checkedOut": "Auf Wiedersehen, {{name}}!",
+    "done": "Fertig",
+    "proTitle": "Während Ihres Besuchs",
+    "writeNote": "Besuchsnotiz schreiben",
+    "notePlaceholder": "Was haben Sie getan oder beobachtet?",
+    "sendNote": "Notiz senden",
+    "noteSent": "Notiz an die Familie gesendet.",
+    "confirmMeds": "Verabreichte Medikamente bestätigen",
+    "confirmMedsHint": "Jetzt {{count}} Einnahmen bestätigen",
+    "medsConfirmed": "Einnahme bestätigt. Danke.",
+    "nothingToConfirm": "Im Moment ist keine Einnahme zu bestätigen.",
+    "types": {
+      "family": "Familie",
+      "friend": "Freundeskreis / Nachbarschaft",
+      "caregiver": "Betreuungsperson",
+      "nurse": "Pflegefachperson",
+      "doctor": "Arztbesuch",
+      "other": "Sonstige"
+    },
+    "error": "Die Aktion ist fehlgeschlagen. Versuchen Sie es erneut.",
+    "instructions": "Anleitung für den Besuch",
+    "instructionsEmpty": "Keine besonderen Anweisungen.",
+    "instructionSections": {
+      "morning": "Morgen",
+      "meals": "Essen und Trinken",
+      "mobility": "Mobilität",
+      "personal_care": "Persönliche Betreuung",
+      "communication": "Kommunikation",
+      "triggers": "Auslöser",
+      "calming": "Was beruhigt",
+      "emergency": "Im Notfall"
+    }
+  },
+  "reminder": {
+    "title": "Zeit für Ihre Medikamente",
+    "spoken": "Schauen Sie nach, was Sie einnehmen sollen. Tippen Sie danach auf die grüne Schaltfläche.",
+    "subtitle_one": "Jetzt {{count}} Dosis einnehmen",
+    "subtitle_other": "Jetzt {{count}} Dosen einnehmen",
+    "taken": "Ich habe alles eingenommen",
+    "later": "Später erinnern"
+  },
+  "emergency": {
+    "button": "Notfall",
+    "title": "Notfallblatt",
+    "subtitle": "Zeigen Sie das Notfallblatt den Rettungskräften. Scannen Sie den Code, um es auf dem Telefon zu öffnen.",
+    "close": "Schließen",
+    "loading": "Notfallblatt wird geladen …",
+    "unavailable": "Das Notfallblatt ist nicht verfügbar. Fragen Sie die Familie.",
+    "birth": "Geboren",
+    "age_one": "{{count}} Jahr alt",
+    "age_other": "{{count}} Jahre alt",
+    "bloodType": "Blutgruppe",
+    "allergies": "Allergien",
+    "noAllergies": "Keine Allergien erfasst",
+    "medications": "Aktuelle Medikamente",
+    "noMedications": "Keine Medikamente erfasst",
+    "history": "Krankengeschichte",
+    "directives": "Patientenverfügung",
+    "extra": "Weitere Informationen",
+    "contacts": "Notfallkontakte",
+    "gp": "Hausarztpraxis",
+    "scanTitle": "Notfallblatt auf dem Handy öffnen",
+    "scanHint": "Scannen Sie den Code mit einem Telefon. Das Blatt lässt sich offline öffnen. Dabei werden keine Daten gesendet.",
+    "qrAlt": "QR-Code für das Notfallblatt",
+    "tooBig": "Der QR-Code enthält viele Daten und lässt sich möglicherweise schlecht scannen. Kürzen Sie die Krankengeschichte in der App."
+  }
+}

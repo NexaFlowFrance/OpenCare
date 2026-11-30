@@ -1,0 +1,64 @@
+{
+  "magic": {
+    "open": "KI-Assistent",
+    "title": "KI-Assistent",
+    "description": "Beschreiben Sie, was Sie hinzufügen möchten. Der Assistent macht Ihnen Vorschläge.",
+    "placeholder": "Beispiel: Lasagne für Donnerstagabend einplanen und Mia an ihre Sporttasche erinnern …",
+    "parse": "Analysieren",
+    "parsing": "Wird analysiert …",
+    "nothingFound": "Die Notiz enthält keine erkennbaren Einträge. Versuchen Sie es mit einer klareren Formulierung.",
+    "back": "Zurück",
+    "reviewHint": "Prüfen Sie die Vorschläge und wählen Sie aus, welche Einträge übernommen werden sollen.",
+    "confirm": "Hinzufügen ({{count}})",
+    "confirming": "Einträge werden hinzugefügt …",
+    "successTitle": "Einträge hinzugefügt",
+    "successDescription": "{{count}} Einträge hinzugefügt.",
+    "partialTitle": "Teilweise hinzugefügt",
+    "partialDescription": "{{added}} hinzugefügt, {{failed}} fehlgeschlagen.",
+    "allFailed": "Es konnten keine Einträge hinzugefügt werden. Versuchen Sie es erneut.",
+    "types": {
+      "task": "Aufgabe",
+      "appointment": "Termin",
+      "shopping_item": "Einkaufsartikel",
+      "budget_entry": "Budgeteintrag"
+    }
+  },
+  "settings": {
+    "title": "KI-Assistent",
+    "subtitle": "Verbinden Sie ein lokales KI-Modell oder einen Cloud-Dienst mit diesem Pflegekreis, um Einträge aus frei formuliertem Text zu erstellen.",
+    "provider": "Anbieter",
+    "providers": {
+      "ollama": "Ollama (lokal)",
+      "openai": "OpenAI-kompatible API",
+      "anthropic": "Anthropic"
+    },
+    "baseUrl": "Server-URL",
+    "apiKey": "API-Schlüssel",
+    "keyKept": "•••• (gespeichert)",
+    "clearKey": "Gespeicherten Schlüssel löschen",
+    "model": "Modell",
+    "enabled": "Assistent aktiviert",
+    "localBadge": "Vollständig lokal",
+    "localNote": "Mit Ollama bleiben die Inhalte auf Ihrem Server.",
+    "cloudNote": "Zur Verarbeitung sendet OpenCare Inhalte an {{provider}}. Mit Ollama bleiben die Inhalte auf Ihrem Server.",
+    "companion": "Gesprächsassistent für die betreute Person",
+    "companionHint": "Die betreute Person kann am Kiosk mit dem Assistenten sprechen. Er gibt keine medizinischen Ratschläge und benachrichtigt den Pflegekreis bei Anzeichen von Hilfebedarf.",
+    "companionCloudWarning": "Der Gesprächsassistent nutzt {{provider}}. Dabei werden Gesprächsinhalte an diesen Anbieter gesendet. Mit Ollama bleiben sie auf Ihrem Server.",
+    "privacy": "Der API-Schlüssel wird verschlüsselt auf Ihrem Server gespeichert. Mit Ollama werden Notizen lokal verarbeitet.",
+    "save": "Speichern",
+    "saving": "Wird gespeichert …",
+    "saved": "Einstellungen gespeichert.",
+    "test": "Verbindung prüfen",
+    "testing": "Verbindung wird geprüft …",
+    "testSuccess": "Verbindung hergestellt. Das Modell antwortet."
+  },
+  "errors": {
+    "AI_NOT_CONFIGURED": "Der KI-Assistent ist nicht konfiguriert.",
+    "AI_DISABLED": "Der KI-Assistent ist in den Einstellungen deaktiviert.",
+    "AI_UNREACHABLE": "Der KI-Anbieter ist nicht erreichbar. Prüfen Sie die URL und ob der Dienst läuft.",
+    "AI_UNAUTHORIZED": "Der API-Schlüssel wurde abgelehnt. Prüfen Sie ihn in den Einstellungen.",
+    "AI_MODEL_NOT_FOUND": "Das Modell wurde beim Anbieter nicht gefunden. Prüfen Sie den Modellnamen, z. B. llama3.1.",
+    "AI_INVALID_RESPONSE": "Das Modell hat eine ungültige Antwort geliefert. Versuchen Sie es erneut oder wählen Sie ein anderes Modell.",
+    "AI_PROVIDER_ERROR": "Der KI-Anbieter hat einen Fehler gemeldet. Versuchen Sie es erneut."
+  }
+}

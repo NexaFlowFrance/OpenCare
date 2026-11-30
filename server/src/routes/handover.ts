@@ -5,7 +5,7 @@ import { authMiddleware } from '../middleware/auth';
 import { circleMiddleware, requireContentWriter, CircleRequest } from '../middleware/circle';
 import { expandEventOccurrences, toLocalISO } from './events';
 import { broadcastToCircle } from '../lib/broadcaster';
-import { langFromRequest, t } from '../lib/i18n';
+import { germanError, langFromRequest, t } from '../lib/i18n';
 
 import { loadCarePlan, filledSections } from '../lib/carePlan';
 
@@ -122,13 +122,13 @@ router.post('/', async (req: CircleRequest, res: Response) => {
             return res.status(400).json({ success: false, error: 'ends_on must be after starts_on' });
         }
         if (endsOn.getTime() - startsOn.getTime() > MAX_PERIOD_DAYS * MS_PER_DAY) {
-            return res.status(400).json({ success: false, error: `Period too long (max ${MAX_PERIOD_DAYS} days)` });
+            return res.status(400).json({ success: false, error: germanError(req, `Period too long (max ${MAX_PERIOD_DAYS} days)`, `Zeitraum zu lang (höchstens ${MAX_PERIOD_DAYS} Tage)`) });
         }
 
         let cleanInstructions: string | null = null;
         if (instructions !== undefined && instructions !== null) {
             if (typeof instructions !== 'string' || instructions.length > MAX_INSTRUCTIONS_LENGTH) {
-                return res.status(400).json({ success: false, error: `instructions must be a string of at most ${MAX_INSTRUCTIONS_LENGTH} characters` });
+                return res.status(400).json({ success: false, error: germanError(req, `instructions must be a string of at most ${MAX_INSTRUCTIONS_LENGTH} characters`, `Anweisungen müssen als Text mit höchstens ${MAX_INSTRUCTIONS_LENGTH} Zeichen angegeben werden`) });
             }
             cleanInstructions = instructions.trim() || null;
         }

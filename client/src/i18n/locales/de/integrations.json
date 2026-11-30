@@ -1,0 +1,118 @@
+{
+  "title": "Integrationen",
+  "subtitle": "Verbinden Sie selbst gehostete Dienste für Einkäufe, Termine, Fotos und Spracheingabe.",
+  "connected": "Verbunden",
+  "available": "Verfügbar",
+  "status": {
+    "error": "Fehler",
+    "connected": "Verbunden"
+  },
+  "lastSync": "Synchronisiert am {{date}}",
+  "syncTitle": "Synchronisieren",
+  "disconnectTitle": "Trennen",
+  "confirmDisconnect": "Diese Integration trennen?",
+  "modal": {
+    "connect": "Mit {{name}} verbinden",
+    "test": "Verbindung prüfen",
+    "testing": "Verbindung wird geprüft …",
+    "connecting": "Verbindung wird hergestellt …",
+    "connectBtn": "Verbinden",
+    "encrypted": "Zugangsdaten werden auf Ihrem Server mit AES-256 verschlüsselt gespeichert.",
+    "error": "Fehler"
+  },
+  "syncs": {
+    "shopping": "Einkaufsliste",
+    "stock": "Bestand",
+    "calendar": "Kalender",
+    "appointments": "Termine",
+    "photos": "Fotos",
+    "voice": "Spracheingabe"
+  },
+  "presence": {
+    "title": "Aktivitätssignale (Home Assistant)",
+    "intro": "Türsensoren, smarte Steckdosen oder Bewegungsmelder können dem Pflegekreis Aktivität signalisieren, ohne Kameras oder tragbare Geräte.",
+    "normal": "Heute Morgen wurde Aktivität erfasst",
+    "noSignalYet": "Noch kein Signal empfangen",
+    "lastSignal": "Letztes Signal: {{source}} ({{kind}}), {{time}}",
+    "noSignals": "Es wurde noch kein Signal empfangen.",
+    "kinds": {
+      "motion": "Bewegung",
+      "door": "Türöffnung",
+      "power": "Stromverbrauch",
+      "other": "Sonstige"
+    },
+    "webhookTitle": "Webhook-URL",
+    "webhookHelp": "Eine Home-Assistant-Automatisierung kann diese URL über rest_command aufrufen, sobald sie am Wohnort der betreuten Person Aktivität erkennt.",
+    "generate": "URL erstellen",
+    "regenerate": "Neue URL erstellen",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "exampleTitle": "Beispiel einer Home-Assistant-Automatisierung",
+    "rule": {
+      "title": "Benachrichtigungsregel",
+      "enable": "Benachrichtigen, wenn kein Aktivitätssignal eingeht",
+      "beforeLabel": "Frist bis",
+      "membersLabel": "Zu benachrichtigende Mitglieder",
+      "membersHint": "Ohne Auswahl werden alle Administratoren und Familienmitglieder benachrichtigt.",
+      "save": "Regel speichern",
+      "saved": "Regel gespeichert"
+    },
+    "banner": {
+      "normal": "Normale Aktivität heute Morgen",
+      "waiting": "Bisher kein Signal",
+      "late": "Die Frist ist verstrichen, ohne dass ein Signal eingegangen ist."
+    }
+  },
+  "catalog": {
+    "homeassistant": {
+      "tagline": "Smart home",
+      "description": "Synchronisieren Sie die Einkaufsliste mit Home Assistant.",
+      "urlLabel": "Home-Assistant-URL",
+      "urlPlaceholder": "http://homeassistant.local:8123",
+      "tokenLabel": "Langlebiger Zugriffstoken",
+      "tokenPlaceholder": "eyJ... (aus Profil > Sicherheit)",
+      "entityLabel": "Aufgabenlisten-Entität (optional)",
+      "entityPlaceholder": "todo.shopping_list"
+    },
+    "grocy": {
+      "tagline": "Haushaltsführung",
+      "description": "Synchronisieren Sie die Einkaufsliste und den Vorrat mit Grocy.",
+      "urlLabel": "Grocy-URL",
+      "urlPlaceholder": "https://grocy.mydomain.com",
+      "keyLabel": "API-Schlüssel",
+      "keyPlaceholder": "Grocy > API-Schlüssel verwalten"
+    },
+    "nextcloud": {
+      "tagline": "Persönliche Cloud",
+      "description": "Importieren Sie Termine aus einem Nextcloud-Kalender.",
+      "urlLabel": "Nextcloud-URL",
+      "urlPlaceholder": "https://cloud.mydomain.com",
+      "userLabel": "Benutzername",
+      "userPlaceholder": "Ihr Name",
+      "passwordLabel": "Passwort (oder App-Passwort)",
+      "passwordPlaceholder": "****"
+    },
+    "immich": {
+      "tagline": "Fotobibliothek",
+      "description": "Zeigen Sie zufällig ausgewählte Bilder aus Ihrer Immich-Bibliothek im Kiosk an.",
+      "urlLabel": "Immich-URL",
+      "urlPlaceholder": "https://immich.mydomain.com",
+      "keyLabel": "API-Schlüssel",
+      "keyPlaceholder": "Von Immich > Konteneinstellungen > API-Schlüssel"
+    },
+    "whisper": {
+      "name": "Spracherkennung (Whisper)",
+      "tagline": "Pflegetagebuch per Spracheingabe",
+      "description": "Wandeln Sie Sprachnotizen mit einem selbst gehosteten, OpenAI-kompatiblen Whisper-Dienst in Text um, etwa Speaches oder faster-whisper-server.",
+      "urlLabel": "Dienst-URL",
+      "urlPlaceholder": "http://localhost:8000",
+      "modelLabel": "Modell (optional)",
+      "modelPlaceholder": "Systran/faster-whisper-small",
+      "languageLabel": "Sprache der Aufnahme (optional)",
+      "languagePlaceholder": "Automatisch: Sprache der App",
+      "languageHint": "Ohne Angabe verwendet OpenCare die Sprache der App oder des Kiosks. Ein Sprachcode wie de, en oder es legt dieselbe Sprache für alle fest.",
+      "keyLabel": "API-Schlüssel (optional)",
+      "keyPlaceholder": "Zugriffstoken, falls vom Dienst benötigt"
+    }
+  }
+}

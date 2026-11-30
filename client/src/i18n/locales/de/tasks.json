@@ -1,0 +1,73 @@
+{
+  "loading": "Aufgaben laden...",
+  "title": "Aufgaben",
+  "subtitle_one": "{{count}} offene Aufgabe im Pflegekreis",
+  "subtitle_other": "{{count}} offene Aufgaben im Pflegekreis",
+  "newTask": "Neue Aufgabe",
+  "categories": {
+    "shopping": "Einkauf",
+    "pharmacy": "Apotheke",
+    "laundry": "Wäsche",
+    "admin": "Verwaltung",
+    "transport": "Transport",
+    "other": "Sonstige"
+  },
+  "frequencies": {
+    "Une fois": "Ein Mal",
+    "Quotidien": "Jeden Tag",
+    "Hebdomadaire": "Jede Woche",
+    "Mensuel": "Monatlich",
+    "Annuel": "Jedes Jahr"
+  },
+  "priorities": {
+    "Haute": "Hohe Priorität",
+    "Moyenne": "Mittlere Priorität",
+    "Basse": "Niedrige Priorität"
+  },
+  "filters": {
+    "statusLabel": "Filter nach Status",
+    "todo": "Zu tun",
+    "done": "Erledigt",
+    "all": "Alle",
+    "allAssignees": "Alle Mitglieder"
+  },
+  "row": {
+    "markDone": "Als erledigt markieren",
+    "markPending": "Als offen markieren",
+    "due": "{{date}}",
+    "overdue": "Überfällig ({{date}})"
+  },
+  "completedSection_one": "Erledigte Aufgabe ({{count}})",
+  "completedSection_other": "Erledigte Aufgaben ({{count}})",
+  "empty": {
+    "title": "Noch keine Aufgaben",
+    "description": "Erstellen Sie die erste Aufgabe und legen Sie fest, wer sie übernimmt.",
+    "noMatch": "Keine Aufgabe entspricht den Filtern.",
+    "doneTitle": "Keine abgeschlossenen Aufgaben"
+  },
+  "dialog": {
+    "createTitle": "Neue Aufgabe",
+    "editTitle": "Aufgabe bearbeiten",
+    "description": "Sie können eine Aufgabe einem oder mehreren Mitgliedern des Pflegekreises zuweisen."
+  },
+  "form": {
+    "title": "Titel",
+    "titlePlaceholder": "z. B. Rezept erneuern",
+    "description": "Beschreibung (optional)",
+    "descriptionPlaceholder": "Hinweise für die Person, die diese Aufgabe übernimmt",
+    "category": "Kategorie",
+    "dueDate": "Fälligkeitsdatum (optional)",
+    "priority": "Priorität",
+    "frequency": "Wiederholung",
+    "assignees": "Zuweisen (optional)",
+    "noMembers": "Noch keine Mitglieder im Kreis."
+  },
+  "confirmDelete": "Diese Aufgabe löschen?",
+  "errors": {
+    "load": "Die Aufgaben konnten nicht geladen werden.",
+    "loadMembers": "Die Mitglieder des Pflegekreises konnten nicht geladen werden.",
+    "toggle": "Die Aufgabe konnte nicht aktualisiert werden.",
+    "save": "Die Aufgabe konnte nicht gespeichert werden.",
+    "delete": "Die Aufgabe konnte nicht gelöscht werden."
+  }
+}

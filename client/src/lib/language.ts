@@ -68,6 +68,6 @@ export function applyServerLanguage(serverLanguage?: string | null): void {
         return;
     }
     if (!serverLanguage) return;
-    const current = (i18n.resolvedLanguage || i18n.language || '').split('-')[0];
+    const current = i18n.resolvedLanguage;
     if (serverLanguage !== current) void i18n.changeLanguage(serverLanguage);
 }

@@ -1,0 +1,15 @@
+{
+  "emergency": {
+    "poster": {
+      "close": "Schliessen"
+    },
+    "numbersHint": "Die Verwaltung des Pflegekreises kann unter «Sprache und Region» örtliche Notrufnummern für den Ausdruck hinterlegen."
+  },
+  "story": {
+    "inspiration": "Inspiriert von «This is me» der Alzheimer’s Society.",
+    "removeSection": "Abschnitt «{{title}}» entfernen",
+    "errors": {
+      "load": "Die Seite «Wer bin ich?» konnte nicht geladen werden."
+    }
+  }
+}

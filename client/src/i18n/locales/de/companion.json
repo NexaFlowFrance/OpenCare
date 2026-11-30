@@ -1,0 +1,33 @@
+{
+  "title": "Eine Frage stellen",
+  "subtitle": "Tippen Sie auf das Mikrofon, um eine Frage zu stellen oder ein Gespräch zu beginnen.",
+  "close": "Schließen",
+  "you": "Sie",
+  "companion": "Assistenz",
+  "mic": {
+    "idle": "Zum Sprechen tippen",
+    "recording": "Ich höre zu. Tippen Sie zum Beenden.",
+    "thinking": "Einen Moment...",
+    "denied": "Das Mikrofon ist nicht verfügbar. Sie können Ihre Frage unten eingeben.",
+    "unavailable": "Die Spracheingabe ist nicht verfügbar. Sie können Ihre Frage unten eingeben."
+  },
+  "textPlaceholder": "Frage hier eingeben",
+  "send": "Senden",
+  "replay": "Erneut abspielen",
+  "starters": [
+    "Hallo, wie geht es Ihnen heute?",
+    "Erzählen Sie mir von einer schönen Erinnerung.",
+    "Sprechen wir über meinen Tag."
+  ],
+  "openingLine": "Hallo {{name}}, ich höre zu. Was möchten Sie wissen?",
+  "openingLineNoName": "Hallo, ich höre zu.",
+  "error": "Ich konnte leider keine Antwort geben.",
+  "subtitleFacts": "Tippen Sie auf das Mikrofon und stellen Sie Ihre Frage.",
+  "quick": {
+    "meds": "Was soll ich nehmen?",
+    "visitors": "Wer kommt heute?",
+    "appointments": "Welche Termine habe ich?",
+    "date": "Welcher Tag ist heute?",
+    "call": "Wen kann ich anrufen?"
+  }
+}

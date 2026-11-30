@@ -3,7 +3,7 @@ import { query } from '../db';
 import { createNotification } from './notifications';
 import { broadcastToCircle } from './broadcaster';
 import logger from './logger';
-import { pick, pickLang, type Lang } from './i18n';
+import { isGerman, pick, pickLang, type Lang } from './i18n';
 
 /**
  * Escalade configurable des alertes (regles par cercle, table escalation_rules) :
@@ -50,7 +50,7 @@ const idList = (value: unknown): string[] =>
 
 /** Validation stricte d'une mise a jour partielle. */
 export function validateRules(input: unknown, lang: Lang): { patch?: Partial<EscalationRules>; error?: string } {
-    if (!input || typeof input !== 'object') return { error: pick(lang, { fr: 'Les règles doivent être un objet', en: 'rules must be an object', es: 'Las reglas deben ser un objeto' }) };
+    if (!input || typeof input !== 'object') return { error: pick(lang, { fr: 'Les règles doivent être un objet', en: 'rules must be an object', es: 'Las reglas deben ser un objeto', de: "Die Regeln müssen als Objekt angegeben werden." }) };
     const body = input as Record<string, unknown>;
     const patch: Partial<EscalationRules> = {};
     if (body.enabled !== undefined) patch.enabled = body.enabled === true;
@@ -66,6 +66,7 @@ export function validateRules(input: unknown, lang: Lang): { patch?: Partial<Esc
                 fr: `${key} doit être un nombre entier de minutes entre 0 et ${MAX_MINUTES}`,
                 en: `${key} must be a whole number of minutes between 0 and ${MAX_MINUTES}`,
                 es: `${key} debe ser un número entero de minutos entre 0 y ${MAX_MINUTES}`,
+                de: `${key} muss eine ganze Anzahl Minuten zwischen 0 und ${MAX_MINUTES} sein`,
             }) };
         }
         patch[key] = n;
@@ -194,6 +195,7 @@ const fmtTime = (iso: string, lang: Lang): string => {
     // "17 h 30" en francais, "5:30 PM" en anglais (US), "17:30" en espagnol.
     if (lang === 'en') return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     if (lang === 'es') return `${h}:${m}`;
+    if (isGerman(lang)) return `${String(h).padStart(2, '0')}:${m}`;
     return d.getMinutes() === 0 ? `${h} h` : `${h} h ${m}`;
 };
 
@@ -205,6 +207,12 @@ function lateTexts(rule: RuleRow, intakes: LateIntake[], level: 'primary' | 'sec
         return {
             title: level === 'primary' ? `⏰ Toma con retraso${name ? ` en casa de ${name}` : ''}` : `⏰ Sigue sin confirmar${name ? ` en casa de ${name}` : ''}`,
             message: `${list}: aún sin confirmar. ${level === 'primary' ? 'Compruébelo, por favor.' : 'Los cuidadores principales tampoco la han confirmado, compruébelo, por favor.'}`,
+        };
+    }
+    if (isGerman(lang)) {
+        return {
+            title: level === 'primary' ? `⏰ Einnahme überfällig${name ? ` bei ${name}` : ''}` : `⏰ Einnahme noch unbestätigt${name ? ` bei ${name}` : ''}`,
+            message: `${list}: noch nicht bestätigt. ${level === 'primary' ? "Bitte klären Sie, ob die Einnahme erfolgt ist." : "Die zuständigen Betreuungspersonen haben die Einnahme bisher nicht bestätigt. Bitte klären Sie, ob sie erfolgt ist."}`,
         };
     }
     if (lang === 'en') {
@@ -226,6 +234,12 @@ function helpTexts(rule: RuleRow, minutes: number, language: string): { title: s
         return {
             title: `🆘 Sigue sin respuesta${name ? `: ${name} ha pedido ayuda` : ': petición de ayuda'}`,
             message: `Nadie se ha hecho cargo de la petición de ayuda desde hace ${minutes} min. Compruebe que todo va bien.`,
+        };
+    }
+    if (isGerman(lang)) {
+        return {
+            title: `🆘 Hilfeanfrage weiterhin offen${name ? `: ${name}` : ""}`,
+            message: `Seit ${minutes} Minuten hat niemand die Hilfeanfrage übernommen. Bitte prüfen Sie, ob alles in Ordnung ist.`,
         };
     }
     if (lang === 'en') {

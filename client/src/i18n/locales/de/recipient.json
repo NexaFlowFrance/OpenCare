@@ -1,0 +1,119 @@
+{
+  "title": "Profil der betreuten Person",
+  "subtitle": "Die wichtigsten Informationen über {{name}} für den Pflegekreis.",
+  "subtitleNoName": "Die wichtigsten Informationen über die betreute Person für den Pflegekreis.",
+  "noCircle": "Wählen Sie einen Pflegekreis, um das Profil anzuzeigen.",
+  "notFound": "Für diesen Pflegekreis gibt es noch kein Profil.",
+  "readOnly": "Nur Administratoren und Familienmitglieder können das Profil bearbeiten.",
+  "notProvided": "Keine Angabe",
+  "age_one": "{{count}} Jahr alt",
+  "age_other": "{{count}} Jahre alt",
+  "photo": {
+    "alt": "Foto von {{name}}",
+    "change": "Foto wechseln",
+    "choose": "Foto hinzufügen",
+    "remove": "Entfernen",
+    "updated": "Foto aktualisiert",
+    "invalid": "Bitte wählen Sie eine Bilddatei.",
+    "error": "Das Foto konnte nicht gespeichert werden."
+  },
+  "identity": {
+    "title": "Persönliche Angaben",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "birthDate": "Geburtsdatum",
+    "phone": "Telefon",
+    "address": "Adresse"
+  },
+  "health": {
+    "title": "Gesundheit",
+    "bloodType": "Blutgruppe",
+    "bloodTypeUnknown": "Unbekannt",
+    "allergies": "Allergien",
+    "history": "Krankengeschichte",
+    "mobility": "Mobilität",
+    "diet": "Ernährung",
+    "gpName": "Hausarztpraxis",
+    "gpPhone": "Telefonnummer der Hausarztpraxis"
+  },
+  "admin": {
+    "title": "Verwaltung",
+    "ssn": "Sozialversicherungsnummer",
+    "insurance": "Krankenversicherung",
+    "directives": "Patientenverfügung"
+  },
+  "notes": {
+    "title": "Weitere Notizen",
+    "label": "Notizen",
+    "placeholder": "Gewohnheiten, Anweisungen oder Dinge, die der Person Freude machen …"
+  },
+  "sensitive": {
+    "show": "{{field}} anzeigen",
+    "hide": "{{field}} ausblenden"
+  },
+  "saved": "Profil gespeichert",
+  "errors": {
+    "load": "Das Profil konnte nicht geladen werden.",
+    "save": "Das Profil konnte nicht gespeichert werden.",
+    "firstNameRequired": "Der Vorname ist erforderlich."
+  },
+  "story": {
+    "title": "Wer bin ich?",
+    "description": "Was sollten neue Betreuungspersonen über die Lebensgeschichte und Gewohnheiten der betreuten Person wissen?",
+    "sharedNotice": "Externe Betreuungspersonen können diese Seite über ihren persönlichen Link sehen.",
+    "inspiration": "Inspiriert von „This is me“ der Alzheimer’s Society.",
+    "empty": "Noch kein Abschnitt.",
+    "emptyHint": "Beginnen Sie mit den vorgeschlagenen Abschnitten und passen Sie sie frei an.",
+    "startEditing": "Seite ausfüllen",
+    "addSection": "Abschnitt hinzufügen",
+    "removeSection": "Abschnitt „{{title}}“ entfernen",
+    "sectionTitle": "Titel",
+    "sectionContent": "Inhalt",
+    "sectionPlaceholder": "Ein paar einfache Sätze genügen …",
+    "maxSections": "Höchstens 12 Abschnitte.",
+    "saved": "Seite gespeichert",
+    "defaults": {
+      "work": "Beruf und Arbeitsleben",
+      "pride": "Stolze Momente",
+      "habits": "Gewohnheiten und Routinen",
+      "soothing": "Was sie beruhigt",
+      "anxious": "Was ihnen Sorgen macht",
+      "music": "Musik",
+      "family": "Familie und vertraute Personen",
+      "beliefs": "Glaube und Überzeugungen"
+    },
+    "errors": {
+      "load": "Die Seite „Wer bin ich?“ konnte nicht geladen werden.",
+      "save": "Die Seite konnte nicht gespeichert werden.",
+      "titleRequired": "Jeder Abschnitt braucht einen Titel."
+    }
+  },
+  "emergency": {
+    "title": "Notfallblatt mit QR-Code",
+    "description": "Drucken Sie den QR-Code aus und hängen Sie ihn gut sichtbar auf. Rettungskräfte können Medikamente, Allergien und Kontakte ohne Konto abrufen.",
+    "selfContainedNote": "Das Notfallblatt ist im QR-Code enthalten. Es lässt sich auf einem Smartphone offline öffnen.",
+    "tooBig": "Der QR-Code enthält viele Daten und lässt sich möglicherweise schlecht scannen. Kürzen Sie die Krankengeschichte oder die Angaben zur Patientenverfügung.",
+    "managedByFamily": "Die Verwaltung des Pflegekreises bearbeitet das Notfallblatt.",
+    "preview": "Vorschau des Notfallblatts",
+    "refresh": "Aktualisieren",
+    "reprintNote": "Drucken Sie das Blatt nach Änderungen an Medikamenten oder Kontakten erneut aus.",
+    "numbersHint": "Die Verwaltung des Pflegekreises kann unter „Sprache und Region“ örtliche Notrufnummern für den Ausdruck hinterlegen.",
+    "qrAlt": "QR-Code für das Notfallblatt von {{name}}",
+    "notesLabel": "Notizen",
+    "notesPlaceholder": "Türcode, Haustier oder Nachbarn mit einem Schlüssel …",
+    "saveNotes": "Notizen speichern",
+    "notesSaved": "Notizen gespeichert",
+    "printPoster": "Notfallblatt drucken",
+    "poster": {
+      "scan": "Im Notfall scannen",
+      "name": "Notfallblatt für {{name}}",
+      "call": "Notruf: {{numbers}}",
+      "print": "Drucken",
+      "close": "Schließen"
+    },
+    "errors": {
+      "load": "Das Notfallblatt konnte nicht geladen werden.",
+      "save": "Das Notfallblatt konnte nicht gespeichert werden."
+    }
+  }
+}

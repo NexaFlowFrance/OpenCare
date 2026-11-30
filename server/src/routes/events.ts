@@ -4,7 +4,7 @@ import { authMiddleware } from '../middleware/auth';
 import { circleMiddleware, CircleRequest, CircleRole } from '../middleware/circle';
 import { toNullIfEmpty } from '../lib/normalize';
 import { broadcastToCircle } from '../lib/broadcaster';
-import { langFromRequest, t } from '../lib/i18n';
+import { germanError, langFromRequest, t } from '../lib/i18n';
 
 const router = Router();
 
@@ -439,7 +439,7 @@ router.get('/', async (req: CircleRequest, res: Response) => {
             return res.status(400).json({ success: false, error: 'to must be after from' });
         }
         if (to.getTime() - from.getTime() > MAX_WINDOW_DAYS * MS_PER_DAY) {
-            return res.status(400).json({ success: false, error: `Window too large (max ${MAX_WINDOW_DAYS} days)` });
+            return res.status(400).json({ success: false, error: germanError(req, `Window too large (max ${MAX_WINDOW_DAYS} days)`, `Zeitraum zu lang (höchstens ${MAX_WINDOW_DAYS} Tage)`) });
         }
 
         const events = await fetchWindowEvents(req.circleId!, from, to);

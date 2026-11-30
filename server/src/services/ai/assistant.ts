@@ -286,7 +286,9 @@ const digestVitalLine = (v: WeeklyDigestVitalWeek): string => {
  * circle's language (French by default).
  */
 export function buildWeeklyDigestPrompt(facts: WeeklyDigestFacts): { system: string; user: string } {
-    const languageLabel = pick(pickLang(facts.language), { fr: 'français', en: 'anglais', es: 'espagnol' });
+    const lang = pickLang(facts.language);
+    const languageLabel = lang === 'de-CH' ? 'allemand standard de Suisse (ss au lieu de ß)'
+        : pick(lang, { fr: 'français', en: 'anglais', es: 'espagnol', de: 'allemand standard d’Allemagne' });
 
     const system = [
         `Tu rédiges la synthèse hebdomadaire d'un cercle d'aidants familiaux autour de ${facts.recipientFirstName || 'une personne âgée'}. Les lecteurs sont la famille: ton chaleureux, factuel, rassurant quand c'est justifié, jamais alarmiste.`,

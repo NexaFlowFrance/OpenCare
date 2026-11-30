@@ -1,0 +1,12 @@
+{
+  "entities": {
+    "recipient_stories": "Seiten «Wer bin ich?»"
+  },
+  "emergencyNumbers": {
+    "placeholder": "z. B. Sanität 144"
+  },
+  "aidTypes": {
+    "subtitle": "Passen Sie die Leistungsarten unter «Gemeinsame Ausgaben» an die Angebote vor Ort an.",
+    "placeholder": "z. B. Hilflosenentschädigung"
+  }
+}

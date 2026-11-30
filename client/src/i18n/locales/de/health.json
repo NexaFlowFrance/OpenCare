@@ -1,0 +1,91 @@
+{
+  "title": "Gesundheit",
+  "subtitle": "Messwerte und ihr Verlauf",
+  "loading": "Gesundheitsdaten werden geladen …",
+  "addMeasure": "Neue Messung",
+  "latest": {
+    "title": "Letzte Werte",
+    "emptyTitle": "Noch keine Messungen",
+    "emptyDescription": "Erfassen Sie die erste Messung, um den Verlauf zu verfolgen.",
+    "addFirst": "Messung hinzufügen"
+  },
+  "chart": {
+    "title": "Trend",
+    "subtitle": "Verlauf im gewählten Zeitraum",
+    "empty": "Keine Messungen in diesem Zeitraum.",
+    "systolic": "Systolisch",
+    "diastolic": "Diastolisch",
+    "periods": {
+      "30": "30 Tage",
+      "90": "90 Tage",
+      "365": "1 Jahr"
+    }
+  },
+  "recent": {
+    "title": "Aktuelle Messungen",
+    "empty": "Keine aktuellen Messungen."
+  },
+  "thresholds": {
+    "title": "Grenzwerte",
+    "description": "Legen Sie für jeden Messwert den Zielbereich fest. Messwerte jenseits der Grenzwerte lösen eine Benachrichtigung aus.",
+    "readOnly": "Administratoren und Familienmitglieder legen die Grenzwerte fest.",
+    "none": "Keine Grenzwerte festgelegt",
+    "between": "Von {{min}} bis {{max}} {{unit}}",
+    "minOnly": "Von {{min}} {{unit}}",
+    "maxOnly": "Bis {{max}} {{unit}}",
+    "systolicPrefix": "Systolisch:",
+    "diastolicPrefix": "Diastolisch:",
+    "minLabel": "Mindestwert",
+    "maxLabel": "Höchstwert",
+    "minSystolicLabel": "Systolischer Mindestwert",
+    "maxSystolicLabel": "Systolischer Höchstwert",
+    "minDiastolicLabel": "Diastolischer Mindestwert",
+    "maxDiastolicLabel": "Diastolischer Höchstwert",
+    "unitHint": "Grenzwerte in {{unit}}.",
+    "clearHint": "Leeren Sie die Felder, um die Grenzwerte zu entfernen.",
+    "outOfRange": "Jenseits der Grenzwerte",
+    "outOfRangeLabel": "Messwert jenseits der festgelegten Grenzwerte"
+  },
+  "vitalTypes": {
+    "weight": "Gewicht",
+    "bp": "Blutdruck",
+    "pain": "Schmerzen",
+    "mood": "Stimmung",
+    "temperature": "Temperatur",
+    "glucose": "Blutzucker",
+    "spo2": "Sauerstoffsättigung",
+    "heart_rate": "Herzfrequenz"
+  },
+  "form": {
+    "title": "Neue Messung",
+    "description": "Alle berechtigten Mitglieder des Pflegekreises können die Messung sehen.",
+    "typeLabel": "Messwerttyp",
+    "valueLabel": "Wert",
+    "systolicLabel": "Systolisch",
+    "diastolicLabel": "Diastolisch",
+    "pulseLabel": "Puls in {{unit}} (optional)",
+    "dateLabel": "Datum und Uhrzeit",
+    "notesLabel": "Notizen (optional)"
+  },
+  "actions": {
+    "delete": "Messung löschen"
+  },
+  "confirmDelete": "Diese Messung löschen?",
+  "toasts": {
+    "saved": "Messung gespeichert",
+    "deleted": "Messung gelöscht",
+    "thresholdSaved": "Grenzwerte gespeichert"
+  },
+  "errors": {
+    "load": "Die Messwerte konnten nicht geladen werden.",
+    "save": "Die Messung konnte nicht gespeichert werden.",
+    "delete": "Die Messung konnte nicht gelöscht werden.",
+    "valueRequired": "Geben Sie einen gültigen Zahlenwert ein.",
+    "threshold": "Die Grenzwerte konnten nicht gespeichert werden.",
+    "thresholdInvalid": "Geben Sie gültige Zahlen für die Grenzwerte ein."
+  },
+  "restricted": {
+    "title": "Eingeschränkter Zugang",
+    "description": "Familienmitglieder und Fachpersonen im Pflegekreis können Gesundheitsdaten sehen."
+  }
+}

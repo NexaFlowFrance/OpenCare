@@ -1,0 +1,49 @@
+{
+  "loading": "Die Liste wird geladen...",
+  "title": "Einkaufsliste",
+  "subtitle_one": "{{count}} Artikel zu besorgen",
+  "subtitle_other": "{{count}} Artikel zu besorgen",
+  "categories": {
+    "food": "Lebensmittel",
+    "hygiene": "Drogerie und Hygiene",
+    "household": "Haushalt",
+    "pharmacy": "Apotheke",
+    "other": "Sonstige"
+  },
+  "add": {
+    "label": "Artikel hinzufügen",
+    "placeholder": "Artikel hinzufügen, z. B. Äpfel oder Taschentücher",
+    "noCategory": "Keine Kategorie"
+  },
+  "row": {
+    "check": "{{name}} als gekauft markieren",
+    "uncheck": "{{name}} wieder auf die Einkaufsliste setzen"
+  },
+  "checked": {
+    "title_one": "Gekaufter Artikel ({{count}})",
+    "title_other": "Gekaufte Artikel ({{count}})",
+    "clear": "Gekaufte Artikel entfernen"
+  },
+  "edit": {
+    "description": "Ergänzen Sie Menge, Einheit oder eine Notiz für die Person, die einkauft.",
+    "quantity": "Menge",
+    "unit": "Einheit",
+    "unitPlaceholder": "z. B. kg, Stück, Packung",
+    "notes": "Anmerkung (optional)",
+    "notesPlaceholder": "z. B. die übliche Marke, zuckerfrei..."
+  },
+  "empty": {
+    "title": "Die Liste ist leer",
+    "description": "Tragen Sie ein, was bis zum nächsten Besuch besorgt werden soll. Alle im Pflegekreis sehen dieselbe Liste.",
+    "allChecked": "Alles eingekauft."
+  },
+  "errors": {
+    "load": "Die Einkaufsliste konnte nicht geladen werden.",
+    "add": "Der Artikel konnte nicht hinzugefügt werden.",
+    "toggle": "Der Artikel konnte nicht aktualisiert werden.",
+    "update": "Der Artikel konnte nicht gespeichert werden.",
+    "delete": "Der Artikel konnte nicht gelöscht werden.",
+    "clear": "Die abgehakten Artikel konnten nicht entfernt werden.",
+    "quantityInvalid": "Die Menge muss eine positive Zahl sein."
+  }
+}

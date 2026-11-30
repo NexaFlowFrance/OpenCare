@@ -1,0 +1,98 @@
+{
+  "loading": "Budget wird geladen …",
+  "categories": {
+    "Logement": "Wohnraum",
+    "Alimentation": "Lebensmittel",
+    "Transport": "Transport",
+    "Santé": "Gesundheit",
+    "Loisirs": "Freizeit",
+    "Abonnements": "Abonnements",
+    "Assurance": "Versicherungen",
+    "Enfants": "Kinder",
+    "Maison": "Haushalt",
+    "Autre": "Sonstige"
+  },
+  "readOnly": "Nur Administratoren und Familienmitglieder können das Budget bearbeiten.",
+  "alerts": {
+    "title": "Ausgabenlimits erreicht",
+    "over": " · Überschreitung",
+    "warn": " (≥ 80%)"
+  },
+  "balance": {
+    "current": "Aktueller Saldo",
+    "pointed_one": "{{count}} Abbuchung bestätigt",
+    "pointed_other": "{{count}} Abbuchungen bestätigt",
+    "expenses_one": "{{count}} Ausgabe",
+    "expenses_other": "{{count}} Ausgaben"
+  },
+  "forecast": {
+    "title": "Voraussichtlicher Saldo",
+    "subtitle": "Noch nicht bestätigte Abbuchungen: {{amount}}"
+  },
+  "analytics": "Auswertung und Limits",
+  "charts": {
+    "expensesByCategory": "Ausgaben nach Kategorie",
+    "noExpenses": "Keine Ausgaben in diesem Monat",
+    "yearEvolution": "Verlauf im Jahresvergleich",
+    "income": "Einkommen",
+    "expenses": "Ausgaben"
+  },
+  "limits": {
+    "title": "Monatliche Limits",
+    "subtitle": "Ausgaben pro Kategorie im Blick behalten",
+    "define": "Festlegen",
+    "none": "Noch kein Limit festgelegt"
+  },
+  "sections": {
+    "recurring": "Wiederkehrende Abbuchungen",
+    "expenses": "Ausgaben",
+    "income": "Einkommen"
+  },
+  "recurring": {
+    "empty": "Keine wiederkehrenden Abbuchungen",
+    "addOne": "Abbuchung hinzufügen",
+    "markOn": "Als abgebucht markieren",
+    "markOff": "Markierung entfernen",
+    "dayPrefix": "Tag"
+  },
+  "empty": {
+    "expenses": "Keine Ausgaben in diesem Monat",
+    "income": "Kein Einkommen in diesem Monat"
+  },
+  "sheets": {
+    "recurringEdit": "Abbuchung bearbeiten",
+    "recurringNew": "Neue Abbuchung",
+    "edit": "Bearbeiten",
+    "newExpense": "Neue Ausgabe",
+    "newIncome": "Neue Einnahme",
+    "limit": "Monatliches Limit"
+  },
+  "toggle": {
+    "expense": "Ausgabe",
+    "income": "Einnahme"
+  },
+  "fields": {
+    "name": "Bezeichnung der Abbuchung",
+    "namePlaceholder": "z. B. Miete, Strom, Netflix",
+    "amount": "Betrag ({{currency}})",
+    "debitDay": "Abbuchungstag des Monats (1 bis 31)",
+    "debitDayPlaceholder": "z. B. 5",
+    "description": "Beschreibung (optional)",
+    "descriptionPlaceholder": "z. B. Lebensmittel, Gehalt",
+    "date": "Datum",
+    "category": "Kategorie",
+    "limit": "Monatliches Limit ({{currency}})",
+    "limitHint": "Mit 0 entfernen Sie das Limit dieser Kategorie."
+  },
+  "errors": {
+    "amountInvalid": "Ungültiger Betrag.",
+    "nameRequired": "Name erforderlich.",
+    "debitDayInvalid": "Ungültiger Abbuchungstag (1–31).",
+    "save": "Fehler beim Speichern.",
+    "limitInvalid": "Ungültige Obergrenze."
+  },
+  "confirm": {
+    "deleteRecurring": "Diese wiederkehrende Abbuchung löschen?",
+    "deleteEntry": "Diesen Eintrag löschen?"
+  }
+}

@@ -8,7 +8,7 @@ import { formatDayRangeIn } from '../lib/dateRange';
 // only needs an extra entry here (falls back to English otherwise).
 const DATE_LOCALES: Record<string, Locale> = { en: enUS, fr, es, de, it, pt, nl };
 // BCP-47 tags for Intl.* : falls back to the bare language code.
-const INTL_TAGS: Record<string, string> = { en: 'en-US', fr: 'fr-FR', es: 'es-ES' };
+const INTL_TAGS: Record<string, string> = { en: 'en-US', fr: 'fr-FR', es: 'es-ES', de: 'de-DE' };
 
 const lang = () => (i18n.language || 'en').split('-')[0];
 
@@ -19,7 +19,7 @@ export function dateLocale(): Locale {
 
 /** BCP-47 tag matching the active UI language, for Intl.* APIs. */
 export function intlLocale(): string {
-    const l = lang();
+    const l = i18n.resolvedLanguage || lang();
     return INTL_TAGS[l] || l;
 }
 

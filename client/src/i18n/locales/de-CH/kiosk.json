@@ -1,0 +1,28 @@
+{
+  "heat": {
+    "banner": "Es ist heute heiss. Denken Sie daran, Wasser regelmässig zu trinken."
+  },
+  "info": {
+    "close": "Schliessen"
+  },
+  "displaySettings": {
+    "close": "Schliessen",
+    "fontSize": "Textgrösse",
+    "fontLarge": "Gross",
+    "fontXL": "Extra gross",
+    "photoBackgroundHint": "Zeigt Familienfotos im Begrüssungsbereich an. Dazu muss Immich verbunden sein."
+  },
+  "settings": {
+    "subtitle": "Auf dem Wandtablet oder Telefon sehen Sie fällige Medikamente, Besuche und Termine. Dort stehen auch die Sprachhilfe und die Schaltflächen «Alles in Ordnung» und «Ich brauche Hilfe» bereit.",
+    "pairingDone": "Schliessen"
+  },
+  "visitor": {
+    "nameTitle": "Wie heissen Sie?"
+  },
+  "emergency": {
+    "close": "Schliessen"
+  },
+  "pair": {
+    "subtitle": "Geben Sie den Code ein, den OpenCare unter «Einstellungen» im Bereich «Kiosk-Modus» anzeigt."
+  }
+}

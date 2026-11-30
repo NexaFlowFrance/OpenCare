@@ -1,0 +1,78 @@
+{
+  "title": "Pflegeplan",
+  "titleFor": "Pflegeplan für {{name}}",
+  "theLovedOne": "die betreute Person",
+  "subtitle": "Routinen, Medikamente, Ansprechpersonen und Termine für die Betreuung von {{name}}.",
+  "updated": "Anweisungen aktualisiert: {{when}} von {{name}}",
+  "neverUpdated": "Es wurden noch keine Anweisungen erfasst.",
+  "readOnly": "Nur Administratoren und Familienmitglieder können die Anweisungen bearbeiten.",
+  "print": "Drucken",
+  "complete": "Ausfüllen",
+  "saved": "Anweisungen gespeichert.",
+  "sections": {
+    "morning": {
+      "title": "Morgenroutine",
+      "hint": "Aufstehen, Frühstück, was hilft, den Tag gut zu beginnen."
+    },
+    "meals": {
+      "title": "Essen und Trinken",
+      "hint": "Essenszeiten, Vorlieben, Konsistenz der Speisen, was zu vermeiden ist und wann Hilfe nötig ist."
+    },
+    "mobility": {
+      "title": "Mobilitätshilfe",
+      "hint": "Gehhilfen, Umsetzen, Treppen, Sturzrisiken und Tätigkeiten, bei denen Hilfe nötig ist."
+    },
+    "personal_care": {
+      "title": "Persönliche Betreuung",
+      "hint": "Waschen, Anziehen, Toilettengang, Produkte, Wahrung der Intimsphäre und Gewohnheiten."
+    },
+    "communication": {
+      "title": "Kommunikation",
+      "hint": "Hören, Sehen, Sprache und Formulierungen, die das Verstehen erleichtern."
+    },
+    "triggers": {
+      "title": "Auslöser von Unruhe",
+      "hint": "Situationen, Themen oder Momente, die Unruhe oder Angst auslösen können."
+    },
+    "calming": {
+      "title": "Was beruhigt",
+      "hint": "Musik, Erinnerungen, Gegenstände, Gesten und vertraute Personen."
+    },
+    "emergency": {
+      "title": "Notfallhinweise",
+      "hint": "Wen zuerst anrufen? Wo liegen die Unterlagen? Welche Allergien und ärztlichen Anweisungen sind zu beachten?"
+    }
+  },
+  "medications": {
+    "title": "Medikamentenroutine",
+    "empty": "Keine laufende Behandlung erfasst.",
+    "nothing": "Nichts.",
+    "prn": "Bei Bedarf",
+    "slots": {
+      "morning": "Morgen",
+      "midday": "Mittag",
+      "evening": "Abend",
+      "night": "Nachts"
+    },
+    "withFood": {
+      "with": "Mit einer Mahlzeit",
+      "without": "Ohne Mahlzeit"
+    },
+    "manage": "Medikamente verwalten"
+  },
+  "professionals": {
+    "title": "Regelmäßig beteiligte Fachpersonen",
+    "empty": "In den Kontakten sind noch keine Fachpersonen erfasst.",
+    "manage": "Kontakte"
+  },
+  "week": {
+    "title": "Die nächsten sieben Tage",
+    "empty": "Nichts geplant.",
+    "recurring": "Wiederkehrend",
+    "manage": "Kalender öffnen"
+  },
+  "errors": {
+    "load": "Der Pflegeplan konnte nicht geladen werden.",
+    "save": "Die Anweisungen konnten nicht gespeichert werden."
+  }
+}

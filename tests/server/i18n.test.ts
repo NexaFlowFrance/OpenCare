@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { pickLang, pick, intlLocale, t, MESSAGES, LANGS } from '../../server/src/lib/i18n';
+import { pickLang, pick, intlLocale, t, MESSAGES, LANGS, isGerman } from '../../server/src/lib/i18n';
 import { detectIntent, hasDistressSignal, answerIntent, describeIntake, CompanionFactsInput } from '../../server/src/lib/companionAnswers';
 import { journalContent } from '../../server/src/lib/visits';
 import { validateSettingsPatch } from '../../server/src/lib/circleSettings';
 import { validateRules } from '../../server/src/lib/escalation';
 import { numberLocale } from '../../server/src/lib/units';
+import { buildEmail, ownerNotificationTexts } from '../../server/src/routes/passwordReset';
+import { buildEventTexts } from '../../server/src/lib/reminderScheduler';
 
 /**
  * Le serveur ecrit lui-meme des textes : notifications, rappels, e-mails,
@@ -14,7 +16,7 @@ import { numberLocale } from '../../server/src/lib/units';
  */
 
 describe('langue du serveur', () => {
-    it('reconnait les trois langues, sous toutes leurs formes', () => {
+    it('reconnait les langues, sous toutes leurs formes', () => {
         expect(pickLang('es')).toBe('es');
         expect(pickLang('es-419')).toBe('es');
         expect(pickLang('ES')).toBe('es');
@@ -23,7 +25,7 @@ describe('langue du serveur', () => {
     });
 
     it('retombe sur le francais pour le reste', () => {
-        expect(pickLang('de')).toBe('fr');
+        expect(pickLang('it')).toBe('fr');
         expect(pickLang('')).toBe('fr');
         expect(pickLang(null)).toBe('fr');
         expect(pickLang(42)).toBe('fr');
@@ -37,7 +39,7 @@ describe('langue du serveur', () => {
     });
 
     it('choisit la bonne variante', () => {
-        expect(pick('es', { fr: 'a', en: 'b', es: 'c' })).toBe('c');
+        expect(pick('es', { fr: 'a', en: 'b', es: 'c', de: 'd' })).toBe('c');
     });
 });
 
@@ -45,7 +47,7 @@ describe('langue du serveur', () => {
 const EM_DASH = String.fromCharCode(0x2014);
 
 describe('messages du serveur', () => {
-    it('ont exactement les memes cles dans les trois langues', () => {
+    it('ont exactement les memes cles dans toutes les langues', () => {
         const reference = Object.keys(MESSAGES.fr).sort();
         for (const lang of LANGS) {
             expect(Object.keys(MESSAGES[lang]).sort(), lang).toEqual(reference);
@@ -58,7 +60,10 @@ describe('messages du serveur', () => {
         const vars = (s: string) => [...new Set(s.match(/\{\{\w+\}\}/g) ?? [])].sort();
         for (const key of Object.keys(MESSAGES.fr)) {
             for (const lang of LANGS) {
-                expect(vars(MESSAGES[lang][key]), `${lang} ${key}`).toEqual(vars(MESSAGES.fr[key]));
+                const reference = vars(MESSAGES.fr[key]);
+                // In German the counts are written after their labels and need no plural suffix.
+                const expected = isGerman(lang) ? reference.filter(v => v !== '{{s}}') : reference;
+                expect(vars(MESSAGES[lang][key]), `${lang} ${key}`).toEqual(expected);
             }
         }
     });
@@ -155,5 +160,57 @@ describe('compagnon en espagnol', () => {
     it('accorde l unite et ecrit la virgule decimale', () => {
         expect(describeIntake({ medication_name: 'Paracetamol', quantity: 1, unit: 'sachet', due_at: '' }, 'es')).toBe('Paracetamol, 1 sobre');
         expect(describeIntake({ medication_name: 'Jarabe', quantity: 2.5, unit: 'ml', due_at: '' }, 'es')).toBe('Jarabe, 2,5 ml');
+    });
+});
+
+describe('German UI preferences', () => {
+    it('preserves the two selectable regional preferences', () => {
+        expect(pickLang('de-DE')).toBe('de');
+        expect(pickLang('de-ch')).toBe('de-CH');
+        expect(LANGS).toContain('de');
+        expect(LANGS).toContain('de-CH');
+        expect(pickLang('es-419')).toBe('es');
+    });
+});
+
+describe('German server text', () => {
+    it('uses the proper locale and spelling in each region', () => {
+        expect(isGerman(pickLang('de-DE'))).toBe(true);
+        expect(intlLocale('de')).toBe('de-DE');
+        expect(intlLocale('de-CH')).toBe('de-CH');
+        expect(t('de', 'medications.photoTooLarge')).toContain('groß');
+        expect(t('de-CH', 'medications.photoTooLarge')).toContain('gross');
+        expect(t('de-CH', 'events.move_too_far', { days: 30 })).toContain('30 Tage');
+    });
+});
+
+describe.each(['de', 'de-CH'] as const)('German delivery texts (%s)', (language) => {
+    it('renders a reset email and escapes the name in HTML', () => {
+        const url = 'https://opencare.example/reset-password?token=example';
+        const mail = buildEmail(language, '<Anna>', url);
+        expect(mail.subject).toBe('OpenCare: Passwort zurücksetzen');
+        expect(mail.text).toContain('60 Minuten');
+        expect(mail.text).toContain(url);
+        expect(mail.html).toContain('&lt;Anna&gt;');
+        expect(mail.html).not.toContain('<Anna>');
+        expect(ownerNotificationTexts(language, 'email').message).toContain('informieren Sie umgehend');
+    });
+
+    it('renders calendar push text and preserves the title and time', () => {
+        const event = {
+            id: 'event', circle_id: 'circle', title: 'Termin bei Frau Groß',
+            start_time: '2026-10-01T09:05:00', location: 'Praxis',
+        };
+        expect(buildEventTexts(event, '30min', language)).toEqual({
+            title: '⏰ Erinnerung: Termin bei Frau Groß',
+            body: 'In 30 Minuten · 09:05 · Praxis',
+        });
+    });
+
+    it('recognizes German questions and uses the regional decimal separator', () => {
+        expect(detectIntent('Ich brauche Hilfe')).toBe('help');
+        expect(detectIntent('Welche Termine habe ich?')).toBe('appointments');
+        expect(describeIntake({ medication_name: 'Test', quantity: 2.5, unit: 'ml', due_at: '' }, language))
+            .toBe(language === 'de-CH' ? 'Test, 2.5 ml' : 'Test, 2,5 ml');
     });
 });

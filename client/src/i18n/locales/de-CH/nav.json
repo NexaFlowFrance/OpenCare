@@ -1,0 +1,7 @@
+{
+  "offlineQueue": {
+    "errors": {
+      "photoTooLarge": "Das Foto ist zu gross für die Offline-Speicherung. Versuchen Sie es erneut, sobald eine Verbindung besteht."
+    }
+  }
+}

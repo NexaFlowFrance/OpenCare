@@ -1,0 +1,135 @@
+{
+  "title": "Einstellungen",
+  "subtitle": "Ihr Konto, Ihre Einstellungen und die Daten Ihres Pflegekreises.",
+  "profile": {
+    "title": "Kontoprofil",
+    "subtitle": "Mitglieder Ihrer Pflegekreise können Ihren Namen und Ihr Foto sehen.",
+    "name": "Name",
+    "namePlaceholder": "z. B. Anna Muster",
+    "save": "Speichern",
+    "saved": "Profil gespeichert.",
+    "change": "Foto wechseln",
+    "choose": "Foto auswählen",
+    "remove": "Entfernen"
+  },
+  "language": {
+    "title": "Sprache",
+    "subtitle": "Wählen Sie die Sprache der App."
+  },
+  "region": {
+    "title": "Sprache und Region",
+    "subtitle": "Legen Sie den Wochenbeginn und die Einheiten fest.",
+    "forYou": "Nur für Sie",
+    "forCircle": "Für den gesamten Pflegekreis"
+  },
+  "theme": {
+    "title": "Darstellung",
+    "subtitle": "Wählen Sie Hell, Dunkel oder die Systemeinstellung Ihres Geräts.",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
+  },
+  "notif": {
+    "title": "Push-Benachrichtigungen",
+    "subtitle": "Erhalten Sie Erinnerungen und Hinweise des Pflegekreises auf diesem Gerät, auch bei geschlossener App.",
+    "unsupported": "Dieser Browser unterstützt keine Benachrichtigungen.",
+    "denied": "Erlauben Sie Benachrichtigungen in den Einstellungen Ihres Browsers.",
+    "enable": "Benachrichtigungen aktivieren",
+    "disable": "Benachrichtigungen deaktivieren",
+    "inProgress": "Einstellung wird aktualisiert …",
+    "active": "Benachrichtigungen auf diesem Gerät aktiviert."
+  },
+  "export": {
+    "title": "Daten des Pflegekreises exportieren",
+    "subtitle": "Laden Sie die Daten des aktiven Pflegekreises als JSON-Datei herunter.",
+    "button": "Exportieren",
+    "inProgress": "Exportieren..."
+  },
+  "import": {
+    "title": "Daten importieren",
+    "subtitle": "Fügen Sie Daten aus einer OpenCare-Exportdatei zum aktiven Pflegekreis hinzu.",
+    "success": "Import abgeschlossen",
+    "itemsImported_one": "Eintrag importiert",
+    "itemsImported_other": "Einträge importiert",
+    "chooseFile": "Datei auswählen …",
+    "button": "Importieren",
+    "inProgress": "Importieren...",
+    "invalidJson": "Ungültige JSON-Datei."
+  },
+  "entities": {
+    "care_recipients": "Profil der betreuten Person",
+    "recipient_stories": "Seiten „Wer bin ich?“",
+    "journal_entries": "Tagebucheinträge",
+    "journal_photos": "Fotos im Pflegetagebuch",
+    "vitals": "Messwerte",
+    "medications": "Medikamente",
+    "medication_schedules": "Einnahmepläne",
+    "medication_intakes": "Medikamenteneinnahmen",
+    "prescriptions": "Rezepte",
+    "events": "Termine",
+    "tasks": "Aufgaben",
+    "shopping_items": "Einkaufsartikel",
+    "circle_notes": "Familiennotizen",
+    "messages": "Nachrichten",
+    "documents": "Dokumente",
+    "contacts": "Kontakte",
+    "expenses": "Ausgaben",
+    "expense_settlements": "Ausgleichszahlungen",
+    "aid_records": "Erfasste Leistungen"
+  },
+  "errors": {
+    "notif": "Fehler beim Konfigurieren von Benachrichtigungen.",
+    "profile": "Fehler bei der Aktualisierung des Profils.",
+    "avatarImage": "Bitte wählen Sie ein Bild.",
+    "avatarRead": "Die Datei konnte nicht gelesen werden.",
+    "avatarInvalid": "Ungültiges Bild.",
+    "avatarCanvas": "Der Browser kann das Bild hier nicht verarbeiten.",
+    "avatarUpdate": "Fehler beim Aktualisieren des Fotos.",
+    "avatarRemove": "Fehler beim Entfernen des Fotos.",
+    "export": "Fehler beim Export.",
+    "import": "Fehler beim Import."
+  },
+  "units": {
+    "title": "Einheiten",
+    "subtitle": "Einheiten zum Erfassen und Anzeigen von Messwerten im Pflegekreis.",
+    "metric": "Metrisch",
+    "imperial": "Angloamerikanisch",
+    "weight": "Gewicht in",
+    "temperature": "Temperatur in",
+    "glucose": "Blutzucker in",
+    "hint": "Messwerte werden metrisch gespeichert. Beim Wechsel werden bestehende Werte für die Anzeige umgerechnet. Der Blutdruck wird weiterhin in mmHg angegeben.",
+    "error": "Die Einheiten konnten nicht gespeichert werden."
+  },
+  "weekStart": {
+    "title": "Woche beginnt am",
+    "subtitle": "Erste Spalte im Kalender und erster Tag in der Wochentagauswahl.",
+    "monday": "Montag",
+    "sunday": "Sonntag",
+    "error": "Der Wochenbeginn konnte nicht gespeichert werden."
+  },
+  "emergencyNumbers": {
+    "title": "Notrufnummern",
+    "subtitle": "Tragen Sie die am Wohnort der betreuten Person gültigen Notrufnummern ein.",
+    "placeholder": "z. B. Rettungsdienst 112",
+    "save": "Speichern",
+    "saving": "Wird gespeichert …",
+    "saved": "Gespeichert. Drucken Sie das Notfallblatt erneut aus, damit die Nummern darauf erscheinen.",
+    "error": "Die Notrufnummern konnten nicht gespeichert werden."
+  },
+  "aidTypes": {
+    "title": "Leistungsarten",
+    "subtitle": "Passen Sie die Leistungsarten unter „Gemeinsame Ausgaben“ an die Angebote vor Ort an.",
+    "placeholder": "z. B. Pflegegeld",
+    "newLabel": "Neue Leistungsart",
+    "add": "Hinzufügen",
+    "remove": "{{type}} entfernen",
+    "save": "Speichern",
+    "saving": "Wird gespeichert …",
+    "saved": "Gespeichert. Bereits erfasste Leistungen behalten ihren Typ.",
+    "reset": "Zurück zur Standardliste",
+    "empty": "Fügen Sie vor dem Speichern mindestens eine Leistungsart hinzu.",
+    "duplicate": "Dieser Typ ist bereits in der Liste.",
+    "tooMany": "Höchstens {{max}} Leistungsarten.",
+    "error": "Die Leistungsarten konnten nicht gespeichert werden."
+  }
+}

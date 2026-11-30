@@ -128,3 +128,23 @@ describe('toutes les langues', () => {
         expect(broken).toEqual([]);
     });
 });
+
+describe('German base and Swiss overrides', () => {
+    it('covers the entire base catalogue', () => {
+        expect(fs.readdirSync(path.join(LOCALES, 'de')).sort()).toEqual([...namespaces].sort());
+        for (const ns of namespaces) {
+            expect(flatten(read('de', ns)).sort(), ns).toEqual(flatten(read(REFERENCE, ns)).sort());
+        }
+    });
+
+    it('has no sharp S in the effective Swiss catalogue', () => {
+        for (const ns of namespaces) {
+            const base = read('de', ns);
+            const override = fs.existsSync(path.join(LOCALES, 'de-CH', ns)) ? read('de-CH', ns) : {};
+            for (const key of flatten(base)) {
+                const text = valueAt(override, key) ?? valueAt(base, key);
+                expect(JSON.stringify(text), `${ns}:${key}`).not.toMatch(/[\u00df\u1e9e]/);
+            }
+        }
+    });
+});

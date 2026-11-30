@@ -8,7 +8,7 @@ import { createNotification } from '../lib/notifications';
 import { getAppUrl, isMailConfigured, sendMail } from '../lib/mailer';
 import { decryptCredentials, encryptCredentials } from '../utils/crypto';
 import logger from '../lib/logger';
-import { pickLang } from '../lib/i18n';
+import { germanError, isGerman, pickLang } from '../lib/i18n';
 import { relayAdminIds, type Membership } from '../lib/resetRelay';
 
 /**
@@ -43,7 +43,7 @@ type Delivery = 'email' | 'admin';
 
 const currentDelivery = (): Delivery => (isMailConfigured() ? 'email' : 'admin');
 
-function buildEmail(language: string, name: string, url: string): { subject: string; text: string; html: string } {
+export function buildEmail(language: string, name: string, url: string): { subject: string; text: string; html: string } {
     const minutes = TOKEN_TTL_MINUTES;
     const lang = pickLang(language);
     if (lang === 'es') {
@@ -51,6 +51,13 @@ function buildEmail(language: string, name: string, url: string): { subject: str
             subject: 'OpenCare: restablecer su contraseña',
             text: `Hola, ${name}:\n\nSe ha solicitado restablecer la contraseña de su cuenta de OpenCare. Abra este enlace para elegir una nueva contraseña (válido durante ${minutes} minutos):\n\n${url}\n\nSi no ha sido usted, ignore este mensaje: su contraseña no cambia.`,
             html: `<p>Hola, ${escapeHtml(name)}:</p><p>Se ha solicitado restablecer la contraseña de su cuenta de OpenCare. Abra este enlace para elegir una nueva contraseña (válido durante ${minutes} minutos):</p><p><a href="${url}">${url}</a></p><p>Si no ha sido usted, ignore este mensaje: su contraseña no cambia.</p>`,
+        };
+    }
+    if (isGerman(lang)) {
+        return {
+            subject: "OpenCare: Passwort zurücksetzen",
+            text: `Guten Tag ${name}\n\nFür Ihr OpenCare-Konto wurde eine Passwort zurücksetzen. Öffnen Sie diesen Link, um ein neues Passwort zu wählen. Er ist ${minutes} Minuten gültig.\n\n${url}\n\nFalls Sie diese Anfrage nicht gestellt haben, können Sie diese Nachricht ignorieren.`,
+            html: `<p>Guten Tag ${escapeHtml(name)}</p><p>Für Ihr OpenCare-Konto wurde eine Passwort zurücksetzen. Öffnen Sie diesen Link, um ein neues Passwort zu wählen. Er ist ${minutes} Minuten gültig.</p><p><a href="${url}">${url}</a></p><p>Falls Sie diese Anfrage nicht gestellt haben, können Sie diese Nachricht ignorieren.</p>`,
         };
     }
     if (lang === 'en') {
@@ -79,6 +86,12 @@ function adminNotificationTexts(language: string, requesterName: string): { titl
             message: `${requesterName} ha olvidado su contraseña. Abra la página Círculo para enviarle un enlace de restablecimiento.`,
         };
     }
+    if (isGerman(lang)) {
+        return {
+            title: "Passwort zurücksetzen",
+            message: `${requesterName} hat das Passwort vergessen. Auf der Seite «Pflegekreis» finden Sie einen Link, den Sie weitergeben können.`,
+        };
+    }
     if (lang === 'en') {
         return {
             title: 'Password reset requested',
@@ -91,7 +104,7 @@ function adminNotificationTexts(language: string, requesterName: string): { titl
     };
 }
 
-function ownerNotificationTexts(language: string, delivery: Delivery): { title: string; message: string } {
+export function ownerNotificationTexts(language: string, delivery: Delivery): { title: string; message: string } {
     const lang = pickLang(language);
     if (lang === 'es') {
         return {
@@ -99,6 +112,12 @@ function ownerNotificationTexts(language: string, delivery: Delivery): { title: 
             message: delivery === 'admin'
                 ? 'Su contraseña de OpenCare se ha restablecido con un enlace transmitido por un administrador del círculo. Si no ha sido usted, avise enseguida a los administradores del círculo.'
                 : 'Su contraseña de OpenCare se ha restablecido desde el enlace recibido por correo. Si no ha sido usted, avise enseguida a los administradores del círculo.',
+        };
+    }
+    if (isGerman(lang)) {
+        return {
+            title: "Ihr Passwort wurde geändert",
+            message: delivery === 'admin' ? "Ihr OpenCare-Passwort wurde über einen Link aus dem Pflegekreis zurückgesetzt. Wenn Sie das Passwort nicht selbst geändert haben, informieren Sie umgehend die Administratoren Ihres Pflegekreises." : "Ihr OpenCare-Passwort wurde über den per E-Mail gesendeten Link zurückgesetzt. Wenn Sie das Passwort nicht selbst geändert haben, informieren Sie umgehend die Administratoren Ihres Pflegekreises.",
         };
     }
     if (lang === 'en') {
@@ -226,7 +245,7 @@ router.post('/reset-password', async (req, res: Response) => {
             return res.status(400).json({ success: false, error: 'Invalid or expired link' });
         }
         if (password.length < MIN_PASSWORD_LENGTH) {
-            return res.status(400).json({ success: false, error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters` });
+            return res.status(400).json({ success: false, error: germanError(req, `Password must be at least ${MIN_PASSWORD_LENGTH} characters`, `Das Passwort muss mindestens ${MIN_PASSWORD_LENGTH} Zeichen lang sein`) });
         }
 
         const result = await query(

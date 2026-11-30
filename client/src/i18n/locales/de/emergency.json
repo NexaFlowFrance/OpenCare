@@ -1,0 +1,37 @@
+{
+  "title": "Notfallblatt",
+  "updatedAt": "Automatisch aktualisiert am {{date}}",
+  "fields": {
+    "birthDate": "Geboren",
+    "age": "{{age}} Jahre alt",
+    "bloodType": "Blutgruppe",
+    "address": "Anschrift",
+    "insurance": "Versicherungen",
+    "gp": "Hausarztpraxis"
+  },
+  "sections": {
+    "allergies": "Allergien",
+    "medications": "Aktuelle Medikamente",
+    "noMedications": "Keine Medikamente erfasst.",
+    "history": "Krankengeschichte",
+    "directives": "Patientenverfügung",
+    "notes": "Weitere Informationen",
+    "contacts": "Notfallkontakte"
+  },
+  "categories": {
+    "doctor": "Arzt",
+    "nurse": "Pflegefachperson",
+    "aide": "Haushaltshilfe",
+    "physio": "Physiotherapie",
+    "pharmacy": "Apotheke",
+    "family": "Familie",
+    "neighbor": "Nachbar",
+    "other": "Sonstige"
+  },
+  "errors": {
+    "title": "Nicht verfügbar",
+    "notFound": "Dieses Notfallblatt existiert nicht oder wurde deaktiviert.",
+    "network": "Verbindung fehlgeschlagen. Prüfen Sie die Internetverbindung und versuchen Sie es erneut."
+  },
+  "footer": "OpenCare erstellt dieses Blatt aus den Angaben, die die Familie pflegt."
+}

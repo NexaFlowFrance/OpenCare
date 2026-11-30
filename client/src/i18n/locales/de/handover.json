@@ -1,0 +1,81 @@
+{
+  "card": {
+    "title": "Betreuung übergeben",
+    "description": "Teilen Sie Anweisungen, Medikamente, Termine, Kontakte und die Seite „Wer bin ich?“ per Link mit der Vertretung.",
+    "empty": "Noch kein Übergabepaket erstellt.",
+    "period": "Von {{start}} bis {{end}}",
+    "copyLink": "Link kopieren",
+    "copied": "Link kopiert",
+    "deleteConfirm": "Dieses Übergabepaket löschen? Der Link wird dadurch ungültig.",
+    "deleted": "Übergabepaket gelöscht",
+    "new": "Übergabepaket erstellen",
+    "startsOn": "Beginn der Vertretung",
+    "endsOn": "Ende der Vertretung",
+    "instructions": "Hinweise für die Vertretung",
+    "instructionsPlaceholder": "Beispiel: Der Schlüssel liegt bei den Nachbarn. Die Physiotherapie kommt am Dienstag. Bei Fragen bitte Sophie anrufen.",
+    "create": "Übergabepaket erstellen",
+    "creating": "Wird erstellt …",
+    "created": "Übergabepaket erstellt. Senden Sie den Link an die Vertretung.",
+    "linkLabel": "Link zum Teilen",
+    "expiryNote": "Das Paket zeigt den Stand bei der Erstellung. Der Link bleibt bis sieben Tage nach Ende der Vertretung gültig.",
+    "datesRequired": "Geben Sie das Start- und Enddatum ein.",
+    "datesOrder": "Das Enddatum muss nach dem Startdatum liegen.",
+    "errors": {
+      "load": "Die Übergabepakete konnten nicht geladen werden.",
+      "create": "Das Übergabepaket konnte nicht erstellt werden.",
+      "delete": "Das Übergabepaket konnte nicht gelöscht werden."
+    }
+  },
+  "page": {
+    "title": "Übergabe für {{start}} bis {{end}}",
+    "forName": "für {{name}}",
+    "generatedAt": "Erstellt am {{date}}",
+    "print": "Drucken",
+    "sections": {
+      "recipient": "Betreute Person",
+      "instructions": "Anweisungen",
+      "medications": "Aktuelle Medikamente",
+      "schedule": "Termine im Zeitraum",
+      "contacts": "Kontakte",
+      "story": "Wer bin ich?"
+    },
+    "recipient": {
+      "birthDate": "Geburtsdatum",
+      "phone": "Telefon",
+      "address": "Anschrift",
+      "allergies": "Allergien",
+      "gp": "Hausarztpraxis"
+    },
+    "noMedications": "Keine laufenden Behandlungen erfasst.",
+    "noEvents": "In diesem Zeitraum sind keine Termine geplant.",
+    "noContacts": "Keine Kontakte erfasst.",
+    "hasKey": "hat den Schlüssel",
+    "eventCategories": {
+      "visit": "Besuch",
+      "medical": "Arzttermin",
+      "nurse": "Pflegefachperson",
+      "aide": "Haushaltshilfe",
+      "other": "Sonstige"
+    },
+    "contactCategories": {
+      "doctor": "Arztpraxis",
+      "nurse": "Pflegefachperson",
+      "aide": "Haushaltshilfe",
+      "physio": "Physiotherapie",
+      "pharmacy": "Apotheke",
+      "family": "Familie",
+      "neighbor": "Nachbar",
+      "other": "Sonstige"
+    },
+    "expired": {
+      "title": "Link abgelaufen",
+      "text": "Dieses Übergabepaket ist abgelaufen. Bitten Sie die Familie um einen neuen Link."
+    },
+    "errors": {
+      "title": "Übergabepaket nicht verfügbar",
+      "notFound": "Dieser Link ist ungültig. Prüfen Sie den Link oder bitten Sie die Familie um einen neuen.",
+      "network": "Verbindung fehlgeschlagen. Prüfen Sie die Internetverbindung und versuchen Sie es erneut."
+    },
+    "footer": "Dieser Link ist für die Person bestimmt, die die Betreuung im angegebenen Zeitraum übernimmt."
+  }
+}

@@ -41,6 +41,8 @@ import aiRoutes from './routes/ai';
 import companionRoutes from './routes/companion';
 import { loadEnv } from './config/loadEnv';
 import logger from './lib/logger';
+import { isGerman, langFromRequest, toSwissGerman } from './lib/i18n';
+import { legacyErrorsDe } from './lib/legacyErrors.de';
 
 loadEnv();
 
@@ -150,6 +152,25 @@ app.use(cors({
     origin: process.env.CORS_ORIGINS?.split(',') || ['http://localhost:5173', 'http://localhost:3000'],
     credentials: true
 }));
+
+// Some older API handlers still return literal errors instead of a catalogue key.
+app.use('/api', (req, res, next) => {
+    const json = res.json.bind(res);
+    res.json = (body?: unknown) => {
+        if (body && typeof body === 'object' && 'error' in body && typeof body.error === 'string') {
+            const translated = legacyErrorsDe.get(body.error);
+            if (translated) {
+                res.vary('Accept-Language');
+                const lang = langFromRequest(req);
+                if (isGerman(lang)) {
+                    return json({ ...body, error: lang === 'de-CH' ? toSwissGerman(translated) : translated });
+                }
+            }
+        }
+        return json(body);
+    };
+    next();
+});
 
 // 8mb: une entrée de journal peut porter jusqu'à 4 photos en data URL de 1.5 Mo
 app.use(express.json({ limit: '8mb' }));

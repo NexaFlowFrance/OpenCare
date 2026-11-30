@@ -1,0 +1,62 @@
+{
+  "title": "Dokumente",
+  "subtitle": "Rezepte, Berichte und Unterlagen des Pflegekreises",
+  "loading": "Dokumente werden geladen …",
+  "upload": "Dokument hochladen",
+  "restricted": {
+    "title": "Eingeschränkter Zugang",
+    "description": "Ihre Rolle erlaubt keinen Zugriff auf die Dokumente des Pflegekreises."
+  },
+  "filters": {
+    "all": "Alle"
+  },
+  "categories": {
+    "prescription": "Rezept",
+    "report": "Medizinischer Bericht",
+    "insurance": "Versicherungen",
+    "legal": "Rechtliche Unterlagen",
+    "other": "Sonstige"
+  },
+  "empty": {
+    "none": "Noch keine Dokumente.",
+    "noMatch": "Keine Dokumente in dieser Kategorie."
+  },
+  "meta": {
+    "uploadedBy": "Hochgeladen von {{name}}"
+  },
+  "dialog": {
+    "uploadTitle": "Dokument hochladen",
+    "uploadDescription": "Bild oder PDF bis 5 MB. Bilder werden automatisch komprimiert.",
+    "editTitle": "Dokument bearbeiten"
+  },
+  "form": {
+    "titleLabel": "Titel",
+    "titlePlaceholder": "z. B. Rezept von Dr. Keller",
+    "category": "Kategorie",
+    "notes": "Notizen",
+    "file": "Datei (Bild oder PDF)",
+    "takePhoto": "Foto aufnehmen",
+    "choosePhoto": "Foto auswählen",
+    "processing": "Datei wird vorbereitet …",
+    "ready": "Datei bereit: {{name}}"
+  },
+  "preview": {
+    "open": "Vorschau öffnen",
+    "download": "Herunterladen",
+    "loading": "Die Datei wird geladen...",
+    "pdfHint": "Für PDFs steht keine Vorschau zur Verfügung. Laden Sie die Datei herunter, um sie zu öffnen."
+  },
+  "confirm": {
+    "delete": "Dieses Dokument löschen?"
+  },
+  "errors": {
+    "load": "Die Dokumente konnten nicht geladen werden.",
+    "save": "Das Dokument konnte nicht gespeichert werden.",
+    "delete": "Das Dokument konnte nicht gelöscht werden.",
+    "preview": "Das Dokument konnte nicht geöffnet werden.",
+    "fileRequired": "Wählen Sie eine Datei.",
+    "fileType": "Nicht unterstütztes Format. Wählen Sie ein Bild oder eine PDF-Datei.",
+    "fileTooLarge": "Datei zu groß: maximal 5 MB.",
+    "compressFailed": "Das Bild konnte nicht auf unter 5 MB komprimiert werden. Wählen Sie ein kleineres Bild."
+  }
+}

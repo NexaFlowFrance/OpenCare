@@ -1,0 +1,51 @@
+{
+  "title": "Kontakte",
+  "subtitle": "Das Adressbuch des Pflegekreises",
+  "loading": "Kontakte werden geladen …",
+  "newContact": "Neuer Kontakt",
+  "filters": {
+    "all": "Alle"
+  },
+  "categories": {
+    "doctor": "Arztpraxis",
+    "nurse": "Pflegefachperson",
+    "aide": "Haushaltshilfe",
+    "physio": "Physiotherapie",
+    "pharmacy": "Apotheke",
+    "family": "Familie",
+    "neighbor": "Nachbarschaft",
+    "other": "Sonstige"
+  },
+  "hasKey": "Hat einen Schlüssel",
+  "empty": {
+    "none": "Noch keine Kontakte.",
+    "noMatch": "Keine Kontakte in dieser Kategorie.",
+    "action": "Ersten Kontakt hinzufügen"
+  },
+  "dialog": {
+    "createTitle": "Neuer Kontakt",
+    "editTitle": "Kontakt bearbeiten"
+  },
+  "form": {
+    "name": "Name",
+    "namePlaceholder": "z. B. Dr. Keller",
+    "category": "Kategorie",
+    "organization": "Organisation",
+    "organizationPlaceholder": "z. B. Gemeinschaftspraxis",
+    "phone": "Telefon",
+    "phone2": "Weitere Telefonnummer",
+    "email": "E-Mail",
+    "address": "Adresse",
+    "hasKey": "Diese Person hat einen Schlüssel zur Wohnung.",
+    "notes": "Notizen",
+    "notesPlaceholder": "z. B. kommt am Dienstagmorgen"
+  },
+  "confirm": {
+    "delete": "Diesen Kontakt löschen?"
+  },
+  "errors": {
+    "load": "Die Kontakte konnten nicht geladen werden.",
+    "save": "Der Kontakt konnte nicht gespeichert werden.",
+    "delete": "Der Kontakt konnte nicht gelöscht werden."
+  }
+}

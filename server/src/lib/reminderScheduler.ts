@@ -3,7 +3,7 @@ import { format } from 'date-fns';
 import { query } from '../db';
 import { createNotification } from './notifications';
 import logger from './logger';
-import { pickLang } from './i18n';
+import { isGerman, pickLang } from './i18n';
 
 // Rappels planifiés du cercle de soin:
 //  - rappels d'événements (events.reminder_30min / reminder_1hour), notifiés
@@ -37,7 +37,7 @@ interface ReminderTexts {
     body: string;
 }
 
-function buildEventTexts(event: EventRow, kind: '30min' | '1hour', language: string): ReminderTexts {
+export function buildEventTexts(event: EventRow, kind: '30min' | '1hour', language: string): ReminderTexts {
     // start_time is 'YYYY-MM-DDTHH:mm:ss': extract HH:mm directly, no Date round-trip.
     const timeStr = event.start_time.slice(11, 16);
     const suffix = `${timeStr}${event.location ? ` · ${event.location}` : ''}`;
@@ -47,6 +47,12 @@ function buildEventTexts(event: EventRow, kind: '30min' | '1hour', language: str
         return {
             title: `⏰ Recordatorio: ${event.title}`,
             body: `${kind === '30min' ? 'Dentro de 30 minutos' : 'Dentro de 1 hora'} · ${suffix}`,
+        };
+    }
+    if (isGerman(lang)) {
+        return {
+            title: `⏰ Erinnerung: ${event.title}`,
+            body: `${kind === '30min' ? "In 30 Minuten" : "In 1 Stunde"} · ${suffix}`,
         };
     }
     if (lang === 'en') {
@@ -175,6 +181,12 @@ function buildPrescriptionTexts(prescription: PrescriptionRow, language: string)
             body: `«${prescription.title}» debe renovarse antes del ${d}/${m}/${y}`,
         };
     }
+    if (isGerman(lang)) {
+        return {
+            title: "💊 Rezept erneuern",
+            body: `Das Rezept «${prescription.title}» muss bis zum ${d}.${m}.${y} erneuert werden.`,
+        };
+    }
     if (lang === 'en') {
         return {
             title: '💊 Prescription renewal',
@@ -254,6 +266,12 @@ function buildHydrationTexts(firstName: string, language: string): ReminderTexts
             body: firstName
                 ? `Hace mucho calor hoy. Ofrezca un vaso de agua a ${firstName} y mantenga la casa fresca.`
                 : 'Hace mucho calor hoy. Ofrezca un vaso de agua y mantenga la casa fresca.',
+        };
+    }
+    if (isGerman(lang)) {
+        return {
+            title: "🌡️ Hitze: ans Trinken denken",
+            body: firstName ? `Starke Hitze heute. Bieten Sie ${firstName} ein Glas Wasser an und halten Sie die Wohnung kühl.` : "Starke Hitze heute. Bieten Sie ein Glas Wasser an und halten Sie die Wohnung kühl.",
         };
     }
     if (lang === 'en') {

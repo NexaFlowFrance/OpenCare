@@ -1,0 +1,110 @@
+{
+  "title": "Gemeinsame Ausgaben",
+  "subtitle": "Ausgaben im Pflegekreis erfassen und untereinander ausgleichen",
+  "loading": "Ausgaben werden geladen …",
+  "newExpense": "Neue Ausgabe",
+  "restricted": {
+    "title": "Nur für Familien",
+    "description": "Geteilte Ausgaben sind nur für Familienmitglieder und Kreisadministratoren sichtbar."
+  },
+  "categories": {
+    "pharmacy": "Apotheke",
+    "aide": "Betreuung und Haushaltshilfe",
+    "equipment": "Hilfsmittel",
+    "works": "Umbauten zu Hause",
+    "food": "Lebensmittel",
+    "transport": "Transport",
+    "other": "Sonstige"
+  },
+  "balances": {
+    "title": "Übersicht pro Person",
+    "subtitle": "Gezahlte Beträge und offene Anteile im Pflegekreis",
+    "paid": "Bezahlt",
+    "owed": "Schuldet",
+    "net": "Saldo",
+    "settleTitle": "Offene Beträge ausgleichen",
+    "suggestion": "{{from}} schuldet {{to}} {{amount}}",
+    "allSettled": "Alle Beträge sind ausgeglichen.",
+    "markSettled": "Als ausgeglichen markieren",
+    "settledToast": "Ausgleich erfasst"
+  },
+  "list": {
+    "title": "Ausgaben",
+    "empty": "Noch keine Ausgaben erfasst.",
+    "paidBy": "bezahlt von {{name}}",
+    "customSplit": "Individuelle Aufteilung"
+  },
+  "dialog": {
+    "createTitle": "Neue Ausgabe",
+    "editTitle": "Ausgabe bearbeiten",
+    "description": "Die Kosten werden zwischen den Familienmitgliedern des Kreises aufgeteilt."
+  },
+  "form": {
+    "amount": "Betrag ({{currency}})",
+    "category": "Kategorie",
+    "descriptionLabel": "Beschreibung",
+    "descriptionPlaceholder": "z. B. Apotheke am 3. März",
+    "date": "Datum",
+    "paidBy": "Bezahlt von",
+    "split": "Aufteilung",
+    "splitEqual": "Gleichmäßig",
+    "splitCustom": "Individuell",
+    "shareOf": "Anteil von {{name}}",
+    "splitTotal": "Summe der Anteile: {{sum}} von {{total}}"
+  },
+  "aids": {
+    "title": "Beihilfen und Leistungen",
+    "subtitle": "Leistungen, Versicherungen und Steuergutschriften",
+    "add": "Beihilfe hinzufügen",
+    "empty": "Bisher wurden keine Beihilfen verzeichnet.",
+    "yearTotal": "Leistungen insgesamt {{year}}",
+    "createTitle": "Neue Beihilfe",
+    "editTitle": "Leistung bearbeiten",
+    "types": {
+      "apa": "APA",
+      "cesu": "CESU",
+      "tax_credit": "Steuergutschrift",
+      "other": "Sonstige"
+    },
+    "form": {
+      "type": "Typ",
+      "label": "Bezeichnung",
+      "labelPlaceholder": "z. B. monatliche Zulage für Heimpflege",
+      "amount": "Betrag ({{currency}})",
+      "periodStart": "Beginn des Zeitraums",
+      "periodEnd": "Ende des Zeitraums",
+      "notes": "Anmerkungen"
+    },
+    "periodBoth": "Von {{start}} bis {{end}}",
+    "periodFrom": "Seit {{start}}",
+    "periodTo": "Bis {{end}}"
+  },
+  "summary": {
+    "title": "Jahresübersicht {{year}}",
+    "subtitle": "Jahressumme nach Kategorie",
+    "totalExpenses": "Gesamtkosten",
+    "totalAids": "Leistungen insgesamt",
+    "empty": "Für dieses Jahr sind keine Ausgaben erfasst."
+  },
+  "settlements": {
+    "title": "Bisherige Ausgleichszahlungen",
+    "show": "Anzeigen",
+    "hide": "Ausblenden",
+    "empty": "Noch keine Ausgleichszahlungen.",
+    "row": "{{from}} erstattet {{to}}"
+  },
+  "confirm": {
+    "deleteExpense": "Diese Ausgabe löschen?",
+    "deleteAid": "Diese Leistung löschen?",
+    "deleteSettlement": "Diese Ausgleichszahlung löschen?"
+  },
+  "errors": {
+    "load": "Die Ausgaben konnten nicht geladen werden.",
+    "save": "Die Ausgabe konnte nicht gespeichert werden.",
+    "saveAid": "Die Leistung konnte nicht gespeichert werden.",
+    "saveSettlement": "Die Ausgleichszahlung konnte nicht gespeichert werden.",
+    "delete": "Der Eintrag konnte nicht gelöscht werden.",
+    "amountInvalid": "Der Betrag muss größer als Null sein.",
+    "splitSum": "Die Summe der Anteile muss dem Gesamtbetrag entsprechen."
+  }
+}

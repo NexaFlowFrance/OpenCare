@@ -1,0 +1,7 @@
+{
+  "help": {
+    "title": "Schaltfläche «Ich brauche Hilfe»"
+  },
+  "secondaryHint": "Ohne Auswahl werden die Mitglieder mit der Rolle «Familie» benachrichtigt.",
+  "enabledHint": "Bei deaktivierter Eskalation löst eine überfällige Einnahme keine Benachrichtigung aus. Die Schaltfläche «Ich brauche Hilfe» benachrichtigt weiterhin den gesamten Pflegekreis."
+}

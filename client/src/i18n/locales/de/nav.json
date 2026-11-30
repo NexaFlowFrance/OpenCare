@@ -1,0 +1,76 @@
+{
+  "items": {
+    "today": "Übersicht",
+    "journal": "Pflegetagebuch",
+    "calendar": "Kalender",
+    "medications": "Medikamente",
+    "health": "Gesundheit",
+    "tasks": "Aufgaben",
+    "shopping": "Einkaufsliste",
+    "messages": "Nachrichten",
+    "expenses": "Gemeinsame Ausgaben",
+    "documents": "Dokumente",
+    "contacts": "Kontakte",
+    "recipient": "Betreute Person",
+    "circle": "Pflegekreis",
+    "integrations": "Integrationen",
+    "settings": "Einstellungen",
+    "visitors": "Besuche",
+    "carePlan": "Pflegeplan"
+  },
+  "sections": {
+    "today": "Heute",
+    "care": "Pflege",
+    "organise": "Organisation",
+    "information": "Informationen",
+    "team": "Team",
+    "more": "Mehr"
+  },
+  "mobile": {
+    "home": "Startseite",
+    "journal": "Tagebuch",
+    "calendar": "Kalender",
+    "medications": "Medikamente",
+    "messages": "Nachrichten"
+  },
+  "quickActions": {
+    "title": "Schnellzugriff",
+    "addJournalEntry": "Ins Pflegetagebuch schreiben",
+    "addEvent": "Termin hinzufügen",
+    "addTask": "Aufgabe hinzufügen",
+    "addShopping": "Artikel zur Einkaufsliste hinzufügen",
+    "addExpense": "Ausgabe hinzufügen"
+  },
+  "circle": {
+    "create": "Eine weitere Person betreuen",
+    "householdWith": "Haushalt mit {{names}}"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "family": "Familie",
+    "professional": "Fachperson",
+    "neighbor": "Nachbarschaft / Freundeskreis",
+    "viewer": "Nur Lesen"
+  },
+  "user": {
+    "profile": "Profil",
+    "toggleTheme": "Darstellung wechseln",
+    "logout": "Abmelden",
+    "openMenu": "Menü öffnen"
+  },
+  "offline": "Offline. Sie sehen zwischengespeicherte Daten. Änderungen sind wieder möglich, sobald eine Verbindung besteht.",
+  "offlineQueue": {
+    "pending_one": "{{count}} Änderung wird nach Wiederherstellung der Verbindung gesendet.",
+    "pending_other": "{{count}} Änderungen werden nach Wiederherstellung der Verbindung gesendet.",
+    "syncing": "Ausstehende Änderungen werden synchronisiert …",
+    "errors": {
+      "authNotQueueable": "Die Anmeldung ist offline nicht möglich. Versuchen Sie es erneut, sobald eine Verbindung besteht.",
+      "queueFull": "Zu viele ausstehende Änderungen. Versuchen Sie es erneut, sobald eine Verbindung besteht.",
+      "photoTooLarge": "Das Foto ist zu groß für die Offline-Speicherung. Versuchen Sie es erneut, sobald eine Verbindung besteht."
+    }
+  },
+  "pageTitleFallback": "Übersicht",
+  "skipToContent": "Zum Inhalt springen",
+  "primaryNav": "Hauptnavigation",
+  "mobileNav": "Schnelle Navigation"
+}

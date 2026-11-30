@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "photoTooLarge": "Das Foto ist nach der Kompression zu gross (1.5 MB max)."
+  },
+  "voice": {
+    "filedTitle": "Eintrag «{{type}}» erstellt",
+    "notConfiguredBody": "Richten Sie auf der Seite «Integrationen» die Spracherkennung mit Whisper ein, um Notizen zu diktieren."
+  }
+}

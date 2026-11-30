@@ -1,0 +1,17 @@
+{
+  "treatments": {
+    "prnHint": "Keine festen Zeiten. Erfassen Sie die Einnahmen unter «Heute»."
+  },
+  "form": {
+    "quantityError": "Geben Sie pro Einnahme eine gültige Menge zwischen 0.25 und 99 ein.",
+    "prnNoSchedule": "Für Bedarfsmedikamente gibt es keinen festen Einnahmeplan. Erfassen Sie die Einnahmen unter «Heute».",
+    "appearancePlaceholder": "z. B. kleine runde weisse Tablette"
+  },
+  "errors": {
+    "photoTooLarge": "Das Foto ist auch nach der Komprimierung grösser als 1.5 MB."
+  },
+  "units": {
+    "puff_one": "Sprühstoss",
+    "puff_other": "Sprühstösse"
+  }
+}

@@ -3,7 +3,7 @@ import { query } from '../db';
 import { publicSettings } from './circleSettings';
 import { displayUnit, isVitalType, roundedDisplayValue } from './units';
 import { createNotification } from './notifications';
-import { pickLang, type Lang } from './i18n';
+import { isGerman, pickLang, type Lang } from './i18n';
 import logger from './logger';
 import { aiComplete, getAiSettings, AiError } from '../services/ai';
 import {
@@ -213,6 +213,9 @@ function buildDigestTexts(firstName: string, summary: string, language: string):
     const lang = pickLang(language);
     if (lang === 'es') {
         return { title: `Resumen de la semana de ${firstName}`, message: summary };
+    }
+    if (isGerman(lang)) {
+        return { title: `Wochenrückblick für ${firstName}`, message: 'Ein neuer Wochenrückblick ist in der Übersicht verfügbar.' };
     }
     if (lang === 'en') {
         return { title: `Weekly summary for ${firstName}`, message: summary };

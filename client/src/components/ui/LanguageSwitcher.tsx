@@ -12,7 +12,7 @@ interface LanguageSwitcherProps {
 export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ className }) => {
     const { i18n, t } = useTranslation('common');
     const { showToast } = useToast();
-    const current = (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0];
+    const current = i18n.resolvedLanguage || 'en';
 
     const handleChange = (lng: string) => {
         // Fire-and-forget server sync; only surface an error toast on failure.
@@ -38,7 +38,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ className })
                     aria-pressed={current === lng}
                     aria-label={LANGUAGE_NAMES[lng] ?? lng}
                     title={LANGUAGE_NAMES[lng] ?? lng}
-                    lang={lng}
+                    lang={lng === 'de' ? 'de-DE' : lng}
                     className={cn(
                         'rounded-[6px] px-2.5 py-1 text-micro font-semibold uppercase tracking-wide transition-colors',
                         current === lng
@@ -46,7 +46,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ className })
                             : 'text-muted-foreground hover:text-foreground'
                     )}
                 >
-                    {lng}
+                    {lng === 'de' ? 'DE-DE' : lng}
                 </button>
             ))}
         </div>

@@ -1,3 +1,4 @@
+import { germanError } from '../lib/i18n';
 import { Router, Response } from 'express';
 import { query, getClient } from '../db';
 import { authMiddleware } from '../middleware/auth';
@@ -235,7 +236,7 @@ router.post('/', requireJournalWriter, async (req: CircleRequest, res: Response)
     const cleanPhotos: Array<{ dataUrl: string; mimeType: string; sizeBytes: number }> = [];
     if (photos !== undefined && photos !== null) {
         if (!Array.isArray(photos) || photos.length > MAX_PHOTOS) {
-            return res.status(400).json({ success: false, error: `Photos must be an array of at most ${MAX_PHOTOS} images` });
+            return res.status(400).json({ success: false, error: germanError(req, `Photos must be an array of at most ${MAX_PHOTOS} images`, `Es sind höchstens ${MAX_PHOTOS} Fotos erlaubt`) });
         }
         for (const photo of photos) {
             const match = typeof photo === 'string' ? photo.match(IMAGE_DATA_URL_REGEX) : null;

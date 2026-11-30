@@ -1,3 +1,4 @@
+import { germanError } from '../lib/i18n';
 import { Router, Response } from 'express';
 import crypto from 'crypto';
 import { query } from '../db';
@@ -66,7 +67,7 @@ router.post('/', async (req: CircleRequest, res: Response) => {
         if (expires_in_days !== undefined && expires_in_days !== null) {
             const days = Number(expires_in_days);
             if (!Number.isInteger(days) || days < 1 || days > MAX_EXPIRES_IN_DAYS) {
-                return res.status(400).json({ success: false, error: `expires_in_days must be between 1 and ${MAX_EXPIRES_IN_DAYS}` });
+                return res.status(400).json({ success: false, error: germanError(req, `expires_in_days must be between 1 and ${MAX_EXPIRES_IN_DAYS}`, `expires_in_days muss zwischen 1 und ${MAX_EXPIRES_IN_DAYS} liegen`) });
             }
             expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
         }

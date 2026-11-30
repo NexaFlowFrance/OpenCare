@@ -1,0 +1,50 @@
+{
+  "header": {
+    "title": "Pflegetagebuch von {{name}}",
+    "signedAs": "Sie schreiben als {{name}}"
+  },
+  "compose": {
+    "title": "Ins Pflegetagebuch schreiben",
+    "placeholder": "Beispiel: 20 Minuten zu Besuch. Gut gegessen, gute Stimmung.",
+    "submit": "Eintrag senden",
+    "sending": "Wird gesendet …",
+    "sent": "Danke für Ihren Besuch."
+  },
+  "types": {
+    "visit": "Besuch",
+    "note": "Notiz",
+    "mood": "Stimmung",
+    "incident": "Vorfall"
+  },
+  "medications": {
+    "title": "Heutige Medikamente",
+    "taken": "Einnahme bestätigen",
+    "skipped": "Als ausgelassen markieren",
+    "allDone": "Alle heutigen Einnahmen sind erfasst.",
+    "status": {
+      "taken": "Eingenommen",
+      "skipped": "Ausgelassen",
+      "missed": "Verpasst"
+    },
+    "take": "{{amount}}"
+  },
+  "today": {
+    "title": "Heute",
+    "empty": "Noch kein Besuch."
+  },
+  "errors": {
+    "title": "Link nicht verfügbar",
+    "invalid": "Dieser Link ist nicht mehr gültig. Bitten Sie die Familie um einen neuen Link.",
+    "network": "Verbindung fehlgeschlagen. Prüfen Sie die Internetverbindung und versuchen Sie es erneut.",
+    "sendFailed": "Der Eintrag konnte nicht gesendet werden. Versuchen Sie es erneut."
+  },
+  "story": {
+    "show": "Wer ist {{name}}?",
+    "showNoName": "Mehr über die betreute Person",
+    "hide": "Ausblenden",
+    "loading": "Wird geladen …",
+    "empty": "Die Familie hat hier noch nichts eingetragen.",
+    "error": "Die Seite konnte nicht geladen werden."
+  },
+  "footer": "Dieser Link ist für Sie persönlich bestimmt. Die Familie sieht Ihre Einträge sofort."
+}

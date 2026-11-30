@@ -14,7 +14,7 @@ import {
 } from '../services/ai/assistant';
 import { broadcastToCircle } from '../lib/broadcaster';
 import logger from '../lib/logger';
-import { langFromRequest, t } from '../lib/i18n';
+import { germanError, langFromRequest, t } from '../lib/i18n';
 
 // Journal vocal: l'aidant dicte une note, le serveur la transcrit via un
 // service Whisper auto-hébergé compatible OpenAI (speaches, faster-whisper-server)
@@ -81,7 +81,7 @@ router.post('/transcribe', allowDeviceOr(...JOURNAL_WRITER_ROLES), async (req: C
         }
         const baseType = match[1].toLowerCase();
         if (!ALLOWED_AUDIO_TYPES.includes(baseType)) {
-            return res.status(400).json({ success: false, error: `Unsupported audio type: ${baseType}` });
+            return res.status(400).json({ success: false, error: germanError(req, `Unsupported audio type: ${baseType}`, `Nicht unterstützter Audiotyp: ${baseType}`) });
         }
         if (base64ByteSize(match[3]) > MAX_AUDIO_BYTES) {
             return res.status(400).json({ success: false, error: 'Audio must be at most 10 MB' });
@@ -115,7 +115,7 @@ router.post('/transcribe', allowDeviceOr(...JOURNAL_WRITER_ROLES), async (req: C
         // told, so a wrong default turns English dictation into French gibberish.
         const language = typeof config.language === 'string' && config.language.trim()
             ? config.language.trim()
-            : lang;
+            : lang.split('-')[0];
 
         const buffer = Buffer.from(match[3], 'base64');
         const form = new FormData();

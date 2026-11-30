@@ -1,3 +1,4 @@
+import { germanError } from '../lib/i18n';
 import { Router, Response } from 'express';
 import { getClient, query } from '../db';
 import { authMiddleware } from '../middleware/auth';
@@ -170,7 +171,7 @@ router.post('/import', async (req: CircleRequest, res: Response) => {
         || !doc.data || typeof doc.data !== 'object') {
         return res.status(400).json({
             success: false,
-            error: `Invalid import file: expected version "${EXPORT_VERSION}"`,
+            error: germanError(req, `Invalid import file: expected version "${EXPORT_VERSION}"`, `Ungültige Importdatei. Erwartete Version: ${EXPORT_VERSION}`),
         });
     }
 

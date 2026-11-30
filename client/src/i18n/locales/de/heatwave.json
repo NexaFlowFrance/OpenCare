@@ -1,0 +1,48 @@
+{
+  "banner": {
+    "titleOrange": "Hitzewarnung aktiv",
+    "titleRed": "Hitzewarnung: erhöhte Warnstufe",
+    "intro": "Für {{name}} ist eine Hitzewarnung aktiv. Einige einfache Maßnahmen helfen, kühl durch den Tag zu kommen.",
+    "introNoName": "Einige einfache Maßnahmen helfen, kühl durch den Tag zu kommen.",
+    "activeSince": "Aktiv seit {{since}}",
+    "endEpisode": "Hitzewarnung beenden",
+    "ending": "Wird beendet …"
+  },
+  "checklist": {
+    "title": "Was hilft?",
+    "items": [
+      "Schließen Sie während der heißesten Stunden Fenster und Rollläden. Lüften Sie morgens und abends.",
+      "Bieten Sie regelmäßig etwas zu trinken an, auch ohne Durst, zum Beispiel Wasser, kalte Suppen oder Obst.",
+      "Halten Sie einen Raum kühl und laden Sie die betreute Person ein, dort Zeit zu verbringen.",
+      "Bieten Sie leichte, frische Mahlzeiten an. Kühlen Sie die Haut mit einem feuchten Tuch oder Wasserspray.",
+      "Achten Sie auf Warnzeichen wie Kopfschmerzen, ungewöhnliche Müdigkeit, Verwirrtheit oder wenig Urin."
+    ]
+  },
+  "level": {
+    "orange": "Warnstufe Orange",
+    "red": "Warnstufe Rot"
+  },
+  "section": {
+    "title": "Hitzewarnungen",
+    "intro": "Bei einer aktiven Hitzewarnung zeigt OpenCare Hinweise in der Übersicht und am Kiosk. Betreuungspersonen erhalten Erinnerungen ans Trinken.",
+    "enable": "Hitzewarnungen für diesen Pflegekreis aktivieren",
+    "enableHint": "Nach dem Aktivieren können Sie bei zunehmender Hitze eine Warnung auslösen.",
+    "reminderTimes": "Trinkerinnerungen",
+    "reminderTimesHint": "Zu diesen Uhrzeiten werden Betreuungspersonen bei einer aktiven Hitzewarnung erinnert.",
+    "addTime": "Uhrzeit hinzufügen",
+    "removeTime": "Uhrzeit entfernen",
+    "noTimes": "Keine Erinnerung geplant.",
+    "episodeTitle": "Aktuelle Hitzewarnung",
+    "episodeActive": "Eine Hitzewarnung ist aktiv.",
+    "episodeInactive": "Keine Hitzewarnung aktiv.",
+    "level": "Alarmstufe",
+    "start": "Hitzewarnung auslösen",
+    "stop": "Hitzewarnung beenden",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "disabledHint": "Aktivieren Sie zuerst die Hitzewarnungen für diesen Pflegekreis."
+  },
+  "errors": {
+    "save": "Die Einstellungen konnten nicht gespeichert werden. Versuchen Sie es erneut."
+  }
+}

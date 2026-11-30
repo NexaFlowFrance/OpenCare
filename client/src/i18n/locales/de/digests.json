@@ -1,0 +1,22 @@
+{
+  "title": "Wochenrückblick",
+  "weekOf": "Woche ab {{date}}",
+  "stats": {
+    "visits_one": "{{count}} Besuch",
+    "visits_other": "{{count}} Besuche",
+    "entries_one": "{{count}} Tagebucheintrag",
+    "entries_other": "{{count}} Tagebucheinträge"
+  },
+  "attentionPoints": "Worauf Sie achten sollten",
+  "weakSignals": "Mögliche Entwicklungen",
+  "empty": "Der Wochenrückblick wird sonntags um 18 Uhr aus dem Pflegetagebuch, den Messwerten und den erfassten Einnahmen erstellt.",
+  "generateNow": "Jetzt erstellen",
+  "generating": "Wird erstellt …",
+  "history": "Vorherige Wochen",
+  "historyTitle": "Vorherige Wochen",
+  "historyEmpty": "Noch keine vorherigen Zusammenfassungen.",
+  "errors": {
+    "notConfigured": "Die KI ist für diesen Pflegekreis deaktiviert oder noch nicht eingerichtet. Sie können sie in den Einstellungen aktivieren.",
+    "generate": "Die Zusammenfassung konnte nicht generiert werden. Überprüfen Sie den KI-Anbieter und versuchen Sie es erneut."
+  }
+}

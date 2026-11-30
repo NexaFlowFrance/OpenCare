@@ -1,0 +1,14 @@
+{
+  "title": "Einem Pflegekreis beitreten",
+  "loggedInAs": "Angemeldet als",
+  "checking": "Einladung wird geprüft …",
+  "missing": "Der Einladungslink ist unvollständig. Prüfen Sie den erhaltenen Link.",
+  "invalid": "Die Einladung ist ungültig oder abgelaufen. Bitten Sie die Person, die Sie eingeladen hat, um einen neuen Link.",
+  "invitedBy": "{{inviter}} lädt Sie in den Pflegekreis von {{recipient}} ein.",
+  "someone": "Ein Kreismitglied",
+  "roleLabel": "Ihre Rolle im Kreis:",
+  "expiresOn": "Einladung gültig bis {{date}}",
+  "join": "Pflegekreis beitreten",
+  "joining": "Beitritt läuft …",
+  "joinError": "Der Beitritt ist fehlgeschlagen. Versuchen Sie es erneut."
+}

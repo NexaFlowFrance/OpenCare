@@ -37,7 +37,8 @@ export const LANGUAGE_NAMES: Record<string, string> = {
     en: 'English',
     fr: 'Français',
     es: 'Español',
-    de: 'Deutsch',
+    de: 'Deutsch (Deutschland)',
+    'de-CH': 'Deutsch (Schweiz)',
     it: 'Italiano',
     nl: 'Nederlands',
     pt: 'Português',
@@ -46,7 +47,7 @@ export const LANGUAGE_NAMES: Record<string, string> = {
 /** Tient a jour l'attribut lang de <html> : un lecteur d'ecran s'y fie pour la prononciation. */
 const syncDocumentLanguage = (lng: string): void => {
     if (typeof document === 'undefined') return;
-    document.documentElement.lang = (lng || 'en').split('-')[0];
+    document.documentElement.lang = lng === 'de' ? 'de-DE' : lng;
 };
 
 void i18n
@@ -57,8 +58,7 @@ void i18n
         supportedLngs: SUPPORTED_LANGUAGES.length ? SUPPORTED_LANGUAGES : ['en'],
         // English is the default for any browser that is not French.
         fallbackLng: 'en',
-        load: 'languageOnly',
-        nonExplicitSupportedLngs: true,
+        load: 'all',
         ns: namespaces.length ? namespaces : ['common'],
         defaultNS: 'common',
         detection: {

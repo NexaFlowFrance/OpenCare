@@ -1,0 +1,5 @@
+{
+  "errors": {
+    "attachmentTooLarge": "{{name}} ist auch nach der Komprimierung grösser als 1.5 MB."
+  }
+}

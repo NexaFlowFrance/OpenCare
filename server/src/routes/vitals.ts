@@ -4,7 +4,7 @@ import { authMiddleware } from '../middleware/auth';
 import { circleMiddleware, requireRole, CircleRequest } from '../middleware/circle';
 import { broadcastToCircle } from '../lib/broadcaster';
 import { createNotification } from '../lib/notifications';
-import { langFromRequest, t, pick, pickLang, type Lang } from '../lib/i18n';
+import { langFromRequest, t, pick, pickLang, textLang, type TextLang } from '../lib/i18n';
 import { getPublicSettings } from '../lib/circleSettings';
 import { formatVital, isVitalType, numberLocale } from '../lib/units';
 
@@ -108,15 +108,15 @@ interface ThresholdRow {
 }
 
 /** Libelles serveur des constantes, pour le texte des notifications. */
-const VITAL_LABELS: Record<string, Record<Lang, string>> = {
-    weight: { fr: 'Poids', en: 'Weight', es: 'Peso' },
-    bp: { fr: 'Tension', en: 'Blood pressure', es: 'Tensión' },
-    pain: { fr: 'Douleur', en: 'Pain', es: 'Dolor' },
-    mood: { fr: 'Moral', en: 'Mood', es: 'Ánimo' },
-    temperature: { fr: 'Température', en: 'Temperature', es: 'Temperatura' },
-    glucose: { fr: 'Glycémie', en: 'Blood sugar', es: 'Glucemia' },
-    spo2: { fr: 'Saturation en oxygène', en: 'Oxygen saturation', es: 'Saturación de oxígeno' },
-    heart_rate: { fr: 'Fréquence cardiaque', en: 'Heart rate', es: 'Frecuencia cardiaca' },
+const VITAL_LABELS: Record<string, Record<TextLang, string>> = {
+    weight: { fr: 'Poids', en: 'Weight', es: 'Peso', de: "Gewicht" },
+    bp: { fr: 'Tension', en: 'Blood pressure', es: 'Tensión', de: "Blutdruck" },
+    pain: { fr: 'Douleur', en: 'Pain', es: 'Dolor', de: "Schmerzen" },
+    mood: { fr: 'Moral', en: 'Mood', es: 'Ánimo', de: "Stimmung" },
+    temperature: { fr: 'Température', en: 'Temperature', es: 'Temperatura', de: "Temperatur" },
+    glucose: { fr: 'Glycémie', en: 'Blood sugar', es: 'Glucemia', de: "Blutzucker" },
+    spo2: { fr: 'Saturation en oxygène', en: 'Oxygen saturation', es: 'Saturación de oxígeno', de: "Sauerstoffsättigung" },
+    heart_rate: { fr: 'Fréquence cardiaque', en: 'Heart rate', es: 'Frecuencia cardiaca', de: "Puls" },
 };
 
 const num = (raw: unknown): number | null => {
@@ -169,17 +169,19 @@ async function notifyOutOfRange(
     await Promise.all((members as Array<{ user_id: string; language: string }>).map((member) => {
         const lang = pickLang(member.language);
         const reading = readingFor(lang);
-        const label = VITAL_LABELS[type]?.[lang] ?? type;
+        const label = VITAL_LABELS[type]?.[textLang(lang)] ?? type;
         const high = direction === 'high';
         const title = pick(lang, {
             fr: `${label} hors de la plage${who ? ` pour ${who}` : ''}`,
             en: `${label} out of range${who ? ` for ${who}` : ''}`,
             es: `${label} fuera de rango${who ? ` para ${who}` : ''}`,
+            de: `${label} ${lang === 'de-CH' ? 'ausserhalb' : 'außerhalb'} des Zielbereichs${who ? ` bei ${who}` : ""}`,
         });
         const message = pick(lang, {
             fr: `Dernière mesure : ${reading}, ${high ? 'au-dessus' : 'en dessous'} de la plage définie pour ce cercle.`,
             en: `Last measurement: ${reading}, ${high ? 'above' : 'below'} the range set for this circle.`,
             es: `Última medición: ${reading}, ${high ? 'por encima' : 'por debajo'} del rango definido para este círculo.`,
+            de: `Letzte Messung: ${reading}, ${high ? "oberhalb" : "unterhalb"} des im Pflegekreis festgelegten Zielbereichs.`,
         });
         return createNotification({
             userId: member.user_id,

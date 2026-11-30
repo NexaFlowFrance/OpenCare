@@ -1,0 +1,8 @@
+{
+  "errors": {
+    "amountInvalid": "Der Betrag muss grösser als Null sein."
+  },
+  "form": {
+    "splitEqual": "Gleichmässig"
+  }
+}

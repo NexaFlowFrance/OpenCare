@@ -1,0 +1,54 @@
+{
+  "loading": "Nachrichten laden...",
+  "title": "Nachrichten",
+  "viewLabel": "Nachrichtenansicht",
+  "views": {
+    "feed": "Pflegekreis",
+    "dm": "Direkte Nachrichten"
+  },
+  "feed": {
+    "empty": "Noch keine Nachrichten im Pflegekreis."
+  },
+  "dm": {
+    "empty": "Noch keine Direktnachrichten.",
+    "emptyHint": "Wählen Sie ein Kreismitglied, um ein Gespräch zu beginnen.",
+    "emptyThread": "Noch keine Nachrichten in diesem Gespräch.",
+    "newConversation": "Neues Gespräch",
+    "pickMember": "Mitglied auswählen …",
+    "youPrefix": "Sie: {{message}}"
+  },
+  "unread": {
+    "label_one": "{{count}} ungelesene Nachricht",
+    "label_other": "{{count}} ungelesene Nachrichten"
+  },
+  "composer": {
+    "label": "Eine Nachricht schreiben",
+    "placeholder": "Nachricht an den Pflegekreis schreiben …",
+    "placeholderDm": "Nachricht an {{name}} schreiben …",
+    "attach": "Bild oder PDF anhängen"
+  },
+  "attachments": {
+    "viewImage": "Bild {{name}} anzeigen",
+    "remove": "Anhang {{name}} entfernen"
+  },
+  "menu": {
+    "label": "Nachrichtenaktionen"
+  },
+  "edited": "(bearbeitet)",
+  "readOnly": "Mit Ihrer Rolle können Sie Nachrichten lesen.",
+  "confirmDelete": "Diese Nachricht löschen?",
+  "editDialog": {
+    "title": "Nachricht bearbeiten",
+    "description": "Alle sehen, dass diese Nachricht bearbeitet wurde."
+  },
+  "errors": {
+    "load": "Die Nachrichten konnten nicht geladen werden.",
+    "send": "Diese Nachricht konnte nicht gesendet werden.",
+    "edit": "Diese Nachricht konnte nicht bearbeitet werden.",
+    "delete": "Diese Nachricht konnte nicht gelöscht werden.",
+    "tooManyAttachments": "Höchstens {{max}} Anhänge pro Nachricht.",
+    "attachmentTooLarge": "{{name}} ist auch nach der Komprimierung größer als 1,5 MB.",
+    "unsupportedFile": "{{name}} ist weder ein Bild noch ein PDF.",
+    "attachmentFailed": "Der Anhang {{name}} konnte nicht vorbereitet werden."
+  }
+}

@@ -2,7 +2,7 @@ import cron from 'node-cron';
 import { query } from '../db';
 import { createNotification } from './notifications';
 import logger from './logger';
-import { pickLang } from './i18n';
+import { isGerman, pickLang } from './i18n';
 
 // Veille passive: toutes les 10 minutes, pour chaque règle presence_rules
 // activée dont l'heure limite (no_activity_before) est dépassée, si AUCUN
@@ -39,6 +39,12 @@ function buildAlertTexts(rule: PresenceRuleRow, language: string): AlertTexts {
         return {
             title: name ? `Ninguna señal de vida en casa de ${name} esta mañana` : 'Ninguna señal de vida esta mañana',
             body: `No se ha recibido ninguna señal de actividad hoy antes de las ${rule.no_activity_before}. Llame o pase a comprobar que todo va bien.`,
+        };
+    }
+    if (isGerman(lang)) {
+        return {
+            title: name ? `Heute Morgen kein Aktivitätssignal bei ${name}` : "Heute Morgen kein Aktivitätssignal",
+            body: `Bis ${rule.no_activity_before} Uhr wurde heute kein Aktivitätssignal empfangen. Rufen Sie an oder schauen Sie vorbei, um zu prüfen, ob alles in Ordnung ist.`,
         };
     }
     if (lang === 'en') {

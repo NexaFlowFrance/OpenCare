@@ -5,6 +5,7 @@
 //
 // Le cercle actif est résolu depuis localStorage (la clé qu'utilise
 // ApiClient.setCircleId), faute d'en-tête X-Circle-Id dans le mock.
+import { SUPPORTED_LANGUAGES } from '../i18n';
 import { createSeed, type CircleData, type DemoStore, type Json } from './seed';
 import { detectIntent, answerIntent, hasDistressSignal, distressHint, type CompanionFactsInput, type CompanionLang } from './companionAnswers';
 
@@ -881,7 +882,7 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     if (seg[1] === 'auth' && seg[2] === 'reset-password' && seg[3]) return ok({ valid: true, name: store.user.name });
     if (path === '/api/auth/password-resets') return ok([]);
     if (path === '/api/auth/language') {
-        if (body.language !== 'fr' && body.language !== 'en' && body.language !== 'es') throw new Error('Invalid language'); // 400 du serveur
+        if (typeof body.language !== 'string' || !SUPPORTED_LANGUAGES.includes(body.language)) throw new Error('Invalid language'); // 400 du serveur
         store.user.language = body.language;
         return ok({ user: store.user });
     }
@@ -1935,7 +1936,7 @@ async function route(method: string, path: string, q: Record<string, string>, bo
         await new Promise((resolve) => setTimeout(resolve, 400));
         const msgs = Array.isArray(body.messages) ? (body.messages as Array<{ role: string; content: string }>) : [];
         const last = msgs.length > 0 ? String(msgs[msgs.length - 1]?.content || '') : '';
-        const lang: CompanionLang = store.user.language === 'en' ? 'en' : store.user.language === 'es' ? 'es' : 'fr';
+        const lang: CompanionLang = store.user.language === 'en' ? 'en' : store.user.language === 'es' ? 'es' : store.user.language === 'de' || store.user.language === 'de-CH' ? store.user.language : 'fr';
         const today = kioskToday(c);
         const facts: CompanionFactsInput = {
             recipientFirstName: c.recipient?.first_name ?? '',

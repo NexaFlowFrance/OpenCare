@@ -1,0 +1,15 @@
+{
+  "checklist": {
+    "items": [
+      "Schliessen Sie während der heissesten Stunden Fenster und Rollläden. Lüften Sie morgens und abends.",
+      "Bieten Sie regelmässig etwas zu trinken an, auch ohne Durst, zum Beispiel Wasser, kalte Suppen oder Obst.",
+      "Halten Sie einen Raum kühl und laden Sie die betreute Person ein, dort Zeit zu verbringen.",
+      "Bieten Sie leichte, frische Mahlzeiten an. Kühlen Sie die Haut mit einem feuchten Tuch oder Wasserspray.",
+      "Achten Sie auf Warnzeichen wie Kopfschmerzen, ungewöhnliche Müdigkeit, Verwirrtheit oder wenig Urin."
+    ]
+  },
+  "banner": {
+    "intro": "Für {{name}} ist eine Hitzewarnung aktiv. Einige einfache Massnahmen helfen, kühl durch den Tag zu kommen.",
+    "introNoName": "Einige einfache Massnahmen helfen, kühl durch den Tag zu kommen."
+  }
+}

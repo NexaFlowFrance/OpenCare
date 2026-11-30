@@ -1,0 +1,29 @@
+{
+  "title": "Besuche",
+  "subtitle": "Am Kiosk erfasste Besuche bei der betreuten Person",
+  "empty": "In diesem Zeitraum wurde kein Besuch erfasst.",
+  "emptyHint": "Besuchende können ihre Ankunft am Kiosk unter „Besuch“ erfassen.",
+  "range": {
+    "week": "Letzte 7 Tage",
+    "month": "Letzte 30 Tage",
+    "quarter": "Letzte 3 Monate"
+  },
+  "present": "Anwesend",
+  "arrived": "Ankunft um {{time}}",
+  "left": "Gegangen um {{time}}",
+  "duration": "{{minutes}} min",
+  "note": "Besuchsnotiz",
+  "delete": "Diesen Besuch löschen",
+  "deleted": "Besuch gelöscht",
+  "types": {
+    "family": "Familie",
+    "friend": "Freund oder Nachbar",
+    "caregiver": "Haushaltshilfe",
+    "nurse": "Pflegefachperson",
+    "doctor": "Arztbesuch",
+    "other": "Sonstige"
+  },
+  "errors": {
+    "load": "Die Besuche konnten nicht geladen werden."
+  }
+}
