@@ -10,6 +10,7 @@
     "laundry": "Lessive",
     "admin": "Administratif",
     "transport": "Transport",
+    "home_maintenance": "Entretien de la maison",
     "other": "Autre"
   },
   "frequencies": {

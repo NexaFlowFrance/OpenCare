@@ -14,7 +14,7 @@ const router = Router();
 router.use(authMiddleware);
 router.use(circleMiddleware);
 
-const TASK_CATEGORIES = ['shopping', 'pharmacy', 'laundry', 'admin', 'transport', 'other'] as const;
+const TASK_CATEGORIES = ['shopping', 'pharmacy', 'laundry', 'admin', 'transport', 'home_maintenance', 'other'] as const;
 
 const normalizeCategory = (value: unknown): string => {
     return typeof value === 'string' && (TASK_CATEGORIES as readonly string[]).includes(value)
