@@ -276,14 +276,18 @@ async function notifyCircleMembers(circleId: string, digest: WeeklyDigestRow, fi
 
 /**
  * Generates (or regenerates) the digest of the week starting at `weekStart`
- * (a Monday, 'YYYY-MM-DD') for one circle, stores it in weekly_digests and
- * notifies the admin + family members.
+ * (a Monday, 'YYYY-MM-DD') for one circle, stores it in weekly_digests and,
+ * when `notify` is set, notifies the admin + family members.
  *
  * Returns null when the circle's AI is not configured or disabled. Throws an
  * AiError on provider failure: the Sunday scheduler catches it per circle,
  * the on-demand route maps it to a 502.
  */
-export async function generateDigestForCircle(circleId: string, weekStart: string): Promise<WeeklyDigestRow | null> {
+export async function generateDigestForCircle(
+    circleId: string,
+    weekStart: string,
+    notify = true
+): Promise<WeeklyDigestRow | null> {
     const settings = await getAiSettings(circleId);
     if (!settings) return null;
 
@@ -328,7 +332,7 @@ export async function generateDigestForCircle(circleId: string, weekStart: strin
     );
     const digest = upsert.rows[0] as WeeklyDigestRow;
 
-    await notifyCircleMembers(circleId, digest, facts.recipientFirstName);
+    if (notify) await notifyCircleMembers(circleId, digest, facts.recipientFirstName);
 
     logger.info('digest.generated', { circleId, weekStart, digestId: digest.id });
     return digest;

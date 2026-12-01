@@ -5,11 +5,15 @@ import { api } from '../../lib/api';
 import { useCircle } from '../../contexts/CircleContext';
 import { Dialog } from '../ui';
 import { intlLocale } from '../../i18n/format';
+import { pastDigestWeeks } from '../../lib/weekStart';
 
 // Carte « La semaine » du tableau de bord: dernière synthèse hebdomadaire IA
 // (résumé, points d'attention, signaux faibles), historique en Dialog, et
 // génération à la demande pour l'admin (semaine en cours quand aucune synthèse
-// n'existe, ou régénération d'une semaine déjà résumée).
+// n'existe, semaine passée restée sans synthèse, ou régénération).
+
+// GET /api/digests renvoie les 12 plus récentes : la semaine en cours + 11 passées.
+const HISTORY_WEEKS = 11;
 
 interface DigestContent {
     summary: string;
@@ -93,7 +97,7 @@ const WeeklyDigestCard: React.FC = () => {
 
     const handleGenerate = async (week: string) => {
         // Régénérer remplace la synthèse existante : on demande d'abord.
-        if (week && !window.confirm(t('digests:regenerateConfirm'))) return;
+        if (digests.some((d) => d.week_start === week) && !window.confirm(t('digests:regenerateConfirm'))) return;
         setBusyWeek(week);
         setGenerateError(null);
         try {
@@ -103,10 +107,10 @@ const WeeklyDigestCard: React.FC = () => {
             );
             if (response.success && response.data) {
                 const fresh = response.data;
+                // Rangées de la plus récente à la plus ancienne, comme le serveur.
                 setDigests((current) =>
-                    current.some((d) => d.week_start === fresh.week_start)
-                        ? current.map((d) => (d.week_start === fresh.week_start ? fresh : d))
-                        : [fresh, ...current]
+                    [...current.filter((d) => d.week_start !== fresh.week_start), fresh]
+                        .sort((a, b) => b.week_start.localeCompare(a.week_start))
                 );
             }
         } catch (err) {
@@ -153,6 +157,14 @@ const WeeklyDigestCard: React.FC = () => {
 
     const latest = digests[0] ?? null;
     const previous = digests.slice(1);
+    const byWeek = new Map(previous.map((d) => [d.week_start, d]));
+    // L'admin voit aussi les semaines terminées restées sans synthèse (IA
+    // configurée après coup), pour les générer.
+    const historyWeeks = isAdmin && activeCircle
+        ? [...new Set([...byWeek.keys(), ...pastDigestWeeks(new Date(), activeCircle.created_at, HISTORY_WEEKS)])]
+            .filter((week) => week !== latest?.week_start)
+            .sort((a, b) => b.localeCompare(a))
+        : [...byWeek.keys()];
 
     return (
         <section className="flex flex-col rounded-card border border-border bg-card p-5 shadow-surface">
@@ -161,7 +173,7 @@ const WeeklyDigestCard: React.FC = () => {
                     <Sparkles className="h-4 w-4 text-muted-foreground" />
                     {t('digests:title')}
                 </h2>
-                {previous.length > 0 && (
+                {historyWeeks.length > 0 && (
                     <button
                         type="button"
                         onClick={() => setHistoryOpen(true)}
@@ -234,16 +246,28 @@ const WeeklyDigestCard: React.FC = () => {
                 onOpenChange={setHistoryOpen}
                 title={t('digests:historyTitle')}
             >
-                {previous.length === 0 ? (
+                {historyWeeks.length === 0 ? (
                     <p className="text-caption text-muted-foreground">{t('digests:historyEmpty')}</p>
                 ) : (
                     <ul className="divide-y divide-border">
-                        {previous.map((digest) => {
+                        {historyWeeks.map((week) => {
+                            const digest = byWeek.get(week);
+                            if (!digest) {
+                                return (
+                                <li key={week} className="py-4 first:pt-0 last:pb-0">
+                                    <p className="text-micro text-muted-foreground first-letter:uppercase">
+                                        {weekLabel(week)}
+                                    </p>
+                                    <p className="mt-1 text-caption text-muted-foreground">{t('digests:missing')}</p>
+                                    {generateButton(week, t('digests:generate'), 'mt-2 -ml-3 items-start')}
+                                </li>
+                                );
+                            }
                             const c = safeContent(digest.content);
                             return (
-                            <li key={digest.id} className="py-4 first:pt-0 last:pb-0">
+                            <li key={week} className="py-4 first:pt-0 last:pb-0">
                                 <p className="text-micro text-muted-foreground first-letter:uppercase">
-                                    {weekLabel(digest.week_start)}
+                                    {weekLabel(week)}
                                 </p>
                                 <p className="mt-1 text-caption text-foreground">{c.summary}</p>
                                 {c.attention_points.length > 0 && (

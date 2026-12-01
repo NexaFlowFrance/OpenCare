@@ -38,7 +38,9 @@ router.get('/', requireRole('admin', 'family', 'professional', 'viewer'), async 
 // POST /api/digests/generate : circle admins only. Generates (or regenerates)
 // on demand the digest of the week starting at body.week_start (a Monday, not
 // in the future), or of the CURRENT week when it is left out. It is rebuilt
-// from today's data, so entries deleted since are no longer in it.
+// from today's data, so entries deleted since are no longer in it. Only the
+// current week notifies: filling in past weeks (AI set up late) would send
+// the family one notification per week.
 router.post('/generate', requireAdmin, async (req: CircleRequest, res) => {
     const lang = langFromRequest(req);
     const weekStart = req.body?.week_start ?? currentWeekStart();
@@ -46,7 +48,7 @@ router.post('/generate', requireAdmin, async (req: CircleRequest, res) => {
         return res.status(400).json({ success: false, error: 'INVALID_WEEK' });
     }
     try {
-        const digest = await generateDigestForCircle(req.circleId!, weekStart);
+        const digest = await generateDigestForCircle(req.circleId!, weekStart, weekStart === currentWeekStart());
         if (!digest) {
             return res.status(400).json({ success: false, error: 'AI_NOT_CONFIGURED' });
         }
