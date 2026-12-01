@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Sparkles, History, Loader2 } from 'lucide-react';
+import { Sparkles, History, Loader2, RefreshCw } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useCircle } from '../../contexts/CircleContext';
 import { Dialog } from '../ui';
@@ -8,7 +8,8 @@ import { intlLocale } from '../../i18n/format';
 
 // Carte « La semaine » du tableau de bord: dernière synthèse hebdomadaire IA
 // (résumé, points d'attention, signaux faibles), historique en Dialog, et
-// génération à la demande pour l'admin quand aucune synthèse n'existe.
+// génération à la demande pour l'admin (semaine en cours quand aucune synthèse
+// n'existe, ou régénération d'une semaine déjà résumée).
 
 interface DigestContent {
     summary: string;
@@ -54,8 +55,9 @@ const WeeklyDigestCard: React.FC = () => {
 
     const [digests, setDigests] = useState<WeeklyDigest[]>([]);
     const [loaded, setLoaded] = useState(false);
-    const [generating, setGenerating] = useState(false);
-    const [generateError, setGenerateError] = useState('');
+    // Semaine en cours de génération ('' = semaine courante), une seule à la fois.
+    const [busyWeek, setBusyWeek] = useState<string | null>(null);
+    const [generateError, setGenerateError] = useState<{ week: string; message: string } | null>(null);
     const [historyOpen, setHistoryOpen] = useState(false);
 
     useEffect(() => {
@@ -89,28 +91,63 @@ const WeeklyDigestCard: React.FC = () => {
                 .format(parseDay(weekStart)),
         });
 
-    const handleGenerate = async () => {
-        setGenerating(true);
-        setGenerateError('');
+    const handleGenerate = async (week: string) => {
+        // Régénérer remplace la synthèse existante : on demande d'abord.
+        if (week && !window.confirm(t('digests:regenerateConfirm'))) return;
+        setBusyWeek(week);
+        setGenerateError(null);
         try {
-            const response = await api.post<{ success: boolean; data: WeeklyDigest }>('/api/digests/generate', {});
+            const response = await api.post<{ success: boolean; data: WeeklyDigest }>(
+                '/api/digests/generate',
+                week ? { week_start: week } : {}
+            );
             if (response.success && response.data) {
-                setDigests((current) => [
-                    response.data,
-                    ...current.filter((d) => d.week_start !== response.data.week_start),
-                ]);
+                const fresh = response.data;
+                setDigests((current) =>
+                    current.some((d) => d.week_start === fresh.week_start)
+                        ? current.map((d) => (d.week_start === fresh.week_start ? fresh : d))
+                        : [fresh, ...current]
+                );
             }
         } catch (err) {
             const code = err instanceof Error ? err.message : '';
-            setGenerateError(
-                AI_CONFIG_ERRORS.includes(code)
+            setGenerateError({
+                week,
+                message: AI_CONFIG_ERRORS.includes(code)
                     ? t('digests:errors.notConfigured')
-                    : t('digests:errors.generate')
-            );
+                    : t('digests:errors.generate'),
+            });
         } finally {
-            setGenerating(false);
+            setBusyWeek(null);
         }
     };
+
+    /** Bouton admin de (re)génération d'une semaine ('' = semaine courante) et son erreur. */
+    const generateButton = (week: string, label: string, layout: string) => isAdmin && (
+        <div className={`flex flex-col gap-2 ${layout}`}>
+            <button
+                type="button"
+                onClick={() => { void handleGenerate(week); }}
+                disabled={busyWeek !== null}
+                className="flex min-h-[44px] items-center gap-2 rounded-input px-3 text-caption text-primary underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-60"
+            >
+                {busyWeek === week ? (
+                    <>
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        {t('digests:generating')}
+                    </>
+                ) : (
+                    <>
+                        {week && <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
+                        {label}
+                    </>
+                )}
+            </button>
+            {generateError?.week === week && (
+                <p role="alert" className="text-caption text-danger">{generateError.message}</p>
+            )}
+        </div>
+    );
 
     if (!loaded) return null;
 
@@ -179,6 +216,8 @@ const WeeklyDigestCard: React.FC = () => {
                             </ul>
                         </div>
                     )}
+
+                    {generateButton(latest.week_start, t('digests:regenerate'), 'mt-3 -ml-3 items-start')}
                 </div>
                 );
             })() : (
@@ -186,28 +225,7 @@ const WeeklyDigestCard: React.FC = () => {
                     <p className="rounded-input border border-dashed border-border px-3 py-5 text-center text-caption text-muted-foreground">
                         {t('digests:empty')}
                     </p>
-                    {isAdmin && (
-                        <div className="flex flex-col items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={() => { void handleGenerate(); }}
-                                disabled={generating}
-                                className="flex min-h-[44px] items-center gap-2 rounded-input px-3 text-caption text-primary underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-60"
-                            >
-                                {generating ? (
-                                    <>
-                                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                                        {t('digests:generating')}
-                                    </>
-                                ) : (
-                                    t('digests:generateNow')
-                                )}
-                            </button>
-                            {generateError && (
-                                <p className="text-center text-caption text-danger">{generateError}</p>
-                            )}
-                        </div>
-                    )}
+                    {generateButton('', t('digests:generateNow'), 'items-center text-center')}
                 </div>
             )}
 
@@ -247,6 +265,7 @@ const WeeklyDigestCard: React.FC = () => {
                                         ))}
                                     </ul>
                                 )}
+                                {generateButton(digest.week_start, t('digests:regenerate'), 'mt-2 -ml-3 items-start')}
                             </li>
                             );
                         })}
