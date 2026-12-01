@@ -40,7 +40,7 @@ import notesRoutes from './routes/notes';
 import aiRoutes from './routes/ai';
 import companionRoutes from './routes/companion';
 import { loadEnv } from './config/loadEnv';
-import logger from './lib/logger';
+import logger, { maskPathTokens } from './lib/logger';
 import { isGerman, langFromRequest, toSwissGerman } from './lib/i18n';
 import { legacyErrorsDe } from './lib/legacyErrors.de';
 
@@ -183,7 +183,7 @@ app.use((req, res, next) => {
     res.on('finish', () => {
         logger.info('http.request', {
             method: req.method,
-            path: req.path,
+            path: maskPathTokens(req.path),
             statusCode: res.statusCode,
             durationMs: Date.now() - startedAt,
             ip: req.ip,
@@ -264,7 +264,7 @@ app.use((req, res) => {
 app.use((err: any, req: express.Request, res: express.Response, _next: express.NextFunction) => {
     logger.error('http.unhandled_error', {
         method: req.method,
-        path: req.path,
+        path: maskPathTokens(req.path),
         error: err instanceof Error ? err.message : String(err),
         stack: err instanceof Error && process.env.NODE_ENV !== 'production' ? err.stack : undefined,
     });

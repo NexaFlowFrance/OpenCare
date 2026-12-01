@@ -92,6 +92,14 @@ const emit = (level: LogLevel, message: string, meta?: LogMeta) => {
     console.log(line);
 };
 
+/**
+ * Public links carry their secret in the path (emergency sheet, handover, magic
+ * link, circle invite, iCal feed, presence webhook, password reset): all are 48+
+ * hex characters. Mask them so whoever reads the logs cannot open those pages.
+ * UUIDs have dashes and stay readable.
+ */
+export const maskPathTokens = (path: string): string => path.replace(/\/[0-9a-f]{32,}(?=[./]|$)/gi, '/:token');
+
 export const logger = {
     debug: (message: string, meta?: LogMeta) => emit('debug', message, meta),
     info: (message: string, meta?: LogMeta) => emit('info', message, meta),
