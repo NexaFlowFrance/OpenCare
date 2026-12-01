@@ -29,6 +29,10 @@ services:
       dockerfile: ./server/Dockerfile
     container_name: opencare-server
     restart: unless-stopped
+    # Le reste de .env (INTEGRATIONS_ENCRYPTION_KEY, SMTP_*, APP_URL,
+    # REGISTRATION_ENABLED, AUTH_RATE_LIMIT_*, LOG_LEVEL...) n'atteignait pas
+    # le serveur. Les valeurs de "environment" ci-dessous restent prioritaires.
+    env_file: .env
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432

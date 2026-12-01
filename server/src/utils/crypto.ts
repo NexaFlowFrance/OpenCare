@@ -38,11 +38,22 @@ export function encryptCredentials(data: Record<string, string>): string {
     });
 }
 
-export function decryptCredentials(encryptedJson: string): Record<string, string> {
-    const key = getKey();
+function decryptWith(key: Buffer, encryptedJson: string): Record<string, string> {
     const { iv, tag, data } = JSON.parse(encryptedJson) as { iv: string; tag: string; data: string };
     const decipher = createDecipheriv(ALGORITHM, key, Buffer.from(iv, 'hex'));
     decipher.setAuthTag(Buffer.from(tag, 'hex'));
     const decrypted = decipher.update(Buffer.from(data, 'hex')).toString('utf8') + decipher.final('utf8');
     return JSON.parse(decrypted) as Record<string, string>;
+}
+
+export function decryptCredentials(encryptedJson: string): Record<string, string> {
+    try {
+        return decryptWith(getKey(), encryptedJson);
+    } catch (error) {
+        // Docker installs ignored INTEGRATIONS_ENCRYPTION_KEY until docker-compose read .env:
+        // what they stored is under the JWT-derived key, so try it before giving up.
+        const secret = process.env.JWT_SECRET;
+        if (!process.env.INTEGRATIONS_ENCRYPTION_KEY?.trim() || !secret) throw error;
+        return decryptWith(scryptSync(secret, SALT, 32), encryptedJson);
+    }
 }
