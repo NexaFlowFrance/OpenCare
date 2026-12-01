@@ -343,6 +343,9 @@ export const runMigrations = async () => {
                     CHECK (type IN ('weight', 'bp', 'pain', 'mood', 'temperature', 'glucose', 'spo2', 'heart_rate'));
             END IF;
         END $$;`),
+        // Synthese hebdomadaire: son propre drapeau, off par defaut (cf. schema.sql).
+        // Les cercles existants l'avaient sans l'avoir choisie: ils doivent la rallumer.
+        `ALTER TABLE ai_settings ADD COLUMN IF NOT EXISTS digest_enabled BOOLEAN NOT NULL DEFAULT false;`,
     ];
 
     for (const migration of migrations) {

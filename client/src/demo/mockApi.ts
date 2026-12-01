@@ -1925,7 +1925,7 @@ async function route(method: string, path: string, q: Record<string, string>, bo
 
     // ── IA (la démo se présente comme configurée pour montrer les ✨) ────────
     if (path === '/api/ai/settings' && method === 'GET') {
-        return ok({ configured: true, enabled: true, provider: 'ollama', base_url: 'http://localhost:11434', model: 'llama3.1', has_api_key: false, companion_enabled: true });
+        return ok({ configured: true, enabled: true, provider: 'ollama', base_url: 'http://localhost:11434', model: 'llama3.1', has_api_key: false, companion_enabled: true, digest_enabled: true });
     }
     if (path === '/api/ai/settings' && method === 'PUT') {
         return ok({
@@ -1936,6 +1936,7 @@ async function route(method: string, path: string, q: Record<string, string>, bo
             model: (body.model as string) || 'llama3.1',
             has_api_key: Boolean(body.api_key),
             companion_enabled: body.companion_enabled === true,
+            digest_enabled: body.digest_enabled === true,
         });
     }
     if (path === '/api/companion/message' && method === 'POST') {

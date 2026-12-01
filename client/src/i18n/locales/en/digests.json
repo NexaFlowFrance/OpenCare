@@ -9,7 +9,7 @@
   },
   "attentionPoints": "Points of attention",
   "weakSignals": "Weak signals",
-  "empty": "No summary yet. It is prepared every Sunday at 6pm from the journal, vitals and medications.",
+  "empty": "No summary yet. Once the weekly summary is turned on in Settings, it is prepared every Sunday at 6pm from the journal, vitals and medications.",
   "generateNow": "Generate now",
   "generating": "Generating...",
   "regenerate": "Regenerate",

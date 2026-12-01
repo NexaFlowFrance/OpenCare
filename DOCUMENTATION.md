@@ -83,7 +83,7 @@ Tout est rattaché à un `care_circle` (un cercle = un proche aidé). Un utilisa
 Trois planificateurs node-cron tournent dans le serveur :
 
 - `reminderScheduler` : rappels d'événements et génération des occurrences de prises de médicaments.
-- `digestScheduler` : synthèse hebdomadaire IA envoyée au cercle chaque dimanche.
+- `digestScheduler` : synthèse hebdomadaire IA envoyée au cercle chaque dimanche, pour les cercles qui l'ont activée dans leurs réglages IA (`ai_settings.digest_enabled`, désactivée par défaut : elle envoie une semaine de journal et de constantes au fournisseur).
 - `presenceMonitor` : règles de veille passive (« aucun signe de vie avant HH:MM »), cascade d'alertes.
 - `escalationScheduler` : escalade des prises en retard et des demandes d'aide sans prise en charge (chaque minute, cercles ayant activé les règles).
 

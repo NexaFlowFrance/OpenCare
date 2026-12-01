@@ -69,6 +69,7 @@ router.get('/settings', async (req: CircleRequest, res) => {
                 model: row.model,
                 has_api_key: Boolean(row.encrypted_api_key),
                 companion_enabled: row.companion_enabled,
+                digest_enabled: row.digest_enabled,
             },
         });
     } catch (error) {
@@ -82,13 +83,14 @@ router.get('/settings', async (req: CircleRequest, res) => {
 router.put('/settings', requireAdmin, async (req: CircleRequest, res) => {
     const lang = langFromRequest(req);
     try {
-        const { provider, base_url, api_key, model, enabled, companion_enabled } = req.body as {
+        const { provider, base_url, api_key, model, enabled, companion_enabled, digest_enabled } = req.body as {
             provider?: string;
             base_url?: string | null;
             api_key?: string | null;
             model?: string;
             enabled?: boolean;
             companion_enabled?: boolean;
+            digest_enabled?: boolean;
         };
 
         if (!provider || !PROVIDERS.includes(provider as AiProvider)) {
@@ -127,8 +129,8 @@ router.put('/settings', requireAdmin, async (req: CircleRequest, res) => {
         }
 
         const result = await query(
-            `INSERT INTO ai_settings (circle_id, provider, base_url, encrypted_api_key, model, enabled, companion_enabled)
-             VALUES ($1, $2, $3, $4, $5, $6, $8)
+            `INSERT INTO ai_settings (circle_id, provider, base_url, encrypted_api_key, model, enabled, companion_enabled, digest_enabled)
+             VALUES ($1, $2, $3, $4, $5, $6, $8, $9)
              ON CONFLICT (circle_id) DO UPDATE SET
                provider = EXCLUDED.provider,
                base_url = EXCLUDED.base_url,
@@ -136,8 +138,9 @@ router.put('/settings', requireAdmin, async (req: CircleRequest, res) => {
                model = EXCLUDED.model,
                enabled = EXCLUDED.enabled,
                companion_enabled = EXCLUDED.companion_enabled,
+               digest_enabled = EXCLUDED.digest_enabled,
                updated_at = NOW()
-             RETURNING provider, base_url, encrypted_api_key, model, enabled, companion_enabled`,
+             RETURNING provider, base_url, encrypted_api_key, model, enabled, companion_enabled, digest_enabled`,
             [
                 req.circleId,
                 provider,
@@ -147,6 +150,7 @@ router.put('/settings', requireAdmin, async (req: CircleRequest, res) => {
                 enabled === undefined ? true : Boolean(enabled),
                 encryptedKeyExpr !== undefined, // $7: replace/clear the key?
                 Boolean(companion_enabled), // $8
+                Boolean(digest_enabled), // $9
             ]
         );
 
@@ -161,6 +165,7 @@ router.put('/settings', requireAdmin, async (req: CircleRequest, res) => {
                 model: row.model,
                 has_api_key: Boolean(row.encrypted_api_key),
                 companion_enabled: row.companion_enabled,
+                digest_enabled: row.digest_enabled,
             },
         });
     } catch (error) {

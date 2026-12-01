@@ -9,7 +9,7 @@
   },
   "attentionPoints": "Worauf Sie achten sollten",
   "weakSignals": "Mögliche Entwicklungen",
-  "empty": "Der Wochenrückblick wird sonntags um 18 Uhr aus dem Pflegetagebuch, den Messwerten und den erfassten Einnahmen erstellt.",
+  "empty": "Noch kein Wochenrückblick. Sobald er in den Einstellungen aktiviert ist, wird er sonntags um 18 Uhr aus dem Pflegetagebuch, den Messwerten und den erfassten Einnahmen erstellt.",
   "generateNow": "Jetzt erstellen",
   "generating": "Wird erstellt …",
   "regenerate": "Neu erstellen",

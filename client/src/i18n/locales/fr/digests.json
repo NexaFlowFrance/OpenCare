@@ -9,7 +9,7 @@
   },
   "attentionPoints": "Points d'attention",
   "weakSignals": "Signaux faibles",
-  "empty": "Pas encore de synthèse. Elle est préparée chaque dimanche à 18h à partir du journal, des constantes et des médicaments.",
+  "empty": "Pas encore de synthèse. Une fois la synthèse hebdomadaire activée dans les Paramètres, elle est préparée chaque dimanche à 18h à partir du journal, des constantes et des médicaments.",
   "generateNow": "Générer maintenant",
   "generating": "Génération en cours...",
   "regenerate": "Régénérer",

@@ -654,6 +654,9 @@ CREATE TABLE ai_settings (
     -- un admin peut vouloir l'IA pour les syntheses sans confier les
     -- conversations intimes a un fournisseur cloud. Off par defaut.
     companion_enabled BOOLEAN NOT NULL DEFAULT false,
+    -- Synthese hebdomadaire automatique (dimanche). Distincte de enabled: elle
+    -- envoie une semaine de journal et de constantes au fournisseur. Off par defaut.
+    digest_enabled BOOLEAN NOT NULL DEFAULT false,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

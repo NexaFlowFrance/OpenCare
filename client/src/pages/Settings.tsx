@@ -57,6 +57,7 @@ interface AiSettingsData {
     model?: string;
     has_api_key?: boolean;
     companion_enabled?: boolean;
+    digest_enabled?: boolean;
 }
 
 // "Assistant IA" card: AI settings are stored per care circle and only circle
@@ -74,6 +75,7 @@ const AiAssistantCard: React.FC = () => {
     const [model, setModel] = useState('');
     const [enabled, setEnabled] = useState(true);
     const [companionEnabled, setCompanionEnabled] = useState(false);
+    const [digestEnabled, setDigestEnabled] = useState(false);
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState('');
     const [saveSuccess, setSaveSuccess] = useState(false);
@@ -90,6 +92,7 @@ const AiAssistantCard: React.FC = () => {
                     setModel(response.data.model ?? '');
                     setEnabled(response.data.enabled);
                     setCompanionEnabled(Boolean(response.data.companion_enabled));
+                    setDigestEnabled(Boolean(response.data.digest_enabled));
                     setHasApiKey(Boolean(response.data.has_api_key));
                 }
             } catch (err) {
@@ -129,6 +132,7 @@ const AiAssistantCard: React.FC = () => {
                 model: model.trim(),
                 enabled,
                 companion_enabled: companionEnabled,
+                digest_enabled: digestEnabled,
             });
             if (response.success) {
                 setSaveSuccess(true);
@@ -261,6 +265,27 @@ const AiAssistantCard: React.FC = () => {
                                     />
                                     <span className="text-caption text-foreground">{t('ai:settings.enabled')}</span>
                                 </label>
+
+                                <div className="border-t border-border pt-4">
+                                    <label className="flex min-h-[44px] cursor-pointer items-start gap-2">
+                                        <input
+                                            type="checkbox"
+                                            checked={digestEnabled}
+                                            onChange={(e) => setDigestEnabled(e.target.checked)}
+                                            className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                                        />
+                                        <span>
+                                            <span className="block text-caption text-foreground">{t('ai:settings.digest')}</span>
+                                            <span className="mt-0.5 block text-micro text-muted-foreground">{t('ai:settings.digestHint')}</span>
+                                        </span>
+                                    </label>
+                                    {digestEnabled && provider !== 'ollama' && (
+                                        <p className="mt-2 flex items-start gap-1.5 rounded-input bg-warning/10 px-3 py-2 text-micro text-foreground">
+                                            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+                                            {t('ai:settings.digestCloudWarning', { provider: t(`ai:settings.providers.${provider}`) })}
+                                        </p>
+                                    )}
+                                </div>
 
                                 <div className="border-t border-border pt-4">
                                     <label className="flex min-h-[44px] cursor-pointer items-start gap-2">

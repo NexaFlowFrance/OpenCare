@@ -351,7 +351,7 @@ async function runWeeklyDigests(): Promise<void> {
         const { rows } = await query(
             `SELECT c.id
              FROM care_circles c
-             JOIN ai_settings s ON s.circle_id = c.id AND s.enabled = TRUE
+             JOIN ai_settings s ON s.circle_id = c.id AND s.enabled = TRUE AND s.digest_enabled = TRUE
              WHERE NOT EXISTS (
                SELECT 1 FROM weekly_digests d
                WHERE d.circle_id = c.id AND d.week_start = $1::date

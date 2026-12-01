@@ -9,7 +9,7 @@
   },
   "attentionPoints": "Puntos de atención",
   "weakSignals": "Señales débiles",
-  "empty": "Todavía no hay resumen. Se prepara cada domingo a las 18:00 a partir del diario, las constantes y los medicamentos.",
+  "empty": "Todavía no hay resumen. Cuando active el resumen semanal en Ajustes, se preparará cada domingo a las 18:00 a partir del diario, las constantes y los medicamentos.",
   "generateNow": "Generar ahora",
   "generating": "Generando...",
   "regenerate": "Regenerar",
