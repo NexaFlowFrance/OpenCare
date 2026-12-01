@@ -15,9 +15,16 @@ OpenCare is actively maintained on the `main` branch and latest release tags.
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability, please do not open a public issue.
+If you discover a security vulnerability, please do not open a public issue, a public
+pull request or a public discussion about it.
 
-Send a private report with the following information:
+Report it privately through GitHub:
+[Report a vulnerability](https://github.com/NexaFlowFrance/OpenCare/security/advisories/new)
+(Security tab of the repository). This opens a draft security advisory that only you and
+the maintainers can see. Please open one report per vulnerability: each one gets its
+own advisory and, once confirmed, its own CVE.
+
+Include:
 
 - A clear description of the issue
 - Steps to reproduce
@@ -25,9 +32,18 @@ Send a private report with the following information:
   by someone outside that circle?)
 - Proposed mitigation (if available)
 
-Contact: contact@nexaflow.fr
+If you cannot use GitHub, email contact@nexaflow.fr instead.
 
-If email is unavailable, open a GitHub issue with no exploit details and ask for a private contact channel.
+## Fixing a Vulnerability
+
+If you also have a fix, keep it private until the advisory is published:
+
+- From the draft advisory, start a **temporary private fork** and push your fix there.
+  It is visible only to the people on the advisory.
+- Do not push the fix to a public fork or open a public pull request: a public fix
+  discloses the vulnerability before users can update.
+- GitHub Actions do not run in temporary private forks; the maintainers run the tests,
+  the build and the Docker stack locally before the release.
 
 ## Disclosure Process
 
@@ -35,8 +51,15 @@ If email is unavailable, open a GitHub issue with no exploit details and ask for
 - We triage and assess severity. Anything exposing care-circle data across circle
   boundaries, through public token pages (emergency sheet, magic links, handover) or
   through the kiosk is treated as high severity by default.
-- We work on a fix and coordinate disclosure with the reporter.
-- We publish a patch release and security notes when applicable.
+- We work on a fix with the reporter, in private, and agree on a disclosure date.
+- For each confirmed vulnerability we request a CVE through GitHub and credit the
+  reporter in the advisory, unless they prefer to stay anonymous.
+- On the disclosure date we publish, together: the patch release (Docker images and
+  Windows installer), the security advisories with their CVE, and release notes that
+  ask every self-hoster to update.
+
+Published advisories are listed on the
+[Security Advisories](https://github.com/NexaFlowFrance/OpenCare/security/advisories) page.
 
 ## Security Best Practices for Self-Hosting
 
