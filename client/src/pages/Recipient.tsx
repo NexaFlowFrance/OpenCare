@@ -1153,16 +1153,21 @@ const Recipient: React.FC = () => {
                         </div>
                     ) : (
                         <div className="space-y-4">
-                            <FieldRow label={t('recipient:admin.ssn')}>
-                                <SensitiveValue
-                                    field="social_security_number"
-                                    label={t('recipient:admin.ssn')}
-                                    value={recipient.social_security_number}
-                                />
-                            </FieldRow>
-                            <FieldRow label={t('recipient:admin.insurance')}>
-                                <ReadValue value={recipient.insurance_info} multiline />
-                            </FieldRow>
+                            {/* The server sends these two only to admin and family: elsewhere an empty row would read as "not filled in". */}
+                            {canWriteContent && (
+                                <>
+                                    <FieldRow label={t('recipient:admin.ssn')}>
+                                        <SensitiveValue
+                                            field="social_security_number"
+                                            label={t('recipient:admin.ssn')}
+                                            value={recipient.social_security_number}
+                                        />
+                                    </FieldRow>
+                                    <FieldRow label={t('recipient:admin.insurance')}>
+                                        <ReadValue value={recipient.insurance_info} multiline />
+                                    </FieldRow>
+                                </>
+                            )}
                             <FieldRow label={t('recipient:admin.directives')}>
                                 <SensitiveValue
                                     field="advance_directives"

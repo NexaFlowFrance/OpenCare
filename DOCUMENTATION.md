@@ -337,6 +337,8 @@ Chaque requête vérifie le rôle du membre dans le cercle visé. La matrice de 
 
 Les liens magiques ont une portée volontairement étroite : écrire au journal, lire le jour même, confirmer une prise de médicament, consulter la page « Qui je suis ».
 
+Dans le profil du proche, le numéro de sécurité sociale et la mutuelle ne sont envoyés qu'aux rôles admin et family : un professionnel ou un lecteur lit le reste du profil sans eux.
+
 Le « partiel » du voisin a deux bornes, appliquées partout où le journal est lu (`/api/journal`, le tableau de bord) : les 7 derniers jours, et jamais les entrées de santé, c'est-à-dire les mesures (`vital`), les prises (`medication`) et les incidents (`incident`), dont le texte peut décrire une douleur ou une chute. Un voisin ne lit pas non plus la synthèse hebdomadaire, écrite à partir de ces données. Il voit qu'une demande d'aide est en cours dans « À traiter », sans le détail.
 
 ---

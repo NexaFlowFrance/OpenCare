@@ -23,8 +23,16 @@ const RECIPIENT_FIELDS = `id, circle_id, first_name, last_name, birth_date, phot
 // docs/SPEC.md lui refuse les donnees medicales et administratives.
 const RECIPIENT_FIELDS_MINIMAL = 'id, circle_id, first_name, last_name, photo_url, created_at, updated_at';
 
-const recipientFieldsFor = (role: string | undefined) =>
-    role === 'neighbor' ? RECIPIENT_FIELDS_MINIMAL : RECIPIENT_FIELDS;
+// Numero de securite sociale et mutuelle: reserves a admin et family, qui les
+// saisissent. Un professionnel ou un lecteur soigne sans en avoir besoin.
+const RECIPIENT_FIELDS_CARE = `id, circle_id, first_name, last_name, birth_date, photo_url, address, phone,
+    blood_type, allergies, medical_history, mobility_notes, diet_notes,
+    advance_directives, gp_name, gp_phone, notes, created_at, updated_at`;
+
+const recipientFieldsFor = (role: string | undefined) => {
+    if (role === 'admin' || role === 'family') return RECIPIENT_FIELDS;
+    return role === 'neighbor' ? RECIPIENT_FIELDS_MINIMAL : RECIPIENT_FIELDS_CARE;
+};
 
 // List the circles of the logged-in user, with their role and the recipient identity
 router.get('/', async (req: AuthRequest, res: Response) => {
