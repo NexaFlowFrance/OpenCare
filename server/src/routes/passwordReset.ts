@@ -56,8 +56,8 @@ export function buildEmail(language: string, name: string, url: string): { subje
     if (isGerman(lang)) {
         return {
             subject: "OpenCare: Passwort zurücksetzen",
-            text: `Guten Tag ${name}\n\nFür Ihr OpenCare-Konto wurde eine Passwort zurücksetzen. Öffnen Sie diesen Link, um ein neues Passwort zu wählen. Er ist ${minutes} Minuten gültig.\n\n${url}\n\nFalls Sie diese Anfrage nicht gestellt haben, können Sie diese Nachricht ignorieren.`,
-            html: `<p>Guten Tag ${escapeHtml(name)}</p><p>Für Ihr OpenCare-Konto wurde eine Passwort zurücksetzen. Öffnen Sie diesen Link, um ein neues Passwort zu wählen. Er ist ${minutes} Minuten gültig.</p><p><a href="${url}">${url}</a></p><p>Falls Sie diese Anfrage nicht gestellt haben, können Sie diese Nachricht ignorieren.</p>`,
+            text: `Guten Tag ${name}\n\nFür Ihr OpenCare-Konto wurde das Zurücksetzen des Passworts angefordert. Öffnen Sie diesen Link, um ein neues Passwort zu wählen. Er ist ${minutes} Minuten gültig.\n\n${url}\n\nFalls Sie diese Anfrage nicht gestellt haben, können Sie diese Nachricht ignorieren.`,
+            html: `<p>Guten Tag ${escapeHtml(name)}</p><p>Für Ihr OpenCare-Konto wurde das Zurücksetzen des Passworts angefordert. Öffnen Sie diesen Link, um ein neues Passwort zu wählen. Er ist ${minutes} Minuten gültig.</p><p><a href="${url}">${url}</a></p><p>Falls Sie diese Anfrage nicht gestellt haben, können Sie diese Nachricht ignorieren.</p>`,
         };
     }
     if (lang === 'en') {

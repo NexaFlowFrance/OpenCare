@@ -17,7 +17,7 @@ export const legacyErrorsDe = new Map<string, string>([
     ["Event not found", "Termin nicht gefunden"],
     ["File must be a base64 image or PDF data URL", "Datei muss ein base64 Bild oder PDF-Daten URL sein"],
     ["File must be at most 5 MB", "Datei muss maximal 5 MB sein"],
-    ["Help request not found or already acknowledged", "Hilfeanfrage nicht gefunden oder bereits anerkannt"],
+    ["Help request not found or already acknowledged", "Hilfeanfrage nicht gefunden oder bereits übernommen"],
     ["Import failed. No data was modified.", "Der Import ist fehlgeschlagen. Es wurden keine Daten geändert."],
     ["Insufficient role", "Unzureichende Rolle"],
     ["Insufficient role for this category", "Nicht ausreichende Rolle für diese Kategorie"],
