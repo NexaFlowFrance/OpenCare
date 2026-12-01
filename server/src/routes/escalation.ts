@@ -34,9 +34,12 @@ router.put('/rules', requireAdmin, async (req: CircleRequest, res: Response) => 
 });
 
 // GET /api/escalation/help : demandes d'aide des dernieres 24 h sans prise en charge.
+// Un voisin voit qu'une demande est ouverte, pas le texte de l'incident
+// (NEIGHBOR_HIDDEN_JOURNAL_TYPES) : l'entree peut etre modifiee pour decrire une chute.
 router.get('/help', async (req: CircleRequest, res: Response) => {
     try {
-        res.json({ success: true, data: await listOpenHelp(req.circleId!) });
+        const open = await listOpenHelp(req.circleId!);
+        res.json({ success: true, data: req.circleRole === 'neighbor' ? open.map((h) => ({ ...h, content: null })) : open });
     } catch (error) {
         console.error('List help requests error:', error);
         res.status(500).json({ success: false, error: 'Internal server error' });

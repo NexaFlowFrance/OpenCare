@@ -281,6 +281,9 @@ request GET "/api/digests" >/dev/null
 request GET "/api/journal" | jq -e 'any(.data[]; .type == "incident" or .type == "medication")' >/dev/null
 as_neighbor "/api/journal" | jq -e '(.data | length > 0) and all(.data[]; .type != "vital" and .type != "medication" and .type != "incident")' >/dev/null
 as_neighbor "/api/dashboard" | jq -e '(.data.last_journal_entries | all(.[]; .type != "vital" and .type != "medication" and .type != "incident")) and .data.latest_vitals == null' >/dev/null
+request POST "/api/kiosk/status" '{"kind":"help"}' >/dev/null
+request GET "/api/escalation/help" | jq -e '.data | length == 1 and .[0].content != null' >/dev/null
+as_neighbor "/api/escalation/help" | jq -e '.data | length == 1 and .[0].content == null' >/dev/null
 as_neighbor "/api/emergency/sheet" | jq -e '.success == true and (.data | has("public_token") | not) and (.data | has("url") | not)' >/dev/null
 request GET "/api/emergency/sheet" | jq -e '.data.public_token | length == 64' >/dev/null
 
