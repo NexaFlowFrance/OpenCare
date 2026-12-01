@@ -192,7 +192,7 @@ Toutes les routes (sauf mention contraire) exigent un JWT (`Authorization: Beare
 
 ### Synthèses et statistiques (`/api/digests`, `/api/insights`, `/api/dashboard`)
 
-- `GET /api/digests`, `POST /api/digests/generate` : synthèse hebdo IA (résumé, signaux faibles).
+- `GET /api/digests`, `POST /api/digests/generate` : synthèse hebdo IA (résumé, signaux faibles). `generate` (administrateur) prend un `week_start` facultatif, le lundi d'une semaine passée ou de la semaine en cours (`INVALID_WEEK` sinon), pour générer ou régénérer cette semaine à partir des données actuelles ; sans lui, c'est la semaine en cours. Seule la semaine en cours notifie le cercle : compléter les semaines passées (IA configurée après coup) n'envoie rien.
 - `GET /api/insights/equity` : équité de la charge (visites, tâches, présences par membre).
 - `GET /api/insights/consultation` : préparation de consultation (événements marquants, courbes, traitements, questions) prête à imprimer.
 - `GET /api/dashboard` : agrégation du tableau de bord. Le champ `attention` (« À traiter ») liste, par gravité, ce qu'un aidant doit regarder en premier : signaux d'alerte des dernières 24 h (bouton d'aide, compagnon), aucun signe de vie avant l'heure limite de la veille passive, prises manquées, ordonnances à renouveler, tâches en retard, visiteur sur place, rendez-vous dans les deux heures, constantes hors de la plage définie et médicaments bientôt épuisés. Les éléments de santé sont omis pour le rôle voisin.
