@@ -8,6 +8,8 @@
  * dimanche, indexees par jour ISO - 1. Seul l'ordre d'affichage tourne.
  */
 
+import { format, isValid, parseISO, startOfWeek, subWeeks } from 'date-fns';
+
 export type WeekStart = 'monday' | 'sunday';
 
 /** Le reglage du cercle, lundi quand il est absent ou inconnu. */
@@ -30,3 +32,17 @@ export const sortIsoDays = (days: number[], start: WeekStart): number[] => {
 /** Une liste rangee du lundi au dimanche (traductions), remise dans l'ordre d'affichage. */
 export const inWeekOrder = <T>(mondayFirst: T[], start: WeekStart): T[] =>
     orderedIsoDays(start).map((day) => mondayFirst[day - 1]);
+
+/**
+ * Les lundis ('YYYY-MM-DD') des `count` semaines terminees avant celle de
+ * `today`, la plus recente d'abord, sans remonter avant la semaine de `since`
+ * (creation du cercle). Les syntheses IA partent toujours du lundi, quel que
+ * soit le reglage d'affichage du cercle.
+ */
+export const pastDigestWeeks = (today: Date, since: string, count: number): string[] => {
+    const sinceDate = parseISO(since);
+    const first = isValid(sinceDate) ? format(startOfWeek(sinceDate, { weekStartsOn: 1 }), 'yyyy-MM-dd') : '';
+    const current = startOfWeek(today, { weekStartsOn: 1 });
+    return Array.from({ length: count }, (_, i) => format(subWeeks(current, i + 1), 'yyyy-MM-dd'))
+        .filter((week) => week >= first);
+};

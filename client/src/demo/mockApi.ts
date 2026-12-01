@@ -1642,7 +1642,10 @@ async function route(method: string, path: string, q: Record<string, string>, bo
         };
         const existing = c.digests.findIndex((dg) => dg.week_start === weekStart);
         if (existing >= 0) c.digests[existing] = digest;
-        else c.digests.unshift(digest);
+        else {
+            c.digests.push(digest);
+            c.digests.sort((x, y) => String(y.week_start).localeCompare(String(x.week_start)));
+        }
         return ok(digest);
     }
 

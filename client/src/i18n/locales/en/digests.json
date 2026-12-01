@@ -14,6 +14,8 @@
   "generating": "Generating...",
   "regenerate": "Regenerate",
   "regenerateConfirm": "Regenerate this week's summary? It will be rebuilt from the current data and replace the current text.",
+  "generate": "Generate",
+  "missing": "No summary for this week.",
   "history": "Previous weeks",
   "historyTitle": "Previous weeks",
   "historyEmpty": "No previous summaries yet.",

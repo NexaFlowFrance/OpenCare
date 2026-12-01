@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { startOfWeek } from 'date-fns';
 import {
-    circleWeekStart, weekStartsOn, orderedIsoDays, sortIsoDays, inWeekOrder,
+    circleWeekStart, weekStartsOn, orderedIsoDays, sortIsoDays, inWeekOrder, pastDigestWeeks,
 } from '../../client/src/lib/weekStart';
 
 /**
@@ -47,5 +47,28 @@ describe('ordre d affichage', () => {
         expect(sortIsoDays([7, 1, 3], 'monday')).toEqual([1, 3, 7]);
         expect(sortIsoDays([1, 3, 7], 'sunday')).toEqual([7, 1, 3]);
         expect(sortIsoDays([], 'sunday')).toEqual([]);
+    });
+});
+
+describe('pastDigestWeeks', () => {
+    // Mardi 1er decembre 2026 : la semaine en cours (lundi 30 novembre) n'est pas terminee.
+    const today = new Date(2026, 11, 1, 10, 0);
+
+    it('liste les lundis des semaines terminees, la plus recente d abord', () => {
+        expect(pastDigestWeeks(today, '2026-01-05T09:00:00', 3)).toEqual(['2026-11-23', '2026-11-16', '2026-11-09']);
+    });
+
+    it('ne remonte pas avant la semaine de creation du cercle', () => {
+        // Cree un jeudi : sa semaine (lundi 9 novembre) compte, la precedente non.
+        expect(pastDigestWeeks(today, '2026-11-12T15:30:00', 11)).toEqual(['2026-11-23', '2026-11-16', '2026-11-09']);
+        expect(pastDigestWeeks(today, '2026-11-30T08:00:00', 11)).toEqual([]);
+    });
+
+    it('un lundi, la semaine qui commence n est pas proposee', () => {
+        expect(pastDigestWeeks(new Date(2026, 10, 30, 0, 5), '2026-01-01', 1)).toEqual(['2026-11-23']);
+    });
+
+    it('sans date de creation lisible, garde toutes les semaines', () => {
+        expect(pastDigestWeeks(today, '', 2)).toEqual(['2026-11-23', '2026-11-16']);
     });
 });
