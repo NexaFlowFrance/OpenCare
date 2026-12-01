@@ -344,8 +344,17 @@ export const runMigrations = async () => {
             END IF;
         END $$;`),
         // Synthese hebdomadaire: son propre drapeau, off par defaut (cf. schema.sql).
-        // Les cercles existants l'avaient sans l'avoir choisie: ils doivent la rallumer.
-        `ALTER TABLE ai_settings ADD COLUMN IF NOT EXISTS digest_enabled BOOLEAN NOT NULL DEFAULT false;`,
+        // Une seule fois, a l'ajout de la colonne: les cercles sur Ollama la gardent
+        // (rien ne sort du serveur), ceux sur un fournisseur cloud doivent la rallumer.
+        `DO $$ BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM information_schema.columns
+                WHERE table_name = 'ai_settings' AND column_name = 'digest_enabled'
+            ) THEN
+                ALTER TABLE ai_settings ADD COLUMN digest_enabled BOOLEAN NOT NULL DEFAULT false;
+                UPDATE ai_settings SET digest_enabled = TRUE WHERE provider = 'ollama';
+            END IF;
+        END $$;`,
     ];
 
     for (const migration of migrations) {

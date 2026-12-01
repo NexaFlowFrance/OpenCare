@@ -5,19 +5,26 @@ const SALT = 'opencare-integrations-v1';
 // Minimal length required for a dedicated integrations encryption key.
 const MIN_DEDICATED_KEY_LENGTH = 32;
 
-function getKey(): Buffer {
-    // Separation of usage (recommended in production): set INTEGRATIONS_ENCRYPTION_KEY
-    // to a dedicated secret so the credential-encryption key is independent from the
-    // JWT signing secret. When it is defined and long enough, the key is derived from
-    // it (trimmed). Otherwise we FALL BACK to JWT_SECRET so existing encrypted
-    // credentials stay decryptable (no migration needed).
+/**
+ * Dedicated key (recommended in production): INTEGRATIONS_ENCRYPTION_KEY keeps the
+ * credential-encryption key independent from the JWT signing secret. Derived from the
+ * trimmed value when it is long enough. The CHANGE_ME value of .env.production.example
+ * is published, so it counts as unset.
+ */
+function dedicatedKey(): Buffer | null {
     const dedicated = process.env.INTEGRATIONS_ENCRYPTION_KEY?.trim();
-    if (dedicated && dedicated.length >= MIN_DEDICATED_KEY_LENGTH) {
-        return scryptSync(dedicated, SALT, 32);
+    if (!dedicated || dedicated.length < MIN_DEDICATED_KEY_LENGTH || dedicated.startsWith('CHANGE_ME')) {
+        return null;
     }
+    return scryptSync(dedicated, SALT, 32);
+}
 
-    // NOTE: the fallback key MUST stay derived from the raw (untrimmed) JWT_SECRET with
-    // this exact salt/length, otherwise existing encrypted credentials become undecryptable.
+/**
+ * Fallback key derived from JWT_SECRET. It MUST stay derived from the raw (untrimmed)
+ * JWT_SECRET with this exact salt/length, otherwise existing encrypted credentials
+ * become undecryptable.
+ */
+function jwtKey(): Buffer {
     const secret = process.env.JWT_SECRET;
     if (!secret) {
         throw new Error('JWT_SECRET is required to encrypt/decrypt integration credentials. Set it in your .env file.');
@@ -26,7 +33,7 @@ function getKey(): Buffer {
 }
 
 export function encryptCredentials(data: Record<string, string>): string {
-    const key = getKey();
+    const key = dedicatedKey() ?? jwtKey();
     const iv = randomBytes(16);
     const cipher = createCipheriv(ALGORITHM, key, iv);
     const encrypted = Buffer.concat([cipher.update(JSON.stringify(data), 'utf8'), cipher.final()]);
@@ -47,13 +54,17 @@ function decryptWith(key: Buffer, encryptedJson: string): Record<string, string>
 }
 
 export function decryptCredentials(encryptedJson: string): Record<string, string> {
+    const dedicated = dedicatedKey();
+    if (!dedicated) return decryptWith(jwtKey(), encryptedJson);
     try {
-        return decryptWith(getKey(), encryptedJson);
+        return decryptWith(dedicated, encryptedJson);
     } catch (error) {
-        // Docker installs ignored INTEGRATIONS_ENCRYPTION_KEY until docker-compose read .env:
-        // what they stored is under the JWT-derived key, so try it before giving up.
-        const secret = process.env.JWT_SECRET;
-        if (!process.env.INTEGRATIONS_ENCRYPTION_KEY?.trim() || !secret) throw error;
-        return decryptWith(scryptSync(secret, SALT, 32), encryptedJson);
+        // Secrets stored before the dedicated key reached the server (Docker installs
+        // ignored it until docker-compose read .env) are under the JWT-derived key.
+        try {
+            return decryptWith(jwtKey(), encryptedJson);
+        } catch {
+            throw error;
+        }
     }
 }

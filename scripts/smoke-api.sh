@@ -287,6 +287,17 @@ as_neighbor "/api/escalation/help" | jq -e '.data | length == 1 and .[0].content
 as_neighbor "/api/emergency/sheet" | jq -e '.success == true and (.data | has("public_token") | not) and (.data | has("url") | not)' >/dev/null
 request GET "/api/emergency/sheet" | jq -e '.data.public_token | length == 64' >/dev/null
 
+# Role viewer : le profil du proche sans numero de securite sociale ni mutuelle,
+# reserves a admin et family. L'admin les recoit : sans eux, le test ne prouverait rien.
+request PUT "/api/circles/$CIRCLE_ID/recipient" '{"social_security_number":"1 23 45 67 890 123 45","insurance_info":"Mutuelle Exemple"}' \
+  | jq -e '.data.social_security_number != null and .data.insurance_info != null' >/dev/null
+vinvite_token=$(request POST "/api/invites" '{"role":"viewer"}' | jq -r '.data.token')
+VTOKEN=$(curl -sS -X POST "$API_BASE/api/auth/register" -H "Content-Type: application/json" -d "{\"email\":\"viewer-${RUN_ID}@example.com\",\"password\":\"$PASSWORD\",\"name\":\"Lecteur ${RUN_ID}\",\"inviteToken\":\"$vinvite_token\"}" | jq -r '.data.token')
+[[ -n "$VTOKEN" && "$VTOKEN" != "null" ]] || { echo "[FAIL] viewer registration"; exit 1; }
+as_viewer() { curl -sS "$API_BASE$1" -H "Authorization: Bearer $VTOKEN" -H "X-Circle-Id: $CIRCLE_ID"; }
+as_viewer "/api/circles/$CIRCLE_ID/recipient" | jq -e '.success == true and .data.first_name == "Jeanne" and (.data | has("social_security_number") or has("insurance_info") | not)' >/dev/null
+as_viewer "/api/circles/$CIRCLE_ID" | jq -e '.data.recipient | has("social_security_number") or has("insurance_info") | not' >/dev/null
+
 # Mot de passe oublie sans SMTP : le lien ouvre tout le compte, donc seul un admin
 # de TOUS les cercles de la personne le recoit ou peut annuler la demande. Le
 # voisin ouvre son propre cercle : l'admin du cercle partage ne voit plus rien.

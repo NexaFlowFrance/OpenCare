@@ -29,9 +29,9 @@ services:
       dockerfile: ./server/Dockerfile
     container_name: opencare-server
     restart: unless-stopped
-    # Le reste de .env (INTEGRATIONS_ENCRYPTION_KEY, SMTP_*, APP_URL,
-    # REGISTRATION_ENABLED, AUTH_RATE_LIMIT_*, LOG_LEVEL...) n'atteignait pas
-    # le serveur. Les valeurs de "environment" ci-dessous restent prioritaires.
+    # Le reste de .env (INTEGRATIONS_ENCRYPTION_KEY, INTEGRATIONS_BLOCK_PRIVATE_IPS,
+    # SMTP_*, APP_URL, AUTH_RATE_LIMIT_*, LOG_LEVEL...) atteint le serveur par ici.
+    # Les valeurs de "environment" ci-dessous restent prioritaires.
     env_file: .env
     environment:
       POSTGRES_HOST: postgres
@@ -50,6 +50,14 @@ services:
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY}
       VAPID_SUBJECT: ${VAPID_SUBJECT}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      # Inscription publique fermee en Docker, comme depuis la 1.1.0, quel que
+      # soit REGISTRATION_ENABLED dans .env (.env.example le met a true pour le
+      # developpement). Le premier compte et les personnes invitees s'inscrivent
+      # toujours. Pour l'ouvrir : docker-compose.override.yml avec
+      # services.server.environment.REGISTRATION_ENABLED: "true".
+      REGISTRATION_ENABLED: "false"
+      # Reserve a l'installation Windows : ici le conteneur client sert l'interface.
+      SERVE_CLIENT_DIR: ""
     ports:
       - "3001:3001"
     depends_on:

@@ -31,4 +31,12 @@ describe('decryptCredentials', () => {
         delete process.env.INTEGRATIONS_ENCRYPTION_KEY;
         expect(() => decryptCredentials(fresh)).toThrow();
     });
+
+    it('ignore la valeur CHANGE_ME publiee dans .env.production.example', () => {
+        process.env.JWT_SECRET = JWT;
+        process.env.INTEGRATIONS_ENCRYPTION_KEY = 'CHANGE_ME_DEDICATED_ENCRYPTION_KEY_HEX_32';
+        const stored = encryptCredentials({ api_key: 'sk-placeholder' });
+        delete process.env.INTEGRATIONS_ENCRYPTION_KEY;
+        expect(decryptCredentials(stored)).toEqual({ api_key: 'sk-placeholder' });
+    });
 });
