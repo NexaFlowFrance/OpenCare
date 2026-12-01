@@ -57,6 +57,17 @@ export function currentWeekStart(): string {
     return mondayOfWeek(new Date());
 }
 
+/**
+ * A week POST /api/digests/generate may (re)generate: a real 'YYYY-MM-DD'
+ * Monday, no later than the current week. An impossible date like 2026-02-31
+ * rolls over in Date and no longer matches itself, so it fails too.
+ */
+export function isDigestWeek(value: unknown): value is string {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const [y, m, d] = value.split('-').map(Number);
+    return mondayOfWeek(new Date(y, m - 1, d)) === value && value <= currentWeekStart();
+}
+
 interface CircleInfoRow {
     name: string;
     settings: Record<string, unknown> | null;

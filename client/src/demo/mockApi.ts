@@ -1624,7 +1624,8 @@ async function route(method: string, path: string, q: Record<string, string>, bo
         await new Promise((resolve) => setTimeout(resolve, 900));
         const now = new Date();
         const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
-        const weekStart = isoDate(monday);
+        // Semaine demandée (régénération d'une semaine passée), sinon la semaine en cours.
+        const weekStart = typeof body.week_start === 'string' ? body.week_start : isoDate(monday);
         const recipientName = c.recipient ? c.recipient.first_name : 'votre proche';
         const digest = {
             id: uid(), circle_id: c.id, week_start: weekStart,

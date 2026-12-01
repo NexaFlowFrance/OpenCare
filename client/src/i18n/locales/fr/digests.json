@@ -12,6 +12,8 @@
   "empty": "Pas encore de synthèse. Elle est préparée chaque dimanche à 18h à partir du journal, des constantes et des médicaments.",
   "generateNow": "Générer maintenant",
   "generating": "Génération en cours...",
+  "regenerate": "Régénérer",
+  "regenerateConfirm": "Régénérer la synthèse de cette semaine ? Elle sera refaite à partir des données actuelles et remplacera le texte actuel.",
   "history": "Semaines précédentes",
   "historyTitle": "Semaines précédentes",
   "historyEmpty": "Aucune synthèse précédente pour le moment.",

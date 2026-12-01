@@ -12,6 +12,8 @@
   "empty": "Der Wochenrückblick wird sonntags um 18 Uhr aus dem Pflegetagebuch, den Messwerten und den erfassten Einnahmen erstellt.",
   "generateNow": "Jetzt erstellen",
   "generating": "Wird erstellt …",
+  "regenerate": "Neu erstellen",
+  "regenerateConfirm": "Den Rückblick dieser Woche neu erstellen? Er wird aus den aktuellen Daten neu erstellt und ersetzt den bisherigen Text.",
   "history": "Vorherige Wochen",
   "historyTitle": "Vorherige Wochen",
   "historyEmpty": "Noch keine vorherigen Zusammenfassungen.",

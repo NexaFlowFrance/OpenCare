@@ -3,7 +3,7 @@ import { query } from '../db';
 import { authMiddleware } from '../middleware/auth';
 import { circleMiddleware, requireAdmin, requireRole, CircleRequest } from '../middleware/circle';
 import { AiError } from '../services/ai';
-import { generateDigestForCircle, currentWeekStart } from '../lib/digestScheduler';
+import { generateDigestForCircle, currentWeekStart, isDigestWeek } from '../lib/digestScheduler';
 import logger from '../lib/logger';
 import { langFromRequest, t } from '../lib/i18n';
 
@@ -36,11 +36,17 @@ router.get('/', requireRole('admin', 'family', 'professional', 'viewer'), async 
 });
 
 // POST /api/digests/generate : circle admins only. Generates (or regenerates)
-// the digest of the CURRENT week (current Monday) on demand.
+// on demand the digest of the week starting at body.week_start (a Monday, not
+// in the future), or of the CURRENT week when it is left out. It is rebuilt
+// from today's data, so entries deleted since are no longer in it.
 router.post('/generate', requireAdmin, async (req: CircleRequest, res) => {
     const lang = langFromRequest(req);
+    const weekStart = req.body?.week_start ?? currentWeekStart();
+    if (!isDigestWeek(weekStart)) {
+        return res.status(400).json({ success: false, error: 'INVALID_WEEK' });
+    }
     try {
-        const digest = await generateDigestForCircle(req.circleId!, currentWeekStart());
+        const digest = await generateDigestForCircle(req.circleId!, weekStart);
         if (!digest) {
             return res.status(400).json({ success: false, error: 'AI_NOT_CONFIGURED' });
         }

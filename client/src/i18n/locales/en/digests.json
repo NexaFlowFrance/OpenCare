@@ -12,6 +12,8 @@
   "empty": "No summary yet. It is prepared every Sunday at 6pm from the journal, vitals and medications.",
   "generateNow": "Generate now",
   "generating": "Generating...",
+  "regenerate": "Regenerate",
+  "regenerateConfirm": "Regenerate this week's summary? It will be rebuilt from the current data and replace the current text.",
   "history": "Previous weeks",
   "historyTitle": "Previous weeks",
   "historyEmpty": "No previous summaries yet.",
