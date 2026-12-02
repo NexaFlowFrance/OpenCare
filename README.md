@@ -66,6 +66,7 @@ All on **your** server: the health data of a vulnerable person should not live o
 - **Self-hosted**: Docker, or a one-click **Windows installer** (Node.js and PostgreSQL bundled)
 - **Offline-friendly PWA**: works in a nursing-home room with poor signal
 - **Local-first AI**: Ollama on your machine, or your own Anthropic / OpenAI-compatible key, encrypted at rest
+- **Bring your own AI assistant** (MCP server, off by default): the server's operator can let each person connect Claude, Cowork or Claude Code to their OpenCare account, read-only or read-write, with sign-in and revocation in Settings ([how](INSTALLATION.md#7-assistants-ia-externes-serveur-mcp))
 - **Full export** of all circle data, **AGPL-3.0** licensed
 - **French, English and Spanish** interface, keyboard reachable and screen reader friendly
 

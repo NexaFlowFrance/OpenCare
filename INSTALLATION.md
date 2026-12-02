@@ -6,6 +6,7 @@ Ce guide couvre :
 - une installation manuelle (développement), y compris sous Windows sans Docker
 - la mise derrière un reverse proxy
 - les sauvegardes
+- l'ouverture aux assistants IA externes (serveur MCP), coupée par défaut
 
 Dans tous les cas, **le schéma de base de données s'installe tout seul au premier démarrage du serveur** (et les migrations suivantes s'appliquent automatiquement à chaque démarrage) : aucune commande `psql -f` n'est nécessaire.
 
@@ -222,3 +223,47 @@ sudo lsof -i :5433
 
 - les clés VAPID sont-elles définies dans `.env` ?
 - l'application est-elle servie en HTTPS (obligatoire hors localhost) ?
+
+## 7) Assistants IA externes (serveur MCP)
+
+OpenCare peut ouvrir ses données à un assistant IA externe : Claude (claude.ai, Cowork), Claude Code, Cursor ou tout client MCP. **C'est coupé par défaut** et rien ne change tant que vous ne l'activez pas. Ce que l'assistant lit part chez son fournisseur d'IA, données de santé comprises : n'activez l'accès que si les familles du serveur le souhaitent. L'IA d'OpenCare elle-même n'est jamais appelée par ce biais.
+
+### Activer
+
+Dans `.env`, puis redémarrez le serveur (`docker-compose up -d server`) :
+
+```bash
+MCP_ACCESS=read      # lecture seule ; full = lecture et écriture ; off = coupé (défaut)
+APP_URL=https://opencare.votre-domaine.tld
+```
+
+Chaque personne retrouve alors dans **Paramètres** une carte « Connecter Claude ou une autre app IA (MCP) » avec l'adresse à donner à son assistant et les étapes. Repasser à `off` coupe aussitôt tous les accès ; un redémarrage suffit.
+
+### Ce qu'il faut pour Claude et Cowork
+
+Claude joint les connecteurs depuis les serveurs d'Anthropic, pas depuis l'ordinateur de la personne. Il faut donc :
+
+- **une adresse publique en HTTPS, sur le port 443** : une installation joignable seulement depuis le réseau local ou par VPN ne marchera pas (Claude Code, lui, tourne sur l'ordinateur de la personne et peut joindre une adresse locale) ;
+- **`APP_URL` égale à cette adresse exactement** (sans `/` final) : elle sert d'identifiant à la connexion OAuth, et Claude refuse toute différence avec l'adresse saisie. Sans `APP_URL`, le serveur prend la première origine de `CORS_ORIGINS` ;
+- **que `/.well-known/oauth-*` arrive au serveur** : c'est là que Claude découvre comment se connecter. Le conteneur client de `docker-compose.yml` le relaie déjà, l'installateur Windows aussi (un seul processus sert l'app et l'API). Si votre propre nginx sert les fichiers du client, ajoutez :
+
+```nginx
+location ^~ /.well-known/oauth- {
+    proxy_pass http://127.0.0.1:3001;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+}
+```
+
+Un pare-feu ou un WAF qui filtre par adresse doit laisser passer la plage d'Anthropic, `160.79.104.0/21`.
+
+### Vérifier
+
+```bash
+curl -s https://opencare.votre-domaine.tld/.well-known/oauth-authorization-server
+# JSON avec "issuer": "https://opencare.votre-domaine.tld" (du HTML : /.well-known n'arrive pas au serveur)
+curl -si -X POST https://opencare.votre-domaine.tld/api/mcp | grep -i www-authenticate
+# Bearer resource_metadata="https://opencare.votre-domaine.tld/.well-known/oauth-protected-resource/api/mcp"
+```
+
+Une réponse `404` sur ces deux adresses veut dire que `MCP_ACCESS` vaut encore `off` pour le serveur. Le fonctionnement détaillé (jetons, OAuth, routes exclues) est dans [DOCUMENTATION.md](DOCUMENTATION.md#serveur-mcp-apimcp).

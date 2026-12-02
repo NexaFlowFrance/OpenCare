@@ -9,6 +9,8 @@ import { dateLocale } from '../../i18n/format';
 
 interface McpInfo {
     access: 'off' | 'read' | 'full';
+    /** Connector address, as the server checks it in OAuth (APP_URL + /api/mcp) */
+    endpoint?: string;
     token: { created_at: string; expires_at: string } | null;
     days: number;
     /** Apps the user allowed through OAuth (Claude, Cowork...) */
@@ -16,9 +18,10 @@ interface McpInfo {
 }
 
 /**
- * Personal token for an AI client (Claude Code, Cursor...) through the MCP
- * server. Hidden unless the operator turned MCP on (MCP_ACCESS): the mode is
- * the server's, the user only creates or revokes their own token.
+ * Connecting an AI app (Claude, Cowork, Claude Code...) to the MCP server: the
+ * connector address and its steps, the apps connected through OAuth, and the
+ * personal token for tools that send a fixed header. Hidden unless the operator
+ * turned MCP on (MCP_ACCESS): the mode is the server's, not the user's.
  */
 const McpAccessCard: React.FC = () => {
     const { t } = useTranslation();
@@ -28,7 +31,7 @@ const McpAccessCard: React.FC = () => {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [newToken, setNewToken] = useState('');
-    const [copied, setCopied] = useState(false);
+    const [copied, setCopied] = useState<'url' | 'token' | null>(null);
 
     const load = async () => {
         try {
@@ -45,7 +48,7 @@ const McpAccessCard: React.FC = () => {
 
     if (info?.access !== 'read' && info?.access !== 'full') return null;
 
-    const endpoint = serverUrl(API_BASE_URL, window.location.origin, '/api/mcp');
+    const endpoint = info.endpoint ?? serverUrl(API_BASE_URL, window.location.origin, '/api/mcp');
     const day = (iso: string) => format(new Date(iso), 'PPP', { locale: dateLocale() });
 
     const create = async () => {
@@ -56,7 +59,7 @@ const McpAccessCard: React.FC = () => {
             setNewToken(response.data.token);
             setPassword('');
             setAskPassword(false);
-            setCopied(false);
+            setCopied(null);
             await load();
         } catch (err) {
             const message = err instanceof Error ? err.message : '';
@@ -95,12 +98,12 @@ const McpAccessCard: React.FC = () => {
         }
     };
 
-    const copy = async () => {
+    const copy = async (what: 'url' | 'token') => {
         try {
-            await navigator.clipboard.writeText(newToken);
-            setCopied(true);
+            await navigator.clipboard.writeText(what === 'url' ? endpoint : newToken);
+            setCopied(what);
         } catch {
-            /* clipboard unavailable: the token stays selectable */
+            /* clipboard unavailable: the text stays selectable */
         }
     };
 
@@ -121,8 +124,25 @@ const McpAccessCard: React.FC = () => {
                             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                             {t('settings:mcp.privacy')}
                         </p>
-                        <p className="mt-3 text-micro text-muted-foreground">{t('settings:mcp.connectorUrl')}</p>
-                        <code className="mt-1 block select-all break-all rounded bg-surface-2 px-2 py-1.5 text-micro">{endpoint}</code>
+                        <p className="mt-3 text-micro font-medium text-foreground">{t('settings:mcp.connectorUrl')}</p>
+                        <div className="mt-1 flex items-center gap-2">
+                            <code className="min-w-0 flex-1 select-all break-all rounded bg-surface-2 px-2 py-1.5 text-micro">{endpoint}</code>
+                            <Button variant="secondary" size="sm" onClick={() => void copy('url')} aria-label={t('settings:mcp.copyUrl')}>
+                                {copied === 'url' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                            </Button>
+                        </div>
+                        {/* Claude reaches connectors from Anthropic's cloud: a LAN or http address cannot work. */}
+                        {!endpoint.startsWith('https://') && (
+                            <p className="mt-1.5 flex items-start gap-1.5 text-micro text-destructive">
+                                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                                {t('settings:mcp.notHttps')}
+                            </p>
+                        )}
+                        <ol className="mt-2 list-decimal space-y-0.5 pl-5 text-micro text-muted-foreground">
+                            <li>{t('settings:mcp.step1')}</li>
+                            <li>{t('settings:mcp.step2')}</li>
+                            <li>{t('settings:mcp.step3')}</li>
+                        </ol>
 
                         {info.apps?.length > 0 && (
                             <div className="mt-4">
@@ -156,8 +176,8 @@ const McpAccessCard: React.FC = () => {
                                 <p className="text-micro font-semibold text-foreground">{t('settings:mcp.showOnce')}</p>
                                 <div className="flex items-center gap-2">
                                     <code className="min-w-0 flex-1 select-all break-all rounded bg-card px-2 py-1.5 text-micro">{newToken}</code>
-                                    <Button variant="secondary" size="sm" onClick={() => void copy()} aria-label={t('settings:mcp.copy')}>
-                                        {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                                    <Button variant="secondary" size="sm" onClick={() => void copy('token')} aria-label={t('settings:mcp.copy')}>
+                                        {copied === 'token' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                                     </Button>
                                 </div>
                                 <p className="text-micro text-muted-foreground">{t('settings:mcp.howTo')}</p>

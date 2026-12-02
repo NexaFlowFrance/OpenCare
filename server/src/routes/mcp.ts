@@ -3,7 +3,7 @@ import bcrypt from 'bcrypt';
 import { query } from '../db';
 import { authMiddleware, AuthRequest } from '../middleware/auth';
 import logger from '../lib/logger';
-import { resourceMetadataUrl } from './oauth';
+import { mcpResourceUrl, resourceMetadataUrl } from './oauth';
 import {
     ApiCall,
     MCP_TOKEN_DAYS,
@@ -35,11 +35,19 @@ const enabled = (_req: AuthRequest, res: Response, next: NextFunction) =>
 router.get('/token', authMiddleware, async (req: AuthRequest, res: Response) => {
     try {
         const [token, apps] = await Promise.all([
-            query('SELECT created_at, expires_at FROM mcp_tokens WHERE user_id = $1 AND expires_at > NOW()', [req.userId]),
+            // Only what still works: not expired, and not older than the last password change.
+            query(
+                `SELECT t.created_at, t.expires_at FROM mcp_tokens t JOIN users u ON u.id = t.user_id
+                 WHERE t.user_id = $1 AND t.expires_at > NOW()
+                   AND NOT (u.password_changed_at IS NOT NULL AND u.password_changed_at > t.created_at)`,
+                [req.userId]
+            ),
             query(
                 `SELECT g.id, c.client_name, c.redirect_uris[1] AS redirect_uri, g.created_at, g.expires_at
-                 FROM mcp_oauth_grants g JOIN mcp_oauth_clients c ON c.client_id = g.client_id
-                 WHERE g.user_id = $1 AND g.expires_at > NOW() ORDER BY g.created_at DESC`,
+                 FROM mcp_oauth_grants g JOIN mcp_oauth_clients c ON c.client_id = g.client_id JOIN users u ON u.id = g.user_id
+                 WHERE g.user_id = $1 AND g.expires_at > NOW()
+                   AND NOT (u.password_changed_at IS NOT NULL AND u.password_changed_at > g.created_at)
+                 ORDER BY g.created_at DESC`,
                 [req.userId]
             ),
         ]);
@@ -47,6 +55,8 @@ router.get('/token', authMiddleware, async (req: AuthRequest, res: Response) => 
             success: true,
             data: {
                 access: mcpAccess(),
+                // The address OAuth checks: what the user must give their AI app.
+                endpoint: mcpResourceUrl(),
                 token: token.rows[0] ?? null,
                 days: MCP_TOKEN_DAYS,
                 apps: apps.rows.map(({ redirect_uri, ...app }) => ({ ...app, redirect_host: new URL(redirect_uri).host })),

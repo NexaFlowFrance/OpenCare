@@ -48,6 +48,9 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
       # Serveur MCP pour assistants IA : off (defaut), read ou full (voir .env.example).
       MCP_ACCESS: ${MCP_ACCESS:-off}
+      # Adresse publique de l'app (liens des e-mails, connexion OAuth du serveur MCP).
+      # Vide : la premiere origine de CORS_ORIGINS, comme avant.
+      APP_URL: ${APP_URL:-}
     ports:
       - "3001:3001"
     depends_on:

@@ -67,6 +67,7 @@ servidor: los datos de salud de una persona vulnerable no deberían estar en la 
 - **Autoalojada**: Docker, o un **instalador de Windows en un clic** (Node.js y PostgreSQL incluidos)
 - **PWA que tolera la falta de conexión**: funciona en la habitación de una residencia con poca cobertura
 - **IA local primero**: Ollama en su máquina, o su propia clave de Anthropic / compatible con OpenAI, cifrada en reposo
+- **Su propio asistente de IA** (servidor MCP, desactivado por defecto): el administrador del servidor puede permitir que cada persona conecte Claude, Cowork o Claude Code a su cuenta de OpenCare, solo lectura o lectura y escritura, con conexión y revocación en Ajustes ([cómo](INSTALLATION.md#7-assistants-ia-externes-serveur-mcp))
 - **Exportación completa** de todos los datos del círculo, licencia **AGPL-3.0**
 - Interfaz en **francés, inglés y español**, accesible con el teclado y compatible con lectores de pantalla
 

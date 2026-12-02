@@ -133,7 +133,7 @@
     "error": "No se han podido guardar los tipos de ayuda."
   },
   "mcp": {
-    "title": "Asistentes de IA (MCP)",
+    "title": "Conectar Claude u otra app de IA (MCP)",
     "subtitle": "Conecte un asistente de IA (Claude, Cowork, Claude Code, Cursor...) a OpenCare. Ve lo que usted ve en la app, en todos sus círculos.",
     "modeRead": "Este servidor solo permite lectura: el asistente puede leerlo todo pero no cambiar nada.",
     "modeFull": "Este servidor permite acceso completo: el asistente puede leer, y cambiar lo que usted puede cambiar en la app.",
@@ -152,11 +152,16 @@
     "howTo": "Con Claude Code, ejecute:",
     "wrongPassword": "Contraseña incorrecta.",
     "error": "Algo salió mal. Inténtelo de nuevo.",
-    "connectorUrl": "En Claude o Cowork, añada un conector personalizado con esta dirección y luego inicie sesión con su cuenta de OpenCare:",
+    "connectorUrl": "Dirección que debe dar a su app de IA:",
     "tokenIntro": "Las herramientas que envían un encabezado fijo, como Claude Code, usan un token personal.",
     "appsTitle": "Aplicaciones conectadas",
     "appSince": "Conectada el {{created}}, hasta el {{expires}}",
     "disconnect": "Desconectar",
-    "disconnectConfirm": "¿Desconectar esta aplicación? Pierde el acceso al instante."
+    "disconnectConfirm": "¿Desconectar esta aplicación? Pierde el acceso al instante.",
+    "copyUrl": "Copiar la dirección",
+    "step1": "En Claude o Cowork, añada un conector personalizado desde la página de conectores.",
+    "step2": "Pegue esta dirección y pulse Conectar, sin tocar los ajustes avanzados.",
+    "step3": "En la página de OpenCare que se abre, inicie sesión y autorice el acceso.",
+    "notHttps": "Esta dirección no es https: Claude y Cowork solo llegan a un servidor público, en https. Pida a quien gestiona este servidor que configure APP_URL."
   }
 }

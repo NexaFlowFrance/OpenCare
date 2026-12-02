@@ -67,6 +67,7 @@ les données de santé d'une personne vulnérable n'ont rien à faire sur le clo
 - **Auto-hébergé** : Docker, ou un **installateur Windows en un clic** (Node.js et PostgreSQL embarqués)
 - **PWA tolérante au hors-ligne** : fonctionne dans une chambre d'EHPAD sans réseau
 - **IA locale d'abord** : Ollama sur votre machine, ou votre propre clé Anthropic / compatible OpenAI, chiffrée au repos
+- **Votre propre assistant IA** (serveur MCP, coupé par défaut) : l'administrateur du serveur peut permettre à chacun de connecter Claude, Cowork ou Claude Code à son compte OpenCare, en lecture seule ou en lecture et écriture, avec connexion et révocation dans Paramètres ([comment](INSTALLATION.md#7-assistants-ia-externes-serveur-mcp))
 - **Export complet** des données du cercle, licence **AGPL-3.0**
 - Interface **français, anglais et espagnol**, accessible au clavier et aux lecteurs d'écran
 

@@ -133,7 +133,7 @@
     "error": "Could not save the aid types."
   },
   "mcp": {
-    "title": "AI assistants (MCP)",
+    "title": "Connect Claude or another AI app (MCP)",
     "subtitle": "Connect an AI assistant (Claude, Cowork, Claude Code, Cursor...) to OpenCare. It sees what you see in the app, in every circle you belong to.",
     "modeRead": "This server allows read-only access: the assistant can read everything but change nothing.",
     "modeFull": "This server allows full access: the assistant can read, and change what you can change in the app.",
@@ -152,11 +152,16 @@
     "howTo": "With Claude Code, run:",
     "wrongPassword": "Wrong password.",
     "error": "Something went wrong. Please try again.",
-    "connectorUrl": "In Claude or Cowork, add a custom connector with this address, then sign in with your OpenCare account:",
+    "connectorUrl": "Address to give your AI app:",
     "tokenIntro": "Tools that send a fixed header instead, such as Claude Code, use a personal token.",
     "appsTitle": "Connected apps",
     "appSince": "Connected on {{created}}, until {{expires}}",
     "disconnect": "Disconnect",
-    "disconnectConfirm": "Disconnect this app? It loses access at once."
+    "disconnectConfirm": "Disconnect this app? It loses access at once.",
+    "copyUrl": "Copy the address",
+    "step1": "In Claude or Cowork, add a custom connector from the connectors page.",
+    "step2": "Paste this address and click Connect, leaving the advanced settings as they are.",
+    "step3": "On the OpenCare page that opens, sign in and allow access.",
+    "notHttps": "This address is not https: Claude and Cowork can only reach a server that is public, over https. Ask the person who runs this server to set APP_URL."
   }
 }
