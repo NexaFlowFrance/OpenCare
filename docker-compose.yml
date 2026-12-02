@@ -46,6 +46,8 @@ services:
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY}
       VAPID_SUBJECT: ${VAPID_SUBJECT}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      # Serveur MCP pour assistants IA : off (defaut), read ou full (voir .env.example).
+      MCP_ACCESS: ${MCP_ACCESS:-off}
     ports:
       - "3001:3001"
     depends_on:

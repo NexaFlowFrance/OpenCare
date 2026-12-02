@@ -131,5 +131,26 @@
     "duplicate": "Dieser Typ ist bereits in der Liste.",
     "tooMany": "Höchstens {{max}} Leistungsarten.",
     "error": "Die Leistungsarten konnten nicht gespeichert werden."
+  },
+  "mcp": {
+    "title": "KI-Assistenten (MCP)",
+    "subtitle": "Verbinden Sie einen KI-Assistenten wie Claude Code oder Cursor über einen persönlichen Token mit OpenCare. Er sieht, was Sie in der App sehen, in allen Ihren Pflegekreisen.",
+    "modeRead": "Dieser Server erlaubt nur Lesezugriff: Der Assistent kann alles lesen, aber nichts ändern.",
+    "modeFull": "Dieser Server erlaubt vollen Zugriff: Der Assistent kann lesen und ändern, was Sie in der App ändern können.",
+    "privacy": "Was der Assistent liest, geht an seinen KI-Anbieter, auch Gesundheitsdaten. Die KI von OpenCare wird über diesen Zugang nie genutzt.",
+    "noToken": "Noch kein Token. Ein Token gilt {{days}} Tage und funktioniert nicht mehr, wenn Sie Ihr Passwort ändern.",
+    "tokenActive": "Token erstellt am {{created}}, gültig bis {{expires}}.",
+    "create": "Token erstellen",
+    "regenerate": "Token ersetzen",
+    "revoke": "Widerrufen",
+    "revokeConfirm": "Diesen Token widerrufen? Assistenten, die ihn nutzen, verlieren sofort den Zugriff.",
+    "password": "Mit Ihrem Passwort bestätigen",
+    "confirm": "Erstellen",
+    "cancel": "Abbrechen",
+    "showOnce": "Kopieren Sie diesen Token jetzt: Er wird nicht noch einmal angezeigt.",
+    "copy": "Token kopieren",
+    "howTo": "Mit Claude Code ausführen:",
+    "wrongPassword": "Falsches Passwort.",
+    "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
   }
 }

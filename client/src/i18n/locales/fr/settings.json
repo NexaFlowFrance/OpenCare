@@ -131,5 +131,26 @@
     "duplicate": "Ce type est déjà dans la liste.",
     "tooMany": "{{max}} types au plus.",
     "error": "Impossible d'enregistrer les types d'aides."
+  },
+  "mcp": {
+    "title": "Assistants IA (MCP)",
+    "subtitle": "Reliez un assistant IA comme Claude Code ou Cursor à OpenCare avec un jeton personnel. Il voit ce que vous voyez dans l'app, dans tous vos cercles.",
+    "modeRead": "Ce serveur autorise la lecture seule : l'assistant peut tout lire mais ne peut rien modifier.",
+    "modeFull": "Ce serveur autorise l'accès complet : l'assistant peut lire, et modifier ce que vous pouvez modifier dans l'app.",
+    "privacy": "Ce que l'assistant lit part chez son fournisseur d'IA, informations de santé comprises. L'IA d'OpenCare n'est jamais utilisée par cet accès.",
+    "noToken": "Aucun jeton pour l'instant. Un jeton est valable {{days}} jours et cesse de fonctionner si vous changez de mot de passe.",
+    "tokenActive": "Jeton créé le {{created}}, valable jusqu'au {{expires}}.",
+    "create": "Créer un jeton",
+    "regenerate": "Remplacer le jeton",
+    "revoke": "Révoquer",
+    "revokeConfirm": "Révoquer ce jeton ? Les assistants qui l'utilisent perdent l'accès immédiatement.",
+    "password": "Confirmez avec votre mot de passe",
+    "confirm": "Créer",
+    "cancel": "Annuler",
+    "showOnce": "Copiez ce jeton maintenant : il ne sera plus affiché.",
+    "copy": "Copier le jeton",
+    "howTo": "Avec Claude Code, lancez :",
+    "wrongPassword": "Mot de passe incorrect.",
+    "error": "Une erreur est survenue. Réessayez."
   }
 }

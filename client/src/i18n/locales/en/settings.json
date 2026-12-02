@@ -131,5 +131,26 @@
     "duplicate": "That type is already in the list.",
     "tooMany": "At most {{max}} types.",
     "error": "Could not save the aid types."
+  },
+  "mcp": {
+    "title": "AI assistants (MCP)",
+    "subtitle": "Connect an AI assistant such as Claude Code or Cursor to OpenCare with a personal token. It sees what you see in the app, in every circle you belong to.",
+    "modeRead": "This server allows read-only access: the assistant can read everything but change nothing.",
+    "modeFull": "This server allows full access: the assistant can read, and change what you can change in the app.",
+    "privacy": "What the assistant reads goes to its AI provider, health information included. OpenCare's own AI is never used through this access.",
+    "noToken": "No token yet. A token is valid for {{days}} days and stops working if you change your password.",
+    "tokenActive": "Token created on {{created}}, valid until {{expires}}.",
+    "create": "Create a token",
+    "regenerate": "Replace the token",
+    "revoke": "Revoke",
+    "revokeConfirm": "Revoke this token? Assistants using it lose access at once.",
+    "password": "Confirm with your password",
+    "confirm": "Create",
+    "cancel": "Cancel",
+    "showOnce": "Copy this token now: it will not be shown again.",
+    "copy": "Copy the token",
+    "howTo": "With Claude Code, run:",
+    "wrongPassword": "Wrong password.",
+    "error": "Something went wrong. Please try again."
   }
 }

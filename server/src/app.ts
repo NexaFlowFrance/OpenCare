@@ -39,6 +39,7 @@ import integrationsRoutes from './routes/integrations';
 import notesRoutes from './routes/notes';
 import aiRoutes from './routes/ai';
 import companionRoutes from './routes/companion';
+import mcpRoutes from './routes/mcp';
 import { loadEnv } from './config/loadEnv';
 import logger from './lib/logger';
 import { isGerman, langFromRequest, toSwissGerman } from './lib/i18n';
@@ -202,6 +203,8 @@ app.get('/health', (req, res) => {
 // Backstop global d'abord (s'applique a toutes les routes /api, publiques incluses).
 app.use('/api', apiRateLimiter);
 app.use('/api/auth/login', authRateLimiter);
+// Creating an MCP token checks the password again: same brute-force limit as login.
+app.use('/api/mcp/token', authRateLimiter);
 app.use('/api/auth/register', registerRateLimiter);
 app.use('/api/auth/forgot-password', forgotPasswordRateLimiter);
 app.use('/api/kiosk/pair', kioskPairRateLimiter);
@@ -242,6 +245,7 @@ app.use('/api/integrations', integrationsRoutes);
 app.use('/api/notes', notesRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/companion', companionRoutes);
+app.use('/api/mcp', mcpRoutes);
 
 // Static client (native Windows install): serve the built SPA from the same origin
 // as the API, so the app is reachable from any device on the LAN via http://<ip>:3000.

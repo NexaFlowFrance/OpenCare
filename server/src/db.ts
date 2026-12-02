@@ -343,6 +343,14 @@ export const runMigrations = async () => {
                     CHECK (type IN ('weight', 'bp', 'pain', 'mood', 'temperature', 'glucose', 'spo2', 'heart_rate'));
             END IF;
         END $$;`),
+        // Serveur MCP (lib/mcp) : un jeton personnel par compte, stocke hache
+        // (SHA-256), avec une date d'expiration. Table vide tant que MCP_ACCESS=off.
+        `CREATE TABLE IF NOT EXISTS mcp_tokens (
+            user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+            token_hash VARCHAR(64) NOT NULL UNIQUE,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            expires_at TIMESTAMP NOT NULL
+        );`,
     ];
 
     for (const migration of migrations) {

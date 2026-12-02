@@ -28,6 +28,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import KioskDevicesCard from '../components/app/KioskDevicesCard';
 import EscalationCard from '../components/app/EscalationCard';
 import RegionSettingsCard from '../components/app/RegionSettingsCard';
+import McpAccessCard from '../components/app/McpAccessCard';
 import { refreshAiStatus } from '../lib/aiStatus';
 import { avatarDataUrl } from '../lib/avatar';
 import { aiErrorKey } from '../components/app/MagicInput';
@@ -716,6 +717,9 @@ const Settings: React.FC = () => {
                     </div>
                 </CardContent>
             </Card>
+
+            {/* Assistants IA externes (MCP) : jeton personnel, si l'instance l'autorise */}
+            <McpAccessCard />
 
             {/* AI assistant: per-circle settings, circle admins only */}
             {isAdmin && <AiAssistantCard />}

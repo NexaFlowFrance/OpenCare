@@ -216,6 +216,17 @@ Chaque famille choisit son niveau de surveillance (Paramètres, section « Alert
 - Sans sélection, les aidants principaux sont les **administrateurs** du cercle et les aidants de relais les membres **famille**.
 - Endpoints : `GET /api/escalation/rules` (tout membre), `PUT /api/escalation/rules` (admin), `GET /api/escalation/help`, `POST /api/escalation/help/:id/ack`.
 
+### Serveur MCP (`/api/mcp`)
+
+Un assistant IA externe (Claude Code, Cursor, tout client MCP) peut lire, ou modifier, ce que son utilisateur voit dans l'app. **Coupé par défaut.**
+
+- **Interrupteur de l'instance** : `MCP_ACCESS=off` (défaut), `read` (lecture seule : GET uniquement) ou `full` (lecture et écriture). Toute autre valeur vaut `off`. Le réglage s'applique à chaque requête : repasser à `off` coupe aussitôt les jetons existants.
+- **Jeton personnel** : chacun crée le sien dans Paramètres, section « Assistants IA (MCP) », visible seulement si l'instance l'autorise. Le mot de passe est redemandé, pour qu'une session volée ne devienne pas un accès de 90 jours. Jeton aléatoire de 256 bits préfixé `ocm_`, montré une seule fois, stocké haché (SHA-256, table `mcp_tokens`, un par compte), valable 90 jours, invalidé par un changement de mot de passe, révocable à tout moment (`GET`, `POST`, `DELETE /api/mcp/token`, session de l'app uniquement).
+- **Branchement** : `claude mcp add --transport http opencare https://votre-domaine/api/mcp --header "Authorization: Bearer ocm_..."`. Transport Streamable HTTP sans état, réponses JSON.
+- **Deux outils** : `list_endpoints` liste les routes que ce jeton peut appeler (lues dans les routes montées, donc toujours à jour) ; `api_request` appelle l'une d'elles. L'appel repasse par le serveur lui-même (boucle locale), avec les mêmes contrôles qu'une requête du navigateur : appartenance au cercle, rôle, validation, rate limit à l'adresse de l'appelant. Les fichiers (photos, documents en data URL) sont omis des réponses, plafonnées à 100 000 caractères.
+- **Ce que le jeton n'atteint jamais** (`server/src/lib/mcp.ts`, vérifié dans `authMiddleware`, pour `/api/mcp` comme pour l'API REST directe) : l'IA d'OpenCare (`/api/ai`, `/api/companion`, `/api/voice`), le compte (mot de passe, profil, réglages, jeton MCP), et tout ce qui crée ou montre un identifiant (invitations, liens magiques, appairage kiosk, flux iCal, liens publics de relais et de fiche urgence, webhook de veille, abonnements push, secrets des intégrations). En plus, `aiComplete()` refuse tout appel pendant une requête MCP : aucune route ne peut dépenser la clé IA du cercle par ce biais.
+- Ce que l'assistant lit part chez **son** fournisseur d'IA, données de santé comprises : la carte des Paramètres le rappelle.
+
 ### Occurrences d'un événement récurrent
 
 Une série récurrente n'a plus besoin d'être cassée pour une exception : `PUT /api/events/:id/occurrences/:date` **saute** (`{"action":"skip"}`) ou **déplace** (`{"action":"move","start_time":"...","end_time":"..."}`) une seule occurrence, et `DELETE` sur la même adresse la remet à sa place. La date de l'URL est le jour d'origine de l'occurrence (`YYYY-MM-DD`), qui reste son identité même après un déplacement. Un déplacement est limité à sept jours autour de ce jour. Les exceptions vivent dans la colonne `events.exceptions` (JSONB), donc tout ce qui lit déjà un événement en hérite sans requête supplémentaire : agenda, tableau de bord, mode Kiosk, plan de soins, pack de relais et export iCal.
@@ -437,7 +448,8 @@ OpenCare manipule des **données de santé** : la prudence prime à chaque couch
 | **Isolation par cercle** | Chaque requête vérifie l'appartenance au cercle et le rôle du membre ; les liens magiques ont une portée réduite et révocable |
 | **Appareils patient** | La tablette et le téléphone du proche ont un token d'appareil (appairage par code à usage unique) qui n'atteint que les écrans patient, révocable à tout moment ; un code aidant protège les réglages et la sortie de l'écran |
 | **En-têtes HTTP** | helmet, avec une CSP dédiée quand le serveur sert aussi le client (`SERVE_CLIENT_DIR`) ; le nginx de l'image Docker du client envoie la même politique (`client/nginx.conf`), seul `connect-src` y est élargi parce que l'adresse de l'API (`VITE_API_URL`) n'y est pas connue |
-| **Anti brute-force** | Rate limiting sur `/api/auth/login`, `/api/auth/register` et `/api/auth/forgot-password` (fenêtre et plafond configurables) |
+| **Anti brute-force** | Rate limiting sur `/api/auth/login`, `/api/auth/register` `/api/auth/forgot-password` et `/api/mcp/token` (fenêtre et plafond configurables) |
+| **Serveur MCP** | Coupé par défaut (`MCP_ACCESS`) ; jeton personnel haché, 90 jours, mot de passe redemandé à la création, invalidé au changement de mot de passe ; routes limitées par liste blanche, jamais l'IA d'OpenCare ni ce qui crée un identifiant (voir [Serveur MCP](#serveur-mcp-apimcp)) |
 | **Mot de passe oublié** | Jeton aléatoire de 256 bits, stocké haché (SHA-256), valable une heure, à usage unique ; réponse identique que le compte existe ou non ; sans SMTP, remise du lien par un administrateur de **tous** les cercles de la personne (le lien ouvre tout le compte : l'admin d'un seul cercle partagé ne le voit pas, `server/src/lib/resetRelay.ts`) ; toutes les sessions ouvertes sont fermées après le changement, et la personne est prévenue sur ses appareils |
 | **CORS** | Origines strictes configurables (`CORS_ORIGINS`) |
 | **Secrets** | Clés IA et identifiants d'intégrations chiffrés au repos (AES-256-GCM), jamais renvoyés au navigateur |

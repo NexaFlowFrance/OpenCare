@@ -131,5 +131,26 @@
     "duplicate": "Ese tipo ya está en la lista.",
     "tooMany": "{{max}} tipos como máximo.",
     "error": "No se han podido guardar los tipos de ayuda."
+  },
+  "mcp": {
+    "title": "Asistentes de IA (MCP)",
+    "subtitle": "Conecte un asistente de IA como Claude Code o Cursor a OpenCare con un token personal. Ve lo que usted ve en la app, en todos sus círculos.",
+    "modeRead": "Este servidor solo permite lectura: el asistente puede leerlo todo pero no cambiar nada.",
+    "modeFull": "Este servidor permite acceso completo: el asistente puede leer, y cambiar lo que usted puede cambiar en la app.",
+    "privacy": "Lo que lee el asistente se envía a su proveedor de IA, incluida la información de salud. La IA de OpenCare nunca se usa con este acceso.",
+    "noToken": "Aún no hay token. Un token es válido {{days}} días y deja de funcionar si cambia su contraseña.",
+    "tokenActive": "Token creado el {{created}}, válido hasta el {{expires}}.",
+    "create": "Crear un token",
+    "regenerate": "Reemplazar el token",
+    "revoke": "Revocar",
+    "revokeConfirm": "¿Revocar este token? Los asistentes que lo usan pierden el acceso al instante.",
+    "password": "Confirme con su contraseña",
+    "confirm": "Crear",
+    "cancel": "Cancelar",
+    "showOnce": "Copie este token ahora: no se volverá a mostrar.",
+    "copy": "Copiar el token",
+    "howTo": "Con Claude Code, ejecute:",
+    "wrongPassword": "Contraseña incorrecta.",
+    "error": "Algo salió mal. Inténtelo de nuevo."
   }
 }

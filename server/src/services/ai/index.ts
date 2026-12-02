@@ -10,6 +10,7 @@ import { decryptCredentials } from '../../utils/crypto';
 import { ollamaComplete } from './ollama';
 import { openaiComplete } from './openai';
 import { anthropicComplete } from './anthropic';
+import { isMcpRequest } from '../../lib/mcp';
 
 export type AiProvider = 'ollama' | 'openai' | 'anthropic';
 
@@ -144,6 +145,10 @@ export async function aiComplete(
     settings: AiSettings,
     request: AiCompletionRequest
 ): Promise<Record<string, unknown>> {
+    // Every provider is reached from here: an MCP client never spends the circle's AI key.
+    if (isMcpRequest()) {
+        throw new AiError('AI_UNAUTHORIZED', 'OpenCare AI is not available to MCP clients');
+    }
     switch (settings.provider) {
         case 'ollama':
             return ollamaComplete(settings, request);
