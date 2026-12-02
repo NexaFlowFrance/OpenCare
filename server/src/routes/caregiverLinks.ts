@@ -13,6 +13,8 @@ const router = Router();
 router.use(authMiddleware, circleMiddleware, requireContentWriter);
 
 const MAX_EXPIRES_IN_DAYS = 365;
+// A link opens the journal without an account: when nothing is said, it expires.
+const DEFAULT_EXPIRES_IN_DAYS = 90;
 
 // Every link of the circle with a computed status (active | expired | revoked)
 const LINK_SELECT = `
@@ -42,10 +44,10 @@ router.get('/', async (req: CircleRequest, res: Response) => {
 });
 
 // Create a magic link, e.g. for 'Nadia, auxiliaire de vie'.
-// expires_in_days: null means no expiration, otherwise 1 to 365 days.
+// expires_in_days: 1 to 365 days, 90 when absent; an explicit null means no expiration.
 router.post('/', async (req: CircleRequest, res: Response) => {
     try {
-        const { display_name, role_label, expires_in_days } = req.body;
+        const { display_name, role_label, expires_in_days = DEFAULT_EXPIRES_IN_DAYS } = req.body;
 
         const cleanDisplayName = typeof display_name === 'string' ? display_name.trim() : '';
         if (!cleanDisplayName) {

@@ -162,7 +162,7 @@ Toutes les routes (sauf mention contraire) exigent un JWT (`Authorization: Beare
 
 ### Liens magiques (`/api/caregiver-links`)
 
-- `GET / POST / PUT / DELETE /api/caregiver-links` : création et gestion des liens pour intervenants sans compte (nom affiché, portée limitée, expiration optionnelle, partage par URL, QR ou SMS).
+- `GET / POST / PUT / DELETE /api/caregiver-links` : création et gestion des liens pour intervenants sans compte (nom affiché, portée limitée, expiration de 90 jours par défaut, ou aucune si on le choisit, partage par URL, QR ou SMS).
 
 ### Fiche urgence (`/api/emergency`)
 

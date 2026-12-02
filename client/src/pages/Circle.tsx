@@ -31,6 +31,8 @@ interface PendingReset {
 
 const ROLES: CircleRole[] = ['admin', 'family', 'professional', 'neighbor', 'viewer'];
 const CURRENCIES = ['EUR', 'CHF', 'CAD', 'USD', 'GBP'];
+// A magic link opens the journal without an account: it expires unless someone chooses otherwise.
+const DEFAULT_LINK_DAYS = '90';
 
 interface Member {
     id: string;
@@ -299,7 +301,7 @@ const Circle: React.FC = () => {
     const [linkOpen, setLinkOpen] = useState(false);
     const [linkName, setLinkName] = useState('');
     const [linkRoleLabel, setLinkRoleLabel] = useState('');
-    const [linkDays, setLinkDays] = useState('');
+    const [linkDays, setLinkDays] = useState(DEFAULT_LINK_DAYS);
     const [linkSaving, setLinkSaving] = useState(false);
     const [createdLinkUrl, setCreatedLinkUrl] = useState<string | null>(null);
 
@@ -533,7 +535,7 @@ const Circle: React.FC = () => {
                 {
                     display_name: linkName.trim(),
                     role_label: linkRoleLabel.trim() || undefined,
-                    expires_in_days: linkDays ? Number(linkDays) : undefined,
+                    expires_in_days: linkDays ? Number(linkDays) : null,
                 }
             );
             if (res.success) {
@@ -553,7 +555,7 @@ const Circle: React.FC = () => {
         setCreatedLinkUrl(null);
         setLinkName('');
         setLinkRoleLabel('');
-        setLinkDays('');
+        setLinkDays(DEFAULT_LINK_DAYS);
     };
 
     const toggleLinkRevoked = async (link: CaregiverLink) => {
