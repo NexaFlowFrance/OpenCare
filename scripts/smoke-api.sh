@@ -298,6 +298,11 @@ as_viewer() { curl -sS "$API_BASE$1" -H "Authorization: Bearer $VTOKEN" -H "X-Ci
 as_viewer "/api/circles/$CIRCLE_ID/recipient" | jq -e '.success == true and .data.first_name == "Jeanne" and (.data | has("social_security_number") or has("insurance_info") | not)' >/dev/null
 as_viewer "/api/circles/$CIRCLE_ID" | jq -e '.data.recipient | has("social_security_number") or has("insurance_info") | not' >/dev/null
 
+# Lien magique : il expire (90 jours) quand rien n'est precise ; sans expiration
+# seulement sur demande explicite (expires_in_days: null).
+request POST "/api/caregiver-links" '{"display_name":"Nadia"}' | jq -e '.data.expires_at != null and .data.status == "active"' >/dev/null
+request POST "/api/caregiver-links" '{"display_name":"Paul","expires_in_days":null}' | jq -e '.data.expires_at == null' >/dev/null
+
 # Mot de passe oublie sans SMTP : le lien ouvre tout le compte, donc seul un admin
 # de TOUS les cercles de la personne le recoit ou peut annuler la demande. Le
 # voisin ouvre son propre cercle : l'admin du cercle partage ne voit plus rien.
