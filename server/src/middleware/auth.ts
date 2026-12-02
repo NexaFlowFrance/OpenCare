@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import { getJwtSecret } from '../config/loadEnv';
 import { query } from '../db';
 import logger from '../lib/logger';
-import { MCP_TOKEN_PREFIX, hashMcpToken, mcpAccess, mcpDenial, mcpRequestContext } from '../lib/mcp';
+import { OAUTH_ACCESS_PREFIX, hashMcpToken, isMcpBearer, mcpAccess, mcpDenial, mcpRequestContext } from '../lib/mcp';
 
 export interface AuthRequest extends Request {
     /** Logged-in account ID */
@@ -30,11 +30,17 @@ const mcpTokenAuth = async (req: AuthRequest, res: Response, next: NextFunction,
     }
     let user: { id: string; language: string | null; stale: boolean } | undefined;
     try {
+        // A personal token (Settings) or an OAuth access token (routes/oauth): same rules after this.
         const result = await query(
-            `SELECT u.id, u.language,
-                    (u.password_changed_at IS NOT NULL AND u.password_changed_at > t.created_at) AS stale
-             FROM mcp_tokens t JOIN users u ON u.id = t.user_id
-             WHERE t.token_hash = $1 AND t.expires_at > NOW()`,
+            token.startsWith(OAUTH_ACCESS_PREFIX)
+                ? `SELECT u.id, u.language,
+                          (u.password_changed_at IS NOT NULL AND u.password_changed_at > g.created_at) AS stale
+                   FROM mcp_oauth_grants g JOIN users u ON u.id = g.user_id
+                   WHERE g.access_token_hash = $1 AND g.access_expires_at > NOW() AND g.expires_at > NOW()`
+                : `SELECT u.id, u.language,
+                          (u.password_changed_at IS NOT NULL AND u.password_changed_at > t.created_at) AS stale
+                   FROM mcp_tokens t JOIN users u ON u.id = t.user_id
+                   WHERE t.token_hash = $1 AND t.expires_at > NOW()`,
             [hashMcpToken(token)]
         );
         user = result.rows[0];
@@ -60,7 +66,7 @@ const mcpTokenAuth = async (req: AuthRequest, res: Response, next: NextFunction,
 export const authMiddleware = async (req: AuthRequest, res: Response, next: NextFunction) => {
     const authHeader = req.headers.authorization;
     const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-    if (token.startsWith(MCP_TOKEN_PREFIX)) {
+    if (isMcpBearer(token)) {
         return mcpTokenAuth(req, res, next, token);
     }
 

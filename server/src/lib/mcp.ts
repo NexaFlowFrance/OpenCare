@@ -24,7 +24,51 @@ export const mcpAccess = (): McpAccess => parseMcpAccess(process.env.MCP_ACCESS)
 export const MCP_TOKEN_PREFIX = 'ocm_';
 export const MCP_TOKEN_DAYS = 90;
 
-export const newMcpToken = (): string => MCP_TOKEN_PREFIX + crypto.randomBytes(32).toString('base64url');
+export const newMcpToken = (prefix: string = MCP_TOKEN_PREFIX): string => prefix + crypto.randomBytes(32).toString('base64url');
+
+// OAuth 2.1 (routes/oauth): for clients that cannot send a fixed header, such as
+// Claude's custom connectors. Access tokens live an hour, refresh tokens rotate,
+// and the grant itself ends after MCP_TOKEN_DAYS like a personal token.
+export const OAUTH_ACCESS_PREFIX = 'oca_';
+export const OAUTH_REFRESH_PREFIX = 'ocr_';
+export const OAUTH_CODE_PREFIX = 'occ_';
+export const OAUTH_ACCESS_SECONDS = 3600;
+
+export const isMcpBearer = (token: string): boolean =>
+    token.startsWith(MCP_TOKEN_PREFIX) || token.startsWith(OAUTH_ACCESS_PREFIX);
+
+/** PKCE S256 (RFC 7636): the only method offered. */
+export const pkceMatches = (verifier: unknown, challenge: string): boolean =>
+    typeof verifier === 'string' &&
+    /^[A-Za-z0-9\-._~]{43,128}$/.test(verifier) &&
+    crypto.createHash('sha256').update(verifier).digest('base64url') === challenge;
+
+/** Where a client may send the user back: https, or the user's own machine (RFC 8252). */
+export const isAllowedRedirectUri = (uri: unknown): boolean => {
+    if (typeof uri !== 'string' || uri.length > 500) return false;
+    let url: URL;
+    try {
+        url = new URL(uri);
+    } catch {
+        return false;
+    }
+    if (url.hash || url.username || url.password) return false;
+    if (url.protocol === 'https:') return true;
+    return url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+};
+
+/** RFC 8707 resource values compare in canonical form: lowercase scheme and host, no trailing slash. */
+export const sameResource = (a: string, b: string): boolean => {
+    const canonical = (value: string) => {
+        const url = new URL(value);
+        return `${url.origin}${url.pathname.replace(/\/+$/, '')}${url.search}`;
+    };
+    try {
+        return canonical(a) === canonical(b);
+    } catch {
+        return false;
+    }
+};
 
 /** Tokens are stored as a SHA-256 hash only: a database dump does not hand them out. */
 export const hashMcpToken = (token: string): string => crypto.createHash('sha256').update(token).digest('hex');

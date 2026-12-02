@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import { query } from '../db';
 import { authMiddleware, AuthRequest } from '../middleware/auth';
 import logger from '../lib/logger';
+import { resourceMetadataUrl } from './oauth';
 import {
     ApiCall,
     MCP_TOKEN_DAYS,
@@ -29,14 +30,28 @@ const enabled = (_req: AuthRequest, res: Response, next: NextFunction) =>
 // Personal token, managed from Settings with a normal session
 // ============================================================
 
-// GET /api/mcp/token: server mode, and the dates of the user's token (never the token)
+// GET /api/mcp/token: server mode, the dates of the user's token (never the token),
+// and the apps connected through OAuth (routes/oauth).
 router.get('/token', authMiddleware, async (req: AuthRequest, res: Response) => {
     try {
-        const result = await query(
-            'SELECT created_at, expires_at FROM mcp_tokens WHERE user_id = $1 AND expires_at > NOW()',
-            [req.userId]
-        );
-        res.json({ success: true, data: { access: mcpAccess(), token: result.rows[0] ?? null, days: MCP_TOKEN_DAYS } });
+        const [token, apps] = await Promise.all([
+            query('SELECT created_at, expires_at FROM mcp_tokens WHERE user_id = $1 AND expires_at > NOW()', [req.userId]),
+            query(
+                `SELECT g.id, c.client_name, c.redirect_uris[1] AS redirect_uri, g.created_at, g.expires_at
+                 FROM mcp_oauth_grants g JOIN mcp_oauth_clients c ON c.client_id = g.client_id
+                 WHERE g.user_id = $1 AND g.expires_at > NOW() ORDER BY g.created_at DESC`,
+                [req.userId]
+            ),
+        ]);
+        res.json({
+            success: true,
+            data: {
+                access: mcpAccess(),
+                token: token.rows[0] ?? null,
+                days: MCP_TOKEN_DAYS,
+                apps: apps.rows.map(({ redirect_uri, ...app }) => ({ ...app, redirect_host: new URL(redirect_uri).host })),
+            },
+        });
     } catch (error) {
         logger.error('mcp.token_get_failed', { error: error instanceof Error ? error.message : String(error) });
         res.status(500).json({ success: false, error: 'Internal server error' });
@@ -84,9 +99,30 @@ router.delete('/token', authMiddleware, async (req: AuthRequest, res: Response) 
     }
 });
 
+// DELETE /api/mcp/apps/:id: disconnect an app the user allowed through OAuth
+router.delete('/apps/:id', authMiddleware, async (req: AuthRequest, res: Response) => {
+    try {
+        await query('DELETE FROM mcp_oauth_grants WHERE id::text = $1 AND user_id = $2', [req.params.id, req.userId]);
+        logger.info('mcp.app_revoked', { userId: req.userId });
+        res.json({ success: true });
+    } catch (error) {
+        logger.error('mcp.app_revoke_failed', { error: error instanceof Error ? error.message : String(error) });
+        res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+});
+
 // ============================================================
 // MCP endpoint (Streamable HTTP, stateless, JSON replies)
 // ============================================================
+
+/**
+ * Every 401 on the endpoint points to the OAuth discovery metadata (RFC 9728):
+ * that is how Claude finds out it must sign in.
+ */
+const challenge = (_req: AuthRequest, res: Response, next: NextFunction) => {
+    res.set('WWW-Authenticate', `Bearer resource_metadata="${resourceMetadataUrl()}"`);
+    next();
+};
 
 interface ExpressLayer {
     regexp?: RegExp;
@@ -150,7 +186,8 @@ const loopback = async (req: AuthRequest, call: ApiCall): Promise<{ status: numb
 };
 
 // POST /api/mcp: one JSON-RPC message. Only an MCP token gets here (a session is refused).
-router.post('/', enabled, authMiddleware, async (req: AuthRequest, res: Response) => {
+router.post('/', enabled, challenge, authMiddleware, async (req: AuthRequest, res: Response) => {
+    res.removeHeader('WWW-Authenticate');
     const access = req.mcpAccess;
     if (!access) {
         return res.status(403).json({ success: false, error: 'Use a personal MCP token' });

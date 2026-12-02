@@ -351,6 +351,33 @@ export const runMigrations = async () => {
             created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
             expires_at TIMESTAMP NOT NULL
         );`,
+        // OAuth du serveur MCP (routes/oauth) : clients enregistres d'eux-memes,
+        // codes a usage unique (10 min) et autorisations (jetons haches, 90 jours).
+        `CREATE TABLE IF NOT EXISTS mcp_oauth_clients (
+            client_id VARCHAR(64) PRIMARY KEY,
+            client_name VARCHAR(100) NOT NULL,
+            redirect_uris TEXT[] NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );`,
+        `CREATE TABLE IF NOT EXISTS mcp_oauth_codes (
+            code_hash VARCHAR(64) PRIMARY KEY,
+            client_id VARCHAR(64) NOT NULL REFERENCES mcp_oauth_clients(client_id) ON DELETE CASCADE,
+            user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            redirect_uri TEXT NOT NULL,
+            code_challenge VARCHAR(64) NOT NULL,
+            expires_at TIMESTAMP NOT NULL
+        );`,
+        `CREATE TABLE IF NOT EXISTS mcp_oauth_grants (
+            id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+            user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            client_id VARCHAR(64) NOT NULL REFERENCES mcp_oauth_clients(client_id) ON DELETE CASCADE,
+            access_token_hash VARCHAR(64) NOT NULL UNIQUE,
+            access_expires_at TIMESTAMP NOT NULL,
+            refresh_token_hash VARCHAR(64) NOT NULL UNIQUE,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            expires_at TIMESTAMP NOT NULL
+        );`,
+        `CREATE INDEX IF NOT EXISTS idx_mcp_oauth_grants_user ON mcp_oauth_grants(user_id);`,
     ];
 
     for (const migration of migrations) {

@@ -6,8 +6,13 @@ import {
     compactForModel,
     handleMcpMessage,
     mcpRequestContext,
+    pkceMatches,
+    isAllowedRedirectUri,
+    sameResource,
+    isMcpBearer,
     type McpHandlers,
 } from '../../server/src/lib/mcp';
+import crypto from 'crypto';
 import { aiComplete } from '../../server/src/services/ai';
 
 describe('MCP_ACCESS', () => {
@@ -135,5 +140,40 @@ describe('handleMcpMessage', () => {
         expect(((await handleMcpMessage([], handlers('read'))) as any).error.code).toBe(-32600);
         expect((await rpc('tools/call', { name: 'nope' })).error.code).toBe(-32602);
         expect((await rpc('resources/list')).error.code).toBe(-32601);
+    });
+});
+
+describe('OAuth rules', () => {
+    it('checks PKCE S256 against the verifier', () => {
+        const verifier = 'a'.repeat(43);
+        const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+        expect(pkceMatches(verifier, challenge)).toBe(true);
+        expect(pkceMatches('b'.repeat(43), challenge)).toBe(false);
+        expect(pkceMatches('short', challenge)).toBe(false);
+        expect(pkceMatches(undefined, challenge)).toBe(false);
+    });
+
+    it('sends codes only to https, or to the user\'s own machine', () => {
+        expect(isAllowedRedirectUri('https://claude.ai/api/mcp/auth_callback')).toBe(true);
+        expect(isAllowedRedirectUri('http://localhost:3118/callback')).toBe(true);
+        expect(isAllowedRedirectUri('http://127.0.0.1/callback')).toBe(true);
+        for (const uri of ['http://evil.example/cb', 'javascript:alert(1)', 'myapp://cb', 'https://claude.ai/cb#frag', 'https://user:pw@claude.ai/cb', 'not a url', 42]) {
+            expect(isAllowedRedirectUri(uri), String(uri)).toBe(false);
+        }
+    });
+
+    it('compares resource values in canonical form', () => {
+        expect(sameResource('https://Care.Example.com/api/mcp/', 'https://care.example.com/api/mcp')).toBe(true);
+        expect(sameResource('https://care.example.com:443/api/mcp', 'https://care.example.com/api/mcp')).toBe(true);
+        expect(sameResource('https://care.example.com/api/other', 'https://care.example.com/api/mcp')).toBe(false);
+        expect(sameResource('https://evil.example/api/mcp', 'https://care.example.com/api/mcp')).toBe(false);
+        expect(sameResource('nonsense', 'https://care.example.com/api/mcp')).toBe(false);
+    });
+
+    it('recognises personal and OAuth tokens, never a session JWT', () => {
+        expect(isMcpBearer('ocm_x')).toBe(true);
+        expect(isMcpBearer('oca_x')).toBe(true);
+        expect(isMcpBearer('ocr_x')).toBe(false);
+        expect(isMcpBearer('eyJhbGciOiJIUzI1NiJ9.x.y')).toBe(false);
     });
 });

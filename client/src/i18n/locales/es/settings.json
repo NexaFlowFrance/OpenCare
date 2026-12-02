@@ -134,7 +134,7 @@
   },
   "mcp": {
     "title": "Asistentes de IA (MCP)",
-    "subtitle": "Conecte un asistente de IA como Claude Code o Cursor a OpenCare con un token personal. Ve lo que usted ve en la app, en todos sus círculos.",
+    "subtitle": "Conecte un asistente de IA (Claude, Cowork, Claude Code, Cursor...) a OpenCare. Ve lo que usted ve en la app, en todos sus círculos.",
     "modeRead": "Este servidor solo permite lectura: el asistente puede leerlo todo pero no cambiar nada.",
     "modeFull": "Este servidor permite acceso completo: el asistente puede leer, y cambiar lo que usted puede cambiar en la app.",
     "privacy": "Lo que lee el asistente se envía a su proveedor de IA, incluida la información de salud. La IA de OpenCare nunca se usa con este acceso.",
@@ -151,6 +151,12 @@
     "copy": "Copiar el token",
     "howTo": "Con Claude Code, ejecute:",
     "wrongPassword": "Contraseña incorrecta.",
-    "error": "Algo salió mal. Inténtelo de nuevo."
+    "error": "Algo salió mal. Inténtelo de nuevo.",
+    "connectorUrl": "En Claude o Cowork, añada un conector personalizado con esta dirección y luego inicie sesión con su cuenta de OpenCare:",
+    "tokenIntro": "Las herramientas que envían un encabezado fijo, como Claude Code, usan un token personal.",
+    "appsTitle": "Aplicaciones conectadas",
+    "appSince": "Conectada el {{created}}, hasta el {{expires}}",
+    "disconnect": "Desconectar",
+    "disconnectConfirm": "¿Desconectar esta aplicación? Pierde el acceso al instante."
   }
 }

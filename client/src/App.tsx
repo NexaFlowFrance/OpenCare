@@ -30,6 +30,7 @@ import Visitors from './pages/Visitors';
 import CarePlan from './pages/CarePlan';
 import Settings from './pages/Settings';
 import Integrations from './pages/Integrations';
+import OAuthAuthorize from './pages/OAuthAuthorize';
 
 function App() {
     const { isAuthenticated, loading } = useAuth();
@@ -64,6 +65,14 @@ function App() {
     // appaire n'a pas de session d'aidant, la garde decide avant l'auth.
     if (location.pathname === '/kiosk' || location.pathname === '/myday' || location.pathname === '/kiosk/pair') {
         return <KioskGate />;
+    }
+    // Consentement OAuth du serveur MCP : page publique, le mot de passe y est demande.
+    if (location.pathname === '/oauth/authorize') {
+        return (
+            <Routes>
+                <Route path="/oauth/authorize" element={<OAuthAuthorize />} />
+            </Routes>
+        );
     }
     // Mot de passe oublie : pages publiques, hors session.
     if (location.pathname === '/forgot-password' || location.pathname === '/reset-password') {

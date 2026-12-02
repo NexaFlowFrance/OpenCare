@@ -134,7 +134,7 @@
   },
   "mcp": {
     "title": "KI-Assistenten (MCP)",
-    "subtitle": "Verbinden Sie einen KI-Assistenten wie Claude Code oder Cursor über einen persönlichen Token mit OpenCare. Er sieht, was Sie in der App sehen, in allen Ihren Pflegekreisen.",
+    "subtitle": "Verbinden Sie einen KI-Assistenten (Claude, Cowork, Claude Code, Cursor...) mit OpenCare. Er sieht, was Sie in der App sehen, in allen Ihren Pflegekreisen.",
     "modeRead": "Dieser Server erlaubt nur Lesezugriff: Der Assistent kann alles lesen, aber nichts ändern.",
     "modeFull": "Dieser Server erlaubt vollen Zugriff: Der Assistent kann lesen und ändern, was Sie in der App ändern können.",
     "privacy": "Was der Assistent liest, geht an seinen KI-Anbieter, auch Gesundheitsdaten. Die KI von OpenCare wird über diesen Zugang nie genutzt.",
@@ -151,6 +151,12 @@
     "copy": "Token kopieren",
     "howTo": "Mit Claude Code ausführen:",
     "wrongPassword": "Falsches Passwort.",
-    "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+    "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+    "connectorUrl": "Fügen Sie in Claude oder Cowork einen benutzerdefinierten Connector mit dieser Adresse hinzu und melden Sie sich dann mit Ihrem OpenCare-Konto an:",
+    "tokenIntro": "Werkzeuge, die stattdessen einen festen Header senden, etwa Claude Code, nutzen einen persönlichen Token.",
+    "appsTitle": "Verbundene Apps",
+    "appSince": "Verbunden am {{created}}, bis {{expires}}",
+    "disconnect": "Trennen",
+    "disconnectConfirm": "Diese App trennen? Sie verliert sofort den Zugriff."
   }
 }

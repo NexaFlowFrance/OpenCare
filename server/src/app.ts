@@ -40,6 +40,7 @@ import notesRoutes from './routes/notes';
 import aiRoutes from './routes/ai';
 import companionRoutes from './routes/companion';
 import mcpRoutes from './routes/mcp';
+import oauthRoutes, { wellKnown as oauthWellKnown } from './routes/oauth';
 import { loadEnv } from './config/loadEnv';
 import logger from './lib/logger';
 import { isGerman, langFromRequest, toSwissGerman } from './lib/i18n';
@@ -94,6 +95,15 @@ const forgotPasswordRateLimiter = rateLimit({
 
 // Appairage d'un appareil patient et verification du PIN aidant : peu d'essais
 // par IP, succes compris (un code ou un PIN ne se devinent pas en boucle).
+// MCP clients register themselves (OAuth, routes/oauth): one per new connection.
+const oauthRegisterRateLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    max: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'slow_down', error_description: 'Too many client registrations. Please try again later.' },
+});
+
 const kioskPairRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 10,
@@ -205,6 +215,9 @@ app.use('/api', apiRateLimiter);
 app.use('/api/auth/login', authRateLimiter);
 // Creating an MCP token checks the password again: same brute-force limit as login.
 app.use('/api/mcp/token', authRateLimiter);
+// The OAuth consent page checks the password too.
+app.use('/api/oauth/consent', authRateLimiter);
+app.use('/api/oauth/register', oauthRegisterRateLimiter);
 app.use('/api/auth/register', registerRateLimiter);
 app.use('/api/auth/forgot-password', forgotPasswordRateLimiter);
 app.use('/api/kiosk/pair', kioskPairRateLimiter);
@@ -246,6 +259,8 @@ app.use('/api/notes', notesRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/companion', companionRoutes);
 app.use('/api/mcp', mcpRoutes);
+app.use('/api/oauth', oauthRoutes);
+app.use('/.well-known', oauthWellKnown);
 
 // Static client (native Windows install): serve the built SPA from the same origin
 // as the API, so the app is reachable from any device on the LAN via http://<ip>:3000.

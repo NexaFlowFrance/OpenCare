@@ -134,7 +134,7 @@
   },
   "mcp": {
     "title": "Assistants IA (MCP)",
-    "subtitle": "Reliez un assistant IA comme Claude Code ou Cursor à OpenCare avec un jeton personnel. Il voit ce que vous voyez dans l'app, dans tous vos cercles.",
+    "subtitle": "Reliez un assistant IA (Claude, Cowork, Claude Code, Cursor...) à OpenCare. Il voit ce que vous voyez dans l'app, dans tous vos cercles.",
     "modeRead": "Ce serveur autorise la lecture seule : l'assistant peut tout lire mais ne peut rien modifier.",
     "modeFull": "Ce serveur autorise l'accès complet : l'assistant peut lire, et modifier ce que vous pouvez modifier dans l'app.",
     "privacy": "Ce que l'assistant lit part chez son fournisseur d'IA, informations de santé comprises. L'IA d'OpenCare n'est jamais utilisée par cet accès.",
@@ -151,6 +151,12 @@
     "copy": "Copier le jeton",
     "howTo": "Avec Claude Code, lancez :",
     "wrongPassword": "Mot de passe incorrect.",
-    "error": "Une erreur est survenue. Réessayez."
+    "error": "Une erreur est survenue. Réessayez.",
+    "connectorUrl": "Dans Claude ou Cowork, ajoutez un connecteur personnalisé avec cette adresse, puis connectez-vous avec votre compte OpenCare :",
+    "tokenIntro": "Les outils qui envoient plutôt un en-tête fixe, comme Claude Code, utilisent un jeton personnel.",
+    "appsTitle": "Applications connectées",
+    "appSince": "Connectée le {{created}}, jusqu'au {{expires}}",
+    "disconnect": "Déconnecter",
+    "disconnectConfirm": "Déconnecter cette application ? Elle perd l'accès immédiatement."
   }
 }

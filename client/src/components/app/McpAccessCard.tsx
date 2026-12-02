@@ -11,6 +11,8 @@ interface McpInfo {
     access: 'off' | 'read' | 'full';
     token: { created_at: string; expires_at: string } | null;
     days: number;
+    /** Apps the user allowed through OAuth (Claude, Cowork...) */
+    apps: { id: string; client_name: string; redirect_host: string; created_at: string; expires_at: string }[];
 }
 
 /**
@@ -79,6 +81,20 @@ const McpAccessCard: React.FC = () => {
         }
     };
 
+    const disconnect = async (id: string) => {
+        if (!window.confirm(t('settings:mcp.disconnectConfirm'))) return;
+        setBusy(true);
+        setError('');
+        try {
+            await api.delete(`/api/mcp/apps/${encodeURIComponent(id)}`);
+            await load();
+        } catch {
+            setError(t('settings:mcp.error'));
+        } finally {
+            setBusy(false);
+        }
+    };
+
     const copy = async () => {
         try {
             await navigator.clipboard.writeText(newToken);
@@ -105,6 +121,35 @@ const McpAccessCard: React.FC = () => {
                             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                             {t('settings:mcp.privacy')}
                         </p>
+                        <p className="mt-3 text-micro text-muted-foreground">{t('settings:mcp.connectorUrl')}</p>
+                        <code className="mt-1 block select-all break-all rounded bg-surface-2 px-2 py-1.5 text-micro">{endpoint}</code>
+
+                        {info.apps?.length > 0 && (
+                            <div className="mt-4">
+                                <p className="text-micro font-semibold text-foreground">{t('settings:mcp.appsTitle')}</p>
+                                <ul className="mt-1 space-y-2">
+                                    {info.apps.map((app) => (
+                                        <li key={app.id} className="flex flex-wrap items-center justify-between gap-2 rounded-input border border-border px-3 py-2">
+                                            <span className="min-w-0 text-micro text-foreground">
+                                                <span className="font-medium">{app.client_name}</span> · {app.redirect_host}
+                                                <span className="block text-muted-foreground">
+                                                    {t('settings:mcp.appSince', { created: day(app.created_at), expires: day(app.expires_at) })}
+                                                </span>
+                                            </span>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() => void disconnect(app.id)}
+                                                disabled={busy}
+                                                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                            >
+                                                {t('settings:mcp.disconnect')}
+                                            </Button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
 
                         {newToken && (
                             <div className="mt-4 space-y-2 rounded-input border border-border bg-surface-2 p-3">
@@ -122,7 +167,8 @@ const McpAccessCard: React.FC = () => {
                             </div>
                         )}
 
-                        <p className="mt-4 text-micro text-muted-foreground">
+                        <p className="mt-4 text-micro font-medium text-foreground">{t('settings:mcp.tokenIntro')}</p>
+                        <p className="mt-1 text-micro text-muted-foreground">
                             {info.token
                                 ? t('settings:mcp.tokenActive', { created: day(info.token.created_at), expires: day(info.token.expires_at) })
                                 : t('settings:mcp.noToken', { days: info.days })}

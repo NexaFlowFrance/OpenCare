@@ -14,7 +14,7 @@ const USER_FIELDS = 'id, email, name, language, avatar_url';
 // exist we still run a bcrypt.compare against it so the response time matches the
 // "user found but wrong password" path, removing the account-enumeration timing oracle.
 // Generated at load (rather than hardcoded) to guarantee a well-formed hash.
-const DUMMY_PASSWORD_HASH = bcrypt.hashSync('opencare-timing-equalizer', 12);
+export const DUMMY_PASSWORD_HASH = bcrypt.hashSync('opencare-timing-equalizer', 12);
 
 router.get('/me', authMiddleware, async (req: AuthRequest, res) => {
     try {
