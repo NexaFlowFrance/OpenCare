@@ -71,6 +71,8 @@ interface EventOccurrence {
     occurrence_date: string; // local "YYYY-MM-DD"
     is_recurring: boolean;
     moved?: boolean;
+    series_start_time: string; // slot of the series itself, whatever day was clicked
+    series_end_time: string | null;
 }
 
 interface CircleMember {
@@ -353,9 +355,10 @@ const Calendar: React.FC = () => {
         setFormData({
             title: occ.title,
             category: occ.category,
-            date: occ.start_time.slice(0, 10),
-            startTime: timeOf(occ.start_time),
-            endTime: timeOf(occ.end_time),
+            // The series' own start, not the clicked day: saving would otherwise drop every earlier date.
+            date: occ.series_start_time.slice(0, 10),
+            startTime: timeOf(occ.series_start_time),
+            endTime: timeOf(occ.series_end_time),
             location: occ.location || '',
             member_ids: occ.member_ids || [],
             notes: occ.notes || '',

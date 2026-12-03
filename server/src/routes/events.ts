@@ -361,7 +361,7 @@ const fetchWindowEvents = async (circleId: string, windowStart: Date, windowEnd:
     return result.rows;
 };
 
-const expandAndSerialize = (events: any[], windowStart: Date, windowEnd: Date) => {
+export const expandAndSerialize = (events: any[], windowStart: Date, windowEnd: Date) => {
     const occurrences: any[] = [];
     for (const event of events) {
         for (const occ of expandEventOccurrences(event, windowStart, windowEnd)) {
@@ -374,6 +374,9 @@ const expandAndSerialize = (events: any[], windowStart: Date, windowEnd: Date) =
                 is_recurring: occ.isRecurring,
                 // Une exception a deplace cette occurrence hors de son creneau habituel.
                 moved: occ.moved === true,
+                // Creneau de la serie elle-meme : modifier toute la serie part de la, pas du jour clique.
+                series_start_time: event.start_time,
+                series_end_time: event.end_time,
             });
         }
     }

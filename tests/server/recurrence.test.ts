@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { expandEventOccurrences, parseExceptions, MOVE_MAX_DAYS } from '../../server/src/routes/events';
+import { expandEventOccurrences, expandAndSerialize, parseExceptions, MOVE_MAX_DAYS } from '../../server/src/routes/events';
 
 /**
  * Les recurrences alimentent l'agenda, le tableau de bord, l'ecran patient, le
@@ -145,5 +145,22 @@ describe('parseExceptions', () => {
         expect(parsed[0].action).toBe('skip');
         expect(parseExceptions(undefined)).toEqual([]);
         expect(parseExceptions('rien')).toEqual([]);
+    });
+});
+
+describe('expandAndSerialize', () => {
+    it('donne a chaque occurrence le creneau de la serie, meme apres le debut ou deplacee', () => {
+        // Modifier toute la serie depuis une occurrence doit repartir de ce creneau,
+        // sinon les dates d'avant le jour clique disparaissent.
+        const event = weekly({
+            id: 'e1',
+            exceptions: [{ date: '2026-01-19', action: 'move', start_time: '2026-01-21T14:30:00', end_time: null }],
+        });
+        const occ = expandAndSerialize([event], day('2026-01-10'), endOfDay('2026-01-31'));
+        expect(occ.map((o) => o.occurrence_date)).toEqual(['2026-01-12', '2026-01-19', '2026-01-26']);
+        for (const o of occ) {
+            expect(o.series_start_time).toBe('2026-01-05T09:00:00');
+            expect(o.series_end_time).toBe('2026-01-05T10:00:00');
+        }
     });
 });
