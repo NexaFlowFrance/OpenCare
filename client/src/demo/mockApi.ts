@@ -149,6 +149,8 @@ function expandEvents(c: CircleData, from: Date, to: Date): Json[] {
             end_time: end ? toLocalISO(end) : null,
             occurrence_date: isoDate(start),
             is_recurring: recurring,
+            series_start_time: ev.start_time,
+            series_end_time: ev.end_time ?? null,
             members_data: memberIds
                 .map((id) => membersById.get(id))
                 .filter(Boolean)
@@ -205,6 +207,8 @@ function expandEvents(c: CircleData, from: Date, to: Date): Json[] {
                 occurrence_date: day,
                 is_recurring: true,
                 moved,
+                series_start_time: ev.start_time,
+                series_end_time: ev.end_time ?? null,
                 members_data: (Array.isArray(ev.member_ids) ? ev.member_ids : [])
                     .map((id: string) => membersById.get(id))
                     .filter(Boolean)
