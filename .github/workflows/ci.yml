@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # "Run workflow" button in the Actions tab, for a branch whose run never started.
+  workflow_dispatch:
 
 permissions:
   contents: read
