@@ -36,7 +36,8 @@
   },
   "vitalSummary": "{{label}}: {{measure}}",
   "filters": {
-    "all": "Alle"
+    "all": "Alle",
+    "changes": "Änderungen"
   },
   "days": {
     "today": "Heute",
@@ -96,5 +97,49 @@
     "valueRequired": "Geben Sie einen gültigen Zahlenwert ein.",
     "photoTooLarge": "Das Foto ist nach der Kompression zu groß (1,5 MB max).",
     "photoRead": "Das Bild konnte nicht gelesen werden."
+  },
+  "log": {
+    "agenda": {
+      "created": "Termin hinzugefügt: {{title}}, {{when}}",
+      "updated": "Termin geändert: {{title}}, {{when}}",
+      "moved": "Termin verschoben: {{title}}, von {{from}} auf {{when}}",
+      "deleted": "Termin gelöscht: {{title}}, {{when}}",
+      "skipped": "Termin abgesagt: {{title}} am {{day}}",
+      "occurrence_moved": "Termin verschoben: {{title}} vom {{day}} auf {{when}}",
+      "restored": "Termin wiederhergestellt: {{title}} am {{day}}"
+    },
+    "medications": {
+      "created": "Medikament hinzugefügt: {{title}}",
+      "updated": "Medikament geändert: {{title}}",
+      "archived": "Medikament archiviert: {{title}}",
+      "reactivated": "Medikament reaktiviert: {{title}}",
+      "stock": "Vorrat aktualisiert: {{title}}, noch {{stock}}",
+      "deleted": "Medikament gelöscht: {{title}}"
+    },
+    "prescriptions": {
+      "created": "Rezept hinzugefügt: {{title}}",
+      "updated": "Rezept geändert: {{title}}",
+      "deleted": "Rezept gelöscht: {{title}}"
+    },
+    "tasks": {
+      "created": "Aufgabe hinzugefügt: {{title}}",
+      "updated": "Aufgabe geändert: {{title}}",
+      "completed": "Aufgabe erledigt: {{title}}",
+      "reopened": "Aufgabe wieder geöffnet: {{title}}",
+      "deleted": "Aufgabe gelöscht: {{title}}"
+    },
+    "shopping": {
+      "created": "Zur Einkaufsliste hinzugefügt: {{title}}",
+      "updated": "Einkaufsartikel geändert: {{title}}",
+      "checked": "Gekauft: {{title}}",
+      "unchecked": "Wieder auf der Einkaufsliste: {{title}}",
+      "deleted": "Von der Einkaufsliste entfernt: {{title}}",
+      "cleared": "Gekaufte Artikel von der Liste entfernt: {{number}}"
+    },
+    "contacts": {
+      "created": "Kontakt hinzugefügt: {{title}}",
+      "updated": "Kontakt geändert: {{title}}",
+      "deleted": "Kontakt gelöscht: {{title}}"
+    }
   }
 }

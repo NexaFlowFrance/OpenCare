@@ -29,7 +29,7 @@ Principe : tout est rattaché à un cercle de soin. Un cercle correspond à un p
 - `caregiver_links` : liens magiques pour intervenants SANS compte (auxiliaire, infirmière). Token long, nom affiché, rôle, portée limitée (journal + lecture du jour), expiration optionnelle, accessible par URL/QR/SMS.
 
 ### Journal de liaison (cœur de l'app)
-- `journal_entries` : circle_id, auteur (user OU caregiver_link), type (`visit`, `note`, `vital`, `medication`, `incident`, `mood`), texte, données structurées JSONB, photos, horodatage du passage, temps réel via WebSocket.
+- `journal_entries` : circle_id, auteur (user OU caregiver_link), type (`visit`, `note`, `vital`, `medication`, `incident`, `mood`, `log` : modification faite dans l'agenda, les médicaments, les ordonnances, les tâches, les courses ou les contacts, écrite par le serveur au nom de son auteur, modifiable par un admin seulement ; le voisin ne voit pas celles des médicaments et ordonnances), texte, données structurées JSONB, photos, horodatage du passage, temps réel via WebSocket.
 - `journal_photos` : fichiers liés à une entrée.
 
 ### Santé

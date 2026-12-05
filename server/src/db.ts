@@ -355,6 +355,17 @@ export const runMigrations = async () => {
                 UPDATE ai_settings SET digest_enabled = TRUE WHERE provider = 'ollama';
             END IF;
         END $$;`,
+        // Journal des modifications (type 'log', lib/changeLog) : meme remplacement de la liste.
+        `DO $$ BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM pg_constraint
+                WHERE conname = 'journal_entries_type_check' AND pg_get_constraintdef(oid) LIKE '%''log''%'
+            ) THEN
+                ALTER TABLE journal_entries DROP CONSTRAINT IF EXISTS journal_entries_type_check;
+                ALTER TABLE journal_entries ADD CONSTRAINT journal_entries_type_check
+                    CHECK (type IN ('visit', 'note', 'vital', 'medication', 'incident', 'mood', 'log'));
+            END IF;
+        END $$;`,
     ];
 
     for (const migration of migrations) {

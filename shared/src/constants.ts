@@ -3,7 +3,7 @@ export const CIRCLE_ROLES = ['admin', 'family', 'professional', 'neighbor', 'vie
 export type CircleRole = typeof CIRCLE_ROLES[number];
 
 // Types d'entree du journal de liaison
-export const JOURNAL_ENTRY_TYPES = ['visit', 'note', 'vital', 'medication', 'incident', 'mood'] as const;
+export const JOURNAL_ENTRY_TYPES = ['visit', 'note', 'vital', 'medication', 'incident', 'mood', 'log'] as const;
 export type JournalEntryType = typeof JOURNAL_ENTRY_TYPES[number];
 
 // Types de constantes de sante

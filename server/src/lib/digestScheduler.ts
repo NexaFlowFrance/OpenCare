@@ -113,7 +113,7 @@ async function collectFacts(circleId: string, weekStart: string, info: CircleInf
             query(
                 `SELECT type, author_name, content, occurred_at
                  FROM journal_entries
-                 WHERE circle_id = $1 AND occurred_at >= $2::date AND occurred_at < $3::date
+                 WHERE circle_id = $1 AND type <> 'log' AND occurred_at >= $2::date AND occurred_at < $3::date
                  ORDER BY occurred_at
                  LIMIT 80`,
                 [circleId, weekStart, weekEndExclusive]
@@ -122,7 +122,7 @@ async function collectFacts(circleId: string, weekStart: string, info: CircleInf
                 `SELECT COUNT(*)::int AS total,
                         COUNT(*) FILTER (WHERE type = 'visit')::int AS visits
                  FROM journal_entries
-                 WHERE circle_id = $1 AND occurred_at >= $2::date AND occurred_at < $3::date`,
+                 WHERE circle_id = $1 AND type <> 'log' AND occurred_at >= $2::date AND occurred_at < $3::date`,
                 [circleId, weekStart, weekEndExclusive]
             ),
             query(
