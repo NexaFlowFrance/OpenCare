@@ -61,7 +61,9 @@
     "priority": "Priorité",
     "frequency": "Récurrence",
     "assignees": "Assigner à (facultatif)",
-    "noMembers": "Aucun membre dans le cercle pour le moment."
+    "noMembers": "Aucun membre dans le cercle pour le moment.",
+    "role": "Confier à un rôle (facultatif)",
+    "roleHint": "Tous les membres de ce rôle voient la tâche, sur leur tableau de bord et sur le mode Kiosk quand ils signalent leur arrivée. La famille et les administrateurs voient toutes les tâches."
   },
   "confirmDelete": "Supprimer cette tâche ?",
   "errors": {
@@ -70,5 +72,11 @@
     "toggle": "Impossible de mettre à jour cette tâche.",
     "save": "Impossible d'enregistrer cette tâche.",
     "delete": "Impossible de supprimer cette tâche."
+  },
+  "roles": {
+    "none": "Aucun rôle",
+    "nurse": "Infirmier(ère)",
+    "helper": "Aide à domicile",
+    "family": "Famille"
   }
 }

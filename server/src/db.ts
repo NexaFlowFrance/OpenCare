@@ -343,6 +343,24 @@ export const runMigrations = async () => {
                     CHECK (type IN ('weight', 'bp', 'pain', 'mood', 'temperature', 'glucose', 'spo2', 'heart_rate'));
             END IF;
         END $$;`),
+        // Le role professional devient un metier : nurse ou helper (aide a domicile), memes droits.
+        // Les professionnels existants deviennent nurse avec role_review : le tableau de bord
+        // des admins demande de confirmer nurse ou helper (lib/attention roles_to_review).
+        // Le test sur 'helper' dans la contrainte evite de refaire le travail a chaque demarrage.
+        `ALTER TABLE circle_members ADD COLUMN IF NOT EXISTS role_review BOOLEAN NOT NULL DEFAULT FALSE;`,
+        ...['circle_members', 'circle_invites'].map((table) => `DO $$ BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM pg_constraint
+                WHERE conname = '${table}_role_check' AND pg_get_constraintdef(oid) LIKE '%helper%'
+            ) THEN
+                ALTER TABLE ${table} DROP CONSTRAINT IF EXISTS ${table}_role_check;
+                UPDATE ${table} SET role = 'nurse'${table === 'circle_members' ? ', role_review = TRUE' : ''} WHERE role = 'professional';
+                ALTER TABLE ${table} ADD CONSTRAINT ${table}_role_check
+                    CHECK (role IN ('admin', 'family', 'nurse', 'helper', 'neighbor', 'viewer'));
+            END IF;
+        END $$;`),
+        // Taches confiees a un role (infirmier, aide, famille), en plus ou a la place de personnes.
+        `ALTER TABLE tasks ADD COLUMN IF NOT EXISTS assigned_role VARCHAR(20) CHECK (assigned_role IN ('nurse', 'helper', 'family'));`,
     ];
 
     for (const migration of migrations) {

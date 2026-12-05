@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcrypt';
 import { query, getClient } from '../db';
 import { authMiddleware } from '../middleware/auth';
-import { circleMiddleware, requireContentWriter, JOURNAL_WRITER_ROLES, CircleRequest } from '../middleware/circle';
+import { circleMiddleware, requireContentWriter, JOURNAL_WRITER_ROLES, CARE_WORKER_ROLES, CircleRequest, CircleRole } from '../middleware/circle';
 import { kioskOrMember, allowDeviceOr, requireDevice, KioskRequest, KioskDeviceKind } from '../middleware/kioskDevice';
 import { broadcastToCircle } from '../lib/broadcaster';
 import { createNotification } from '../lib/notifications';
@@ -15,6 +15,7 @@ import { loadEmergencySheet } from '../lib/emergencySheet';
 import { loadRules, createHelpRequest, resolveTargets } from '../lib/escalation';
 import { fetchImmichRandomPhoto } from '../services/integrations/immich';
 import { checkIn, checkOut, addVisitNote, VISITOR_TYPES, VisitorType } from '../lib/visits';
+import { VISITOR_TASK_ROLE } from '../lib/taskRoles';
 import { assertSafeIntegrationUrl, UnsafeUrlError } from '../utils/urlGuard';
 import { langFromRequest, pickLang, textLang, type TextLang, type Lang } from '../lib/i18n';
 
@@ -30,8 +31,8 @@ const router = Router();
 // Le mode Kiosk montre des medicaments, des rendez-vous medicaux et la fiche
 // urgence : la matrice de docs/SPEC.md en exclut le role neighbor. Un appareil
 // appaire passe toujours, c'est l'ecran du proche lui-meme.
-const HEALTH_READER_ROLES = ['admin', 'family', 'professional', 'viewer'] as const;
-const HEALTH_WRITER_ROLES = ['admin', 'family', 'professional'] as const;
+const HEALTH_READER_ROLES: CircleRole[] = ['admin', 'family', ...CARE_WORKER_ROLES, 'viewer'];
+const HEALTH_WRITER_ROLES: CircleRole[] = ['admin', 'family', ...CARE_WORKER_ROLES];
 
 type KioskStatusKind = 'ok' | 'help' | 'hydration';
 
@@ -383,6 +384,59 @@ router.post('/visits/:id/note', kioskOrMember(), allowDeviceOr(...JOURNAL_WRITER
         res.json({ success: true, data: visit });
     } catch (error) {
         console.error('Kiosk visit note error:', error);
+        res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+});
+
+// Taches du role du visiteur (infirmier, aide, famille : lib/taskRoles),
+// lisibles et cochables pendant sa visite seulement.
+const activeVisitTaskRole = async (circleId: string, visitId: string) => {
+    const result = await query(
+        `SELECT v.visitor_type, m.user_id
+         FROM visits v LEFT JOIN circle_members m ON m.id = v.member_id
+         WHERE v.id = $1 AND v.circle_id = $2 AND v.checked_out_at IS NULL`,
+        [visitId, circleId]
+    );
+    const row = result.rows[0] as { visitor_type: VisitorType; user_id: string | null } | undefined;
+    return row ? { role: VISITOR_TASK_ROLE[row.visitor_type] ?? null, userId: row.user_id } : null;
+};
+
+// GET /api/kiosk/visits/:id/tasks : open tasks given to the visitor's role
+router.get('/visits/:id/tasks', kioskOrMember(), allowDeviceOr(...JOURNAL_WRITER_ROLES), async (req: KioskRequest, res: Response) => {
+    try {
+        const visit = await activeVisitTaskRole(req.circleId!, req.params.id);
+        if (!visit) return res.status(404).json({ success: false, error: 'Not found' });
+        if (!visit.role) return res.json({ success: true, data: [] });
+        const result = await query(
+            `SELECT id, title, description, due_date, priority FROM tasks
+             WHERE circle_id = $1 AND assigned_role = $2 AND is_completed = false
+             ORDER BY due_date ASC NULLS LAST, created_at DESC`,
+            [req.circleId, visit.role]
+        );
+        res.json({ success: true, data: result.rows });
+    } catch (error) {
+        console.error('Kiosk visit tasks error:', error);
+        res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+});
+
+// POST /api/kiosk/visits/:id/tasks/:taskId/complete : the visitor ticks one of their role's tasks
+router.post('/visits/:id/tasks/:taskId/complete', kioskOrMember(), allowDeviceOr(...JOURNAL_WRITER_ROLES), async (req: KioskRequest, res: Response) => {
+    try {
+        const visit = await activeVisitTaskRole(req.circleId!, req.params.id);
+        if (!visit?.role) return res.status(404).json({ success: false, error: 'Not found' });
+        // completed_by: the member account the visitor picked at check-in, if any
+        const result = await query(
+            `UPDATE tasks SET is_completed = true, completed_at = NOW(), completed_by = $4
+             WHERE id = $1 AND circle_id = $2 AND assigned_role = $3 AND is_completed = false
+             RETURNING id`,
+            [req.params.taskId, req.circleId, visit.role, visit.userId]
+        );
+        if (result.rows.length === 0) return res.status(404).json({ success: false, error: 'Not found' });
+        await broadcastToCircle(req.circleId!, { type: 'update', entity: 'tasks', action: 'updated' });
+        res.json({ success: true, data: { id: result.rows[0].id } });
+    } catch (error) {
+        console.error('Kiosk complete task error:', error);
         res.status(500).json({ success: false, error: 'Internal server error' });
     }
 });

@@ -35,7 +35,7 @@ servidor: los datos de salud de una persona vulnerable no deberían estar en la 
 
 | | |
 |---|---|
-| 👥 **Círculo de cuidados** | Un círculo por persona cuidada, invitación por enlace, roles precisos (familia, profesional, vecino, solo lectura). Varios círculos desde el primer día: acompañe a sus dos padres, o vincule dos círculos en un **hogar** (una pareja) con un panel combinado |
+| 👥 **Círculo de cuidados** | Un círculo por persona cuidada, invitación por enlace, roles precisos (familia, enfermero/a, auxiliar a domicilio, vecino, solo lectura). Varios círculos desde el primer día: acompañe a sus dos padres, o vincule dos círculos en un **hogar** (una pareja) con un panel combinado |
 | 📔 **Diario de cuidados** | El cuaderno de enlace digital: entradas fechadas con fotos, en tiempo real en todos los dispositivos (WebSocket). El corazón de la aplicación |
 | 💊 **Medicamentos** | Tratamientos y horarios, confirmación de la toma anotada en el diario, alertas de renovación de recetas |
 | 📅 **Agenda compartida** | Visitas, citas médicas, pasos de enfermería, recurrencias, recordatorios, exportación iCal (.ics / webcal) |

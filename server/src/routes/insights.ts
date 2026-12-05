@@ -23,7 +23,7 @@ interface EquityCounts {
 }
 
 /**
- * Compte, par membre actif du cercle (admin, family, professional), ce qu'il a
+ * Compte, par membre actif du cercle (admin, family, nurse, helper), ce qu'il a
  * porté sur [start, end): entrées de journal de type visit, tâches complétées,
  * événements passés auxquels il participait (member_ids JSONB).
  */
@@ -48,7 +48,7 @@ const aggregateEquity = async (circleId: string, start: Date, end: Date): Promis
          FROM circle_members m
          JOIN users u ON u.id = m.user_id
          WHERE m.circle_id = $1
-           AND m.role IN ('admin', 'family', 'professional')
+           AND m.role IN ('admin', 'family', 'nurse', 'helper')
          ORDER BY u.name`,
         [circleId, start, end]
     );

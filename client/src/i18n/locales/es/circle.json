@@ -43,14 +43,16 @@
   "roles": {
     "admin": "Administrador",
     "family": "Familia",
-    "professional": "Profesional",
+    "nurse": "Enfermero/a",
+    "helper": "Auxiliar a domicilio",
     "neighbor": "Vecino/allegado",
     "viewer": "Solo lectura"
   },
   "roleHints": {
     "admin": "Gestiona el círculo, los miembros y las invitaciones. Acceso completo.",
     "family": "Escribe en todo: diario, perfil del familiar, calendario, gastos.",
-    "professional": "Escribe en el diario, las constantes y los medicamentos.",
+    "nurse": "Escribe en el diario, las constantes y los medicamentos.",
+    "helper": "Escribe en el diario, las constantes y los medicamentos.",
     "neighbor": "Escribe notas sencillas en el diario y consulta el calendario.",
     "viewer": "Consulta sin modificar nada."
   },
@@ -72,7 +74,8 @@
     "editProfile": "Editar el perfil",
     "profileTitle": "Perfil del miembro",
     "profileHint": "El nombre y la foto son los de la cuenta: cambian en todos los círculos de esta persona. La dirección de correo y la contraseña siguen siendo suyas.",
-    "profileSaved": "Perfil actualizado"
+    "profileSaved": "Perfil actualizado",
+    "roleReview": "Era «Profesional»: elija su oficio."
   },
   "invites": {
     "title": "Invitaciones",

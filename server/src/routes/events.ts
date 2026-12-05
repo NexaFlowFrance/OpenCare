@@ -1,7 +1,7 @@
 import { Router, Response } from 'express';
 import { query } from '../db';
 import { authMiddleware } from '../middleware/auth';
-import { circleMiddleware, CircleRequest, CircleRole } from '../middleware/circle';
+import { circleMiddleware, CircleRequest, CircleRole, CARE_WORKER_ROLES } from '../middleware/circle';
 import { toNullIfEmpty } from '../lib/normalize';
 import { broadcastToCircle } from '../lib/broadcaster';
 import { germanError, langFromRequest, t } from '../lib/i18n';
@@ -11,7 +11,7 @@ const router = Router();
 export const EVENT_CATEGORIES = ['visit', 'medical', 'nurse', 'aide', 'other'] as const;
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 
-/** Categories a professional can manage (their own care visits, never medical/other). */
+/** Categories a nurse or helper can manage (their own care visits, never medical/other). */
 const PROFESSIONAL_CATEGORIES: EventCategory[] = ['visit', 'nurse', 'aide'];
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -322,14 +322,14 @@ export const expandEventOccurrences = (
 
 const canWriteCategory = (role: CircleRole | undefined, category: EventCategory): boolean => {
     if (role === 'admin' || role === 'family') return true;
-    if (role === 'professional') return PROFESSIONAL_CATEGORIES.includes(category);
+    if (role && CARE_WORKER_ROLES.includes(role)) return PROFESSIONAL_CATEGORIES.includes(category);
     return false;
 };
 
-/** Professionals may only touch their own visit/nurse/aide events. */
+/** Nurses and helpers may only touch their own visit/nurse/aide events. */
 const canManageExisting = (req: CircleRequest, event: { created_by: string | null; category: EventCategory }): boolean => {
     if (req.circleRole === 'admin' || req.circleRole === 'family') return true;
-    if (req.circleRole === 'professional') {
+    if (req.circleRole && CARE_WORKER_ROLES.includes(req.circleRole)) {
         return event.created_by === req.userId && PROFESSIONAL_CATEGORIES.includes(event.category);
     }
     return false;

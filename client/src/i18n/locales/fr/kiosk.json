@@ -42,7 +42,8 @@
     "roles": {
       "admin": "Famille",
       "family": "Famille",
-      "professional": "Professionnel(le)",
+      "nurse": "Infirmier(ère)",
+      "helper": "Aide à domicile",
       "neighbor": "Voisin(e)",
       "viewer": "Proche"
     }
@@ -246,7 +247,10 @@
       "triggers": "Ce qui contrarie",
       "calming": "Ce qui apaise",
       "emergency": "En cas d'urgence"
-    }
+    },
+    "tasksTitle": "Vos tâches",
+    "taskTick": "Fait ?",
+    "taskDone": "Fait"
   },
   "reminder": {
     "title": "C'est l'heure de tes médicaments",

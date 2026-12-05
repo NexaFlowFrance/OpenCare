@@ -42,7 +42,8 @@
     "roles": {
       "admin": "Family",
       "family": "Family",
-      "professional": "Professional",
+      "nurse": "Nurse",
+      "helper": "Helper",
       "neighbor": "Neighbor",
       "viewer": "Loved one"
     }
@@ -246,7 +247,10 @@
       "triggers": "Triggers",
       "calming": "What calms",
       "emergency": "In an emergency"
-    }
+    },
+    "tasksTitle": "Your tasks",
+    "taskTick": "Done?",
+    "taskDone": "Done"
   },
   "reminder": {
     "title": "It is time for your medication",

@@ -75,6 +75,8 @@
     "prescriptions_other": "{{count}} recetas por renovar",
     "tasks_overdue_one": "{{count}} tarea atrasada",
     "tasks_overdue_other": "{{count}} tareas atrasadas",
+    "roles_to_review_one": "{{count}} miembro por revisar: ¿enfermero/a o auxiliar a domicilio?",
+    "roles_to_review_other": "{{count}} miembros por revisar: ¿enfermero/a o auxiliar a domicilio?",
     "visitor_present": "{{name}} está aquí desde las {{time}}",
     "appointments": "Pronto: {{title}} a las {{time}}",
     "acknowledge": "Me ocupo yo",

@@ -120,7 +120,7 @@ const Documents: React.FC = () => {
     const [previewLoading, setPreviewLoading] = useState(false);
 
     const canRead = myRole !== null && myRole !== 'neighbor';
-    const canUpload = myRole === 'admin' || myRole === 'family' || myRole === 'professional';
+    const canUpload = myRole === 'admin' || myRole === 'family' || myRole === 'nurse' || myRole === 'helper';
 
     const sizeFormatter = useMemo(
         () => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }),

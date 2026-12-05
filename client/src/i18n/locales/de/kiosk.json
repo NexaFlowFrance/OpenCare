@@ -42,7 +42,8 @@
     "roles": {
       "admin": "Familie",
       "family": "Familie",
-      "professional": "Fachperson",
+      "nurse": "Pflegefachperson",
+      "helper": "Haushilfe",
       "neighbor": "Nachbarschaft",
       "viewer": "Betreute Person"
     }
@@ -246,7 +247,10 @@
       "triggers": "Auslöser",
       "calming": "Was beruhigt",
       "emergency": "Im Notfall"
-    }
+    },
+    "tasksTitle": "Ihre Aufgaben",
+    "taskTick": "Erledigt?",
+    "taskDone": "Erledigt"
   },
   "reminder": {
     "title": "Zeit für Ihre Medikamente",

@@ -61,7 +61,9 @@
     "priority": "Priorität",
     "frequency": "Wiederholung",
     "assignees": "Zuweisen (optional)",
-    "noMembers": "Noch keine Mitglieder im Kreis."
+    "noMembers": "Noch keine Mitglieder im Kreis.",
+    "role": "Einer Rolle zuweisen (optional)",
+    "roleHint": "Alle mit dieser Rolle sehen die Aufgabe, auf ihrer Startseite und im Kiosk-Modus, wenn sie sich anmelden. Familie und Administratoren sehen alle Aufgaben."
   },
   "confirmDelete": "Diese Aufgabe löschen?",
   "errors": {
@@ -70,5 +72,11 @@
     "toggle": "Die Aufgabe konnte nicht aktualisiert werden.",
     "save": "Die Aufgabe konnte nicht gespeichert werden.",
     "delete": "Die Aufgabe konnte nicht gelöscht werden."
+  },
+  "roles": {
+    "none": "Keine Rolle",
+    "nurse": "Pflegefachperson",
+    "helper": "Haushilfe",
+    "family": "Familie"
   }
 }
