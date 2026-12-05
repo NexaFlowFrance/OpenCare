@@ -1,7 +1,7 @@
 import { Router, Response } from 'express';
 import { query } from '../db';
 import { authMiddleware } from '../middleware/auth';
-import { circleMiddleware, requireRole, CircleRequest } from '../middleware/circle';
+import { circleMiddleware, requireRole, CircleRequest, CARE_WORKER_ROLES } from '../middleware/circle';
 import { broadcastToCircle } from '../lib/broadcaster';
 import { FILE_DATA_URL_REGEX } from '../lib/dataUrls';
 
@@ -19,9 +19,9 @@ const base64ByteSize = (base64: string): number => {
 };
 
 // Documents are sensitive (insurance, legal rulings): neighbors cannot read them.
-const requireDocumentReader = requireRole('admin', 'family', 'professional', 'viewer');
-// A professional can upload too (e.g. a physiotherapist dropping a report).
-const requireDocumentUploader = requireRole('admin', 'family', 'professional');
+const requireDocumentReader = requireRole('admin', 'family', ...CARE_WORKER_ROLES, 'viewer');
+// A nurse or home aide can upload too (e.g. a care report).
+const requireDocumentUploader = requireRole('admin', 'family', ...CARE_WORKER_ROLES);
 
 // Light projection: the file itself (a data URL) is only returned by GET /:id
 const DOCUMENT_LIST_FIELDS = `d.id, d.circle_id, d.title, d.category, d.mime_type,
@@ -77,7 +77,7 @@ router.get('/:id', requireDocumentReader, async (req: CircleRequest, res: Respon
     }
 });
 
-// Upload a document (admin, family and professional)
+// Upload a document (admin, family, nurse, helper)
 router.post('/', requireDocumentUploader, async (req: CircleRequest, res: Response) => {
     try {
         const { title, category, file, notes } = req.body;

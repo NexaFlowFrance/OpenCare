@@ -18,6 +18,7 @@ export type AttentionKind =
     | 'medication_stock'
     | 'prescriptions'
     | 'tasks_overdue'
+    | 'roles_to_review'
     | 'visitor_present'
     | 'appointments';
 export type AttentionSeverity = 'urgent' | 'warn' | 'info';
@@ -54,11 +55,12 @@ const SEVERITY: Record<AttentionKind, AttentionSeverity> = {
     medication_stock: 'warn',
     prescriptions: 'warn',
     tasks_overdue: 'warn',
+    roles_to_review: 'warn',
     visitor_present: 'info',
     appointments: 'info',
 };
 
-const ORDER: AttentionKind[] = ['help', 'presence', 'missed_intakes', 'vitals_out_of_range', 'medication_stock', 'prescriptions', 'tasks_overdue', 'visitor_present', 'appointments'];
+const ORDER: AttentionKind[] = ['help', 'presence', 'missed_intakes', 'vitals_out_of_range', 'medication_stock', 'prescriptions', 'tasks_overdue', 'roles_to_review', 'visitor_present', 'appointments'];
 
 /** Fenetre de rappel des mesures hors plage. */
 const VITALS_WINDOW_DAYS = 7;
@@ -72,13 +74,23 @@ const stamp = (value: unknown): string | null => {
 
 const SNIPPET = 140;
 
-export async function loadAttention(circleId: string, includeHealth: boolean, now: Date = new Date()): Promise<AttentionItem[]> {
+/**
+ * tasksFilter: lib/taskRoles visibleTasks(req, 2), so overdue role tasks only reach their role.
+ * isAdmin: only admins can change roles, so only they get roles_to_review.
+ */
+export async function loadAttention(
+    circleId: string,
+    includeHealth: boolean,
+    now: Date = new Date(),
+    tasksFilter: { sql: string; params: unknown[] } = { sql: 'TRUE', params: [] },
+    isAdmin = false,
+): Promise<AttentionItem[]> {
     const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
     const dayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
     const soon = new Date(now.getTime() + 2 * 60 * 60 * 1000);
     const none = Promise.resolve({ rows: [] as any[] });
 
-    const [incidents, presence, missed, prescriptions, tasks, visits, events, openHelp, lowStock, outOfRange] = await Promise.all([
+    const [incidents, presence, missed, prescriptions, tasks, visits, events, openHelp, lowStock, outOfRange, toReview] = await Promise.all([
         query(
             `SELECT id, author_name, content, occurred_at
              FROM journal_entries
@@ -124,9 +136,10 @@ export async function loadAttention(circleId: string, includeHealth: boolean, no
             `SELECT id, title AS label, due_date
              FROM tasks
              WHERE circle_id = $1 AND is_completed = FALSE AND due_date IS NOT NULL AND due_date < NOW()
+               AND ${tasksFilter.sql}
              ORDER BY due_date
              LIMIT 20`,
-            [circleId]
+            [circleId, ...tasksFilter.params]
         ),
         query(
             `SELECT ${VISIT_COLUMNS} FROM visits
@@ -177,6 +190,16 @@ export async function loadAttention(circleId: string, includeHealth: boolean, no
                 [circleId, VITALS_WINDOW_DAYS]
             )
             : none,
+        // Anciens "professional" passes en nurse par la migration (db.ts) : nurse ou helper ?
+        isAdmin
+            ? query(
+                `SELECT m.id, u.name AS label
+                 FROM circle_members m JOIN users u ON u.id = m.user_id
+                 WHERE m.circle_id = $1 AND m.role_review = TRUE
+                 ORDER BY u.name`,
+                [circleId]
+            )
+            : none,
     ]);
 
     const items: AttentionItem[] = [];
@@ -219,6 +242,7 @@ export async function loadAttention(circleId: string, includeHealth: boolean, no
     })));
 
     push('tasks_overdue', tasks.rows.length, '/tasks', (tasks.rows as any[]).map((r) => ({ id: r.id, label: r.label, when: stamp(r.due_date) })));
+    push('roles_to_review', toReview.rows.length, '/circle', (toReview.rows as any[]).map((r) => ({ id: r.id, label: r.label, when: null })));
 
     const active = visits.rows as VisitRow[];
     push('visitor_present', active.length, '/visitors', active.map((v) => ({

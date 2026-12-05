@@ -48,7 +48,8 @@
   "roles": {
     "admin": "Administrator",
     "family": "Familie",
-    "professional": "Fachperson",
+    "nurse": "Pflegefachperson",
+    "helper": "Haushilfe",
     "neighbor": "Nachbarschaft / Freundeskreis",
     "viewer": "Nur Lesen"
   },

@@ -10,6 +10,7 @@ import {
 import { toNullIfEmpty } from '../lib/normalize';
 import { broadcastToCircle } from '../lib/broadcaster';
 import { editAction, logChange } from '../lib/changeLog';
+import { parseTaskRole, visibleTasks } from '../lib/taskRoles';
 
 const TASK_TRACKED_FIELDS = ['title', 'description', 'category', 'due_date', 'frequency', 'priority', 'assigned_to'];
 
@@ -71,12 +72,14 @@ const enrichTasksWithMembers = async (tasks: any[], circleId: string) => {
     });
 };
 
-// List the circle's tasks (every member, viewer included)
+// List the circle's tasks (every member, viewer included; role tasks only reach their role)
 router.get('/', async (req: CircleRequest, res: Response) => {
     try {
+        const visible = visibleTasks(req, 2);
         const result = await query(
-            'SELECT * FROM tasks WHERE circle_id = $1 ORDER BY due_date ASC NULLS LAST, created_at DESC',
-            [req.circleId]
+            `SELECT * FROM tasks WHERE circle_id = $1 AND ${visible.sql}
+             ORDER BY due_date ASC NULLS LAST, created_at DESC`,
+            [req.circleId, ...visible.params]
         );
         const tasks = await enrichTasksWithMembers(result.rows, req.circleId!);
         res.json({ success: true, data: tasks });
@@ -89,19 +92,20 @@ router.get('/', async (req: CircleRequest, res: Response) => {
 // Task statistics for the circle (every member)
 router.get('/statistics', async (req: CircleRequest, res: Response) => {
     try {
+        const visible = visibleTasks(req, 2);
         const result = await query(
             `SELECT
                 COUNT(*) AS total,
                 COUNT(*) FILTER (WHERE is_completed = true) AS completed,
                 COUNT(*) FILTER (WHERE is_completed = false) AS pending
-             FROM tasks WHERE circle_id = $1`,
-            [req.circleId]
+             FROM tasks WHERE circle_id = $1 AND ${visible.sql}`,
+            [req.circleId, ...visible.params]
         );
         const byCategoryResult = await query(
             `SELECT category, COUNT(*)::int AS count
-             FROM tasks WHERE circle_id = $1 AND is_completed = false
+             FROM tasks WHERE circle_id = $1 AND is_completed = false AND ${visible.sql}
              GROUP BY category`,
-            [req.circleId]
+            [req.circleId, ...visible.params]
         );
 
         const stats = result.rows[0];
@@ -133,7 +137,7 @@ router.get('/statistics', async (req: CircleRequest, res: Response) => {
 // Create task (admin and family)
 router.post('/', requireContentWriter, async (req: CircleRequest, res: Response) => {
     try {
-        const { title, description, category, due_date, frequency, priority, assigned_to } = req.body;
+        const { title, description, category, due_date, frequency, priority, assigned_to, assigned_role } = req.body;
 
         const cleanedTitle = typeof title === 'string' ? title.trim() : '';
         if (!cleanedTitle) {
@@ -142,10 +146,11 @@ router.post('/', requireContentWriter, async (req: CircleRequest, res: Response)
 
         const assignedTo = sanitizeAssignedTo(assigned_to);
         await ensureMembersBelongToCircle(assignedTo, req.circleId!);
+        const assignedRole = parseTaskRole(assigned_role ?? null);
 
         const result = await query(
-            `INSERT INTO tasks (circle_id, title, description, category, due_date, frequency, priority, assigned_to)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb) RETURNING *`,
+            `INSERT INTO tasks (circle_id, title, description, category, due_date, frequency, priority, assigned_to, assigned_role)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9) RETURNING *`,
             [
                 req.circleId,
                 cleanedTitle,
@@ -155,6 +160,7 @@ router.post('/', requireContentWriter, async (req: CircleRequest, res: Response)
                 toNullIfEmpty(frequency),
                 toNullIfEmpty(priority),
                 JSON.stringify(assignedTo),
+                assignedRole,
             ]
         );
 
@@ -166,12 +172,15 @@ router.post('/', requireContentWriter, async (req: CircleRequest, res: Response)
         if (error instanceof Error && error.message === 'INVALID_MEMBER') {
             return res.status(400).json({ success: false, error: 'Assigned member not found in this circle' });
         }
+        if (error instanceof Error && error.message === 'INVALID_ROLE') {
+            return res.status(400).json({ success: false, error: 'Invalid role' });
+        }
         console.error('Create task error:', error);
         res.status(500).json({ success: false, error: 'Internal server error' });
     }
 });
 
-// Toggle completion (any role except viewer: a professional may check
+// Toggle completion (any role except viewer: a nurse or helper may check
 // "groceries done" even though task editing is family-only).
 // Body: optional { is_completed: boolean }; without it the status is toggled.
 router.put('/:id/complete', requireJournalWriter, async (req: CircleRequest, res: Response) => {
@@ -179,9 +188,11 @@ router.put('/:id/complete', requireJournalWriter, async (req: CircleRequest, res
         const { id } = req.params;
         const { is_completed } = req.body ?? {};
 
+        // A role task can only be ticked by the people who can see it.
+        const visible = visibleTasks(req, 3);
         const existingResult = await query(
-            'SELECT * FROM tasks WHERE id = $1 AND circle_id = $2',
-            [id, req.circleId]
+            `SELECT * FROM tasks WHERE id = $1 AND circle_id = $2 AND ${visible.sql}`,
+            [id, req.circleId, ...visible.params]
         );
         if (existingResult.rows.length === 0) {
             return res.status(404).json({ success: false, error: 'Task not found' });
@@ -225,7 +236,7 @@ router.put('/:id/complete', requireJournalWriter, async (req: CircleRequest, res
 router.put('/:id', requireContentWriter, async (req: CircleRequest, res: Response) => {
     try {
         const { id } = req.params;
-        const { title, description, category, is_completed, due_date, frequency, priority, assigned_to } = req.body;
+        const { title, description, category, is_completed, due_date, frequency, priority, assigned_to, assigned_role } = req.body;
 
         const existingResult = await query(
             'SELECT * FROM tasks WHERE id = $1 AND circle_id = $2',
@@ -279,6 +290,10 @@ router.put('/:id', requireContentWriter, async (req: CircleRequest, res: Respons
             updates.push(`assigned_to = $${values.length}::jsonb`);
         }
 
+        if (assigned_role !== undefined) {
+            pushUpdate('assigned_role', parseTaskRole(assigned_role));
+        }
+
         if (is_completed !== undefined) {
             const isCompleted = Boolean(is_completed);
             const wasCompleted = Boolean(existing.is_completed);
@@ -321,6 +336,9 @@ router.put('/:id', requireContentWriter, async (req: CircleRequest, res: Respons
     } catch (error) {
         if (error instanceof Error && error.message === 'INVALID_MEMBER') {
             return res.status(400).json({ success: false, error: 'Assigned member not found in this circle' });
+        }
+        if (error instanceof Error && error.message === 'INVALID_ROLE') {
+            return res.status(400).json({ success: false, error: 'Invalid role' });
         }
         console.error('Update task error:', error);
         res.status(500).json({ success: false, error: 'Internal server error' });

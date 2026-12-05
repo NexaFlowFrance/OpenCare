@@ -29,7 +29,7 @@ interface PendingReset {
     url: string | null;
 }
 
-const ROLES: CircleRole[] = ['admin', 'family', 'professional', 'neighbor', 'viewer'];
+const ROLES: CircleRole[] = ['admin', 'family', 'nurse', 'helper', 'neighbor', 'viewer'];
 const CURRENCIES = ['EUR', 'CHF', 'CAD', 'USD', 'GBP'];
 // A magic link opens the journal without an account: it expires unless someone chooses otherwise.
 const DEFAULT_LINK_DAYS = '90';
@@ -39,6 +39,8 @@ interface Member {
     circle_id: string;
     user_id: string;
     role: CircleRole;
+    /** Was "professional" before the update: an admin confirms nurse or helper. */
+    role_review?: boolean;
     color: string;
     created_at: string;
     name: string;
@@ -407,7 +409,7 @@ const Circle: React.FC = () => {
     const myMember = detail?.members.find((m) => m.user_id === user?.id) ?? null;
 
     const changeMemberRole = async (member: Member, role: string) => {
-        if (!circleId || role === member.role) return;
+        if (!circleId || (role === member.role && !member.role_review)) return;
         try {
             await api.put(`/api/circles/${circleId}/members/${member.id}`, { role });
             showToast({ title: t('circle:members.roleUpdated') });
@@ -804,6 +806,16 @@ const Circle: React.FC = () => {
                                     <Badge variant={roleBadgeVariant(member.role)}>
                                         {t(`circle:roles.${member.role}`)}
                                     </Badge>
+                                )}
+                                {isAdmin && member.role_review && (
+                                    <div className="flex basis-full flex-wrap items-center gap-2 pl-[52px]">
+                                        <span className="text-caption text-warning">{t('circle:members.roleReview')}</span>
+                                        {(['nurse', 'helper'] as const).map((role) => (
+                                            <Button key={role} variant="secondary" size="sm" onClick={() => void changeMemberRole(member, role)}>
+                                                {t(`circle:roles.${role}`)}
+                                            </Button>
+                                        ))}
+                                    </div>
                                 )}
                             </div>
                         );

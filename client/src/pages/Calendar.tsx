@@ -26,7 +26,7 @@ import { shiftEndTime } from '../lib/clock';
 type EventCategory = 'visit' | 'medical' | 'nurse' | 'aide' | 'other';
 
 const CATEGORIES: EventCategory[] = ['visit', 'medical', 'nurse', 'aide', 'other'];
-/** Categories a professional can create and manage (their own care visits). */
+/** Categories a nurse or helper can create and manage (their own care visits). */
 const PRO_CATEGORIES: EventCategory[] = ['visit', 'nurse', 'aide'];
 
 /** Soft semantic palette: dot color + muted chip background per category. */
@@ -235,12 +235,13 @@ const Calendar: React.FC = () => {
     const [feedBusy, setFeedBusy] = useState(false);
     const [feedCopied, setFeedCopied] = useState(false);
 
-    const canCreate = canWriteContent || myRole === 'professional';
+    const isCareWorker = myRole === 'nurse' || myRole === 'helper';
+    const canCreate = canWriteContent || isCareWorker;
     const categoryChoices = canWriteContent ? CATEGORIES : PRO_CATEGORIES;
 
     const canManage = (occ: EventOccurrence): boolean => {
         if (canWriteContent) return true;
-        if (myRole === 'professional') {
+        if (isCareWorker) {
             return occ.created_by === user?.id && PRO_CATEGORIES.includes(occ.category);
         }
         return false;

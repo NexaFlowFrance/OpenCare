@@ -1,0 +1,71 @@
+import { describe, it, expect } from 'vitest';
+import { parseTaskRole, visibleTasks, VISITOR_TASK_ROLE } from '../../server/src/lib/taskRoles';
+import { legacyRole, type CircleRequest } from '../../server/src/middleware/circle';
+
+/**
+ * Taches confiees a un role : ce qu'on accepte du client, et qui voit quoi.
+ * Le filtre SQL prend [voit tout, role du membre, id du membre].
+ */
+
+const req = (circleRole: CircleRequest['circleRole']) => ({ circleRole, memberId: 'm-1' }) as CircleRequest;
+
+describe('parseTaskRole', () => {
+    it('accepte les trois roles et retire le role avec null ou vide', () => {
+        expect(parseTaskRole('nurse')).toBe('nurse');
+        expect(parseTaskRole('helper')).toBe('helper');
+        expect(parseTaskRole('family')).toBe('family');
+        expect(parseTaskRole(null)).toBeNull();
+        expect(parseTaskRole('')).toBeNull();
+    });
+
+    it('refuse un role inconnu', () => {
+        for (const value of ['admin', 'professional', 'doctor', 42, {}]) {
+            expect(() => parseTaskRole(value), String(value)).toThrow('INVALID_ROLE');
+        }
+    });
+});
+
+describe('visibleTasks', () => {
+    it('numerote ses parametres a partir de $n', () => {
+        expect(visibleTasks(req('admin'), 2).sql).toBe(
+            '($2::boolean OR assigned_role IS NULL OR assigned_role = $3 OR assigned_to ? $4)'
+        );
+    });
+
+    it('admin et famille voient tout', () => {
+        expect(visibleTasks(req('admin'), 2).params[0]).toBe(true);
+        expect(visibleTasks(req('family'), 2).params[0]).toBe(true);
+    });
+
+    it('infirmier et aide voient les taches de leur role', () => {
+        expect(visibleTasks(req('nurse'), 2).params).toEqual([false, 'nurse', 'm-1']);
+        expect(visibleTasks(req('helper'), 2).params).toEqual([false, 'helper', 'm-1']);
+    });
+
+    it('voisin et lecture seule passent un role qui ne peut jamais etre un assigned_role', () => {
+        for (const role of ['neighbor', 'viewer'] as const) {
+            const [seesAll, asRole] = visibleTasks(req(role), 2).params;
+            expect(seesAll).toBe(false);
+            expect(() => parseTaskRole(asRole)).toThrow('INVALID_ROLE');
+        }
+    });
+});
+
+describe('legacyRole', () => {
+    it('lit l ancien role professional comme nurse et laisse le reste tel quel', () => {
+        expect(legacyRole('professional')).toBe('nurse');
+        expect(legacyRole('helper')).toBe('helper');
+        expect(legacyRole(undefined)).toBeUndefined();
+    });
+});
+
+describe('VISITOR_TASK_ROLE', () => {
+    it('donne au Kiosk les taches infirmier, aide et famille, rien aux autres visiteurs', () => {
+        expect(VISITOR_TASK_ROLE.nurse).toBe('nurse');
+        expect(VISITOR_TASK_ROLE.caregiver).toBe('helper');
+        expect(VISITOR_TASK_ROLE.family).toBe('family');
+        expect(VISITOR_TASK_ROLE.doctor).toBeUndefined();
+        expect(VISITOR_TASK_ROLE.friend).toBeUndefined();
+        expect(VISITOR_TASK_ROLE.other).toBeUndefined();
+    });
+});

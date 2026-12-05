@@ -61,7 +61,9 @@
     "priority": "Prioridad",
     "frequency": "Repetición",
     "assignees": "Asignar a (opcional)",
-    "noMembers": "Ningún miembro en el círculo por ahora."
+    "noMembers": "Ningún miembro en el círculo por ahora.",
+    "role": "Asignar a un rol (opcional)",
+    "roleHint": "Todas las personas con este rol ven la tarea, en su panel y en el modo Kiosco cuando registran su llegada. La familia y los administradores ven todas las tareas."
   },
   "confirmDelete": "¿Eliminar esta tarea?",
   "errors": {
@@ -70,5 +72,11 @@
     "toggle": "No se ha podido actualizar esta tarea.",
     "save": "No se ha podido guardar esta tarea.",
     "delete": "No se ha podido eliminar esta tarea."
+  },
+  "roles": {
+    "none": "Ningún rol",
+    "nurse": "Enfermero/a",
+    "helper": "Auxiliar a domicilio",
+    "family": "Familia"
   }
 }

@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, Rea
 import { api } from '../lib/api';
 import { useAuth } from './AuthContext';
 
-export type CircleRole = 'admin' | 'family' | 'professional' | 'neighbor' | 'viewer';
+export type CircleRole = 'admin' | 'family' | 'nurse' | 'helper' | 'neighbor' | 'viewer';
 
 /** Un cercle tel que listé par GET /api/circles (avec le rôle du user et le proche). */
 export interface CircleSummary {

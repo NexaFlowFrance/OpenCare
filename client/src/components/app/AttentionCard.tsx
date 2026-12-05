@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Activity, AlertTriangle, BellRing, CalendarDays, CheckSquare, ChevronRight, DoorOpen, FileText, PackageOpen, Pill, ShieldAlert } from 'lucide-react';
+import { Activity, AlertTriangle, BellRing, CalendarDays, CheckSquare, ChevronRight, DoorOpen, FileText, PackageOpen, Pill, ShieldAlert, UserCog } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { api } from '../../lib/api';
 import { cn } from '../../lib/utils';
@@ -15,7 +15,7 @@ import { formatVital, isVitalType, type UnitSystem } from '../../lib/units';
  * composant les traduit et les rend cliquables vers la page concernee.
  */
 
-export type AttentionKind = 'help' | 'presence' | 'missed_intakes' | 'vitals_out_of_range' | 'medication_stock' | 'prescriptions' | 'tasks_overdue' | 'visitor_present' | 'appointments';
+export type AttentionKind = 'help' | 'presence' | 'missed_intakes' | 'vitals_out_of_range' | 'medication_stock' | 'prescriptions' | 'tasks_overdue' | 'roles_to_review' | 'visitor_present' | 'appointments';
 export type AttentionSeverity = 'urgent' | 'warn' | 'info';
 
 export interface AttentionDetail {
@@ -47,6 +47,7 @@ const ICONS: Record<AttentionKind, React.ComponentType<{ className?: string }>> 
     medication_stock: PackageOpen,
     prescriptions: FileText,
     tasks_overdue: CheckSquare,
+    roles_to_review: UserCog,
     visitor_present: DoorOpen,
     appointments: CalendarDays,
 };
@@ -128,6 +129,8 @@ const AttentionCard: React.FC<Props> = ({ items, className, onChanged }) => {
                 return { title: t('dashboard:attention.prescriptions', { count: item.count }), detail: item.details.map((d) => `${d.label} (${dayOf(d.when)})`).join(', ') };
             case 'tasks_overdue':
                 return { title: t('dashboard:attention.tasks_overdue', { count: item.count }), detail: item.details.map((d) => d.label).join(', ') };
+            case 'roles_to_review':
+                return { title: t('dashboard:attention.roles_to_review', { count: item.count }), detail: item.details.map((d) => d.label).join(', ') };
             case 'visitor_present': {
                 const role = first?.extra ? t(`visitors:types.${first.extra}`, { defaultValue: '' }) : '';
                 return { title: t('dashboard:attention.visitor_present', { name: item.name ?? first?.label ?? '', time: timeOf(first?.when) }), detail: role };
