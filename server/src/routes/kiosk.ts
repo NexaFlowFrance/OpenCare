@@ -15,7 +15,7 @@ import { loadEmergencySheet } from '../lib/emergencySheet';
 import { loadRules, createHelpRequest, resolveTargets } from '../lib/escalation';
 import { fetchImmichRandomPhoto } from '../services/integrations/immich';
 import { checkIn, checkOut, addVisitNote, VISITOR_TYPES, VisitorType } from '../lib/visits';
-import { VISITOR_TASK_ROLE } from '../lib/taskRoles';
+import { VISITOR_TASK_ROLE, kioskTaskScope } from '../lib/taskRoles';
 import { assertSafeIntegrationUrl, UnsafeUrlError } from '../utils/urlGuard';
 import { langFromRequest, pickLang, textLang, type TextLang, type Lang } from '../lib/i18n';
 
@@ -392,13 +392,11 @@ router.post('/visits/:id/note', kioskOrMember(), allowDeviceOr(...JOURNAL_WRITER
 // lisibles et cochables pendant sa visite seulement.
 const activeVisitTaskRole = async (circleId: string, visitId: string) => {
     const result = await query(
-        `SELECT v.visitor_type, m.user_id
-         FROM visits v LEFT JOIN circle_members m ON m.id = v.member_id
-         WHERE v.id = $1 AND v.circle_id = $2 AND v.checked_out_at IS NULL`,
+        'SELECT visitor_type FROM visits WHERE id = $1 AND circle_id = $2 AND checked_out_at IS NULL',
         [visitId, circleId]
     );
-    const row = result.rows[0] as { visitor_type: VisitorType; user_id: string | null } | undefined;
-    return row ? { role: VISITOR_TASK_ROLE[row.visitor_type] ?? null, userId: row.user_id } : null;
+    const row = result.rows[0] as { visitor_type: VisitorType } | undefined;
+    return row ? { role: VISITOR_TASK_ROLE[row.visitor_type] ?? null } : null;
 };
 
 // GET /api/kiosk/visits/:id/tasks : open tasks given to the visitor's role
@@ -407,11 +405,12 @@ router.get('/visits/:id/tasks', kioskOrMember(), allowDeviceOr(...JOURNAL_WRITER
         const visit = await activeVisitTaskRole(req.circleId!, req.params.id);
         if (!visit) return res.status(404).json({ success: false, error: 'Not found' });
         if (!visit.role) return res.json({ success: true, data: [] });
+        const scope = kioskTaskScope(req, 3);
         const result = await query(
             `SELECT id, title, description, due_date, priority FROM tasks
-             WHERE circle_id = $1 AND assigned_role = $2 AND is_completed = false
+             WHERE circle_id = $1 AND assigned_role = $2 AND is_completed = false AND ${scope.sql}
              ORDER BY due_date ASC NULLS LAST, created_at DESC`,
-            [req.circleId, visit.role]
+            [req.circleId, visit.role, ...scope.params]
         );
         res.json({ success: true, data: result.rows });
     } catch (error) {
@@ -425,12 +424,14 @@ router.post('/visits/:id/tasks/:taskId/complete', kioskOrMember(), allowDeviceOr
     try {
         const visit = await activeVisitTaskRole(req.circleId!, req.params.id);
         if (!visit?.role) return res.status(404).json({ success: false, error: 'Not found' });
-        // completed_by: the member account the visitor picked at check-in, if any
+        const scope = kioskTaskScope(req, 5);
+        // completed_by: the signed-in member only. The member picked at check-in is
+        // unverified, so a paired screen (no account) leaves it empty.
         const result = await query(
             `UPDATE tasks SET is_completed = true, completed_at = NOW(), completed_by = $4
-             WHERE id = $1 AND circle_id = $2 AND assigned_role = $3 AND is_completed = false
+             WHERE id = $1 AND circle_id = $2 AND assigned_role = $3 AND is_completed = false AND ${scope.sql}
              RETURNING id`,
-            [req.params.taskId, req.circleId, visit.role, visit.userId]
+            [req.params.taskId, req.circleId, visit.role, req.userId ?? null, ...scope.params]
         );
         if (result.rows.length === 0) return res.status(404).json({ success: false, error: 'Not found' });
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'tasks', action: 'updated' });

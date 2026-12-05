@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseTaskRole, visibleTasks, VISITOR_TASK_ROLE } from '../../server/src/lib/taskRoles';
+import { parseTaskRole, visibleTasks, kioskTaskScope, VISITOR_TASK_ROLE } from '../../server/src/lib/taskRoles';
 import { legacyRole, type CircleRequest } from '../../server/src/middleware/circle';
 
 /**
@@ -67,5 +67,18 @@ describe('VISITOR_TASK_ROLE', () => {
         expect(VISITOR_TASK_ROLE.doctor).toBeUndefined();
         expect(VISITOR_TASK_ROLE.friend).toBeUndefined();
         expect(VISITOR_TASK_ROLE.other).toBeUndefined();
+    });
+});
+
+describe('kioskTaskScope', () => {
+    it('un ecran appaire garde le type de visiteur declare', () => {
+        expect(kioskTaskScope({ ...req(undefined), kioskDevice: { id: 'd-1' } }, 3)).toEqual({ sql: 'TRUE', params: [] });
+    });
+
+    it('une session de membre ne voit pas plus que la liste des taches', () => {
+        // Un voisin qui se declare infirmier par l'API reste un voisin.
+        expect(kioskTaskScope(req('neighbor'), 3)).toEqual(visibleTasks(req('neighbor'), 3));
+        expect(kioskTaskScope(req('neighbor'), 3).params).toEqual([false, 'neighbor', 'm-1']);
+        expect(kioskTaskScope(req('helper'), 5).sql).toContain('$5::boolean');
     });
 });

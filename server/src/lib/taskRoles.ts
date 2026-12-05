@@ -37,3 +37,11 @@ export const visibleTasks = (req: CircleRequest, n: number) => ({
         req.memberId ?? '',
     ] as unknown[],
 });
+
+/**
+ * Kiosk visit tasks. The visitor type is self-declared: on a paired screen that is
+ * the home's trust model, but a member session (any member can check in through the
+ * API) gets no more than visibleTasks, or it could declare a nurse visit to read them.
+ */
+export const kioskTaskScope = (req: CircleRequest & { kioskDevice?: unknown }, n: number) =>
+    req.kioskDevice ? { sql: 'TRUE', params: [] as unknown[] } : visibleTasks(req, n);
