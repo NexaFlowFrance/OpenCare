@@ -13,10 +13,14 @@ import {
 import { broadcastToCircle } from '../lib/broadcaster';
 import { IMAGE_DATA_URL_REGEX } from '../lib/dataUrls';
 import { ensureTodayIntakes, INTAKE_DISPLAY_COLUMNS, INTAKE_DISPLAY_FROM } from '../lib/intakes';
+import { NEIGHBOR_HIDDEN_LOG_SOURCES } from '../lib/changeLog';
 
 const router = Router();
 
-const JOURNAL_ENTRY_TYPES = ['visit', 'note', 'vital', 'medication', 'incident', 'mood'];
+// 'log' (a change made elsewhere in the app) is written by the server only (lib/changeLog):
+// nobody can sign a change they did not make.
+const WRITABLE_ENTRY_TYPES = ['visit', 'note', 'vital', 'medication', 'incident', 'mood'];
+const JOURNAL_ENTRY_TYPES = [...WRITABLE_ENTRY_TYPES, 'log'];
 // Magic links cannot log medication entries (intakes are confirmed elsewhere)
 const LINK_ENTRY_TYPES = ['visit', 'note', 'vital', 'mood', 'incident'];
 const VITAL_TYPES = ['weight', 'bp', 'pain', 'mood', 'temperature', 'glucose', 'spo2', 'heart_rate'];
@@ -72,6 +76,7 @@ router.get('/link/:linkToken/today', caregiverLinkMiddleware, async (req: Caregi
                  FROM journal_entries e
                  ${PHOTO_JOIN}
                  WHERE e.circle_id = $1
+                   AND e.type <> 'log'
                    AND e.occurred_at >= date_trunc('day', CURRENT_TIMESTAMP)
                    AND e.occurred_at < date_trunc('day', CURRENT_TIMESTAMP) + INTERVAL '1 day'
                  ORDER BY e.occurred_at DESC`,
@@ -147,7 +152,8 @@ router.post('/link/:linkToken/entries', caregiverLinkMiddleware, async (req: Car
 router.use(authMiddleware, circleMiddleware);
 
 // Paginated list of the circle's entries, most recent first, with photos.
-// Cursor pagination via ?before=<occurred_at>. Neighbors only see the last 7 days.
+// Cursor pagination via ?before=<occurred_at>. ?logs=0 leaves out the change log
+// and keeps the entries people wrote. Neighbors only see the last 7 days.
 router.get('/', async (req: CircleRequest, res: Response) => {
     try {
         const parsedLimit = parseInt(String(req.query.limit), 10);
@@ -174,6 +180,10 @@ router.get('/', async (req: CircleRequest, res: Response) => {
             values.push(req.query.type);
         }
 
+        if (req.query.logs === '0') {
+            conditions.push(`e.type <> 'log'`);
+        }
+
         if (typeof req.query.author === 'string' && req.query.author) {
             conditions.push(`e.author_user_id = $${idx++}`);
             values.push(req.query.author);
@@ -184,6 +194,9 @@ router.get('/', async (req: CircleRequest, res: Response) => {
             conditions.push(`e.occurred_at >= CURRENT_TIMESTAMP - INTERVAL '7 days'`);
             conditions.push(`e.type <> ALL($${idx++}::text[])`);
             values.push(NEIGHBOR_HIDDEN_JOURNAL_TYPES);
+            // nor the changes made in modules they cannot read (medications)
+            conditions.push(`NOT (e.type = 'log' AND e.data->>'source' = ANY($${idx++}::text[]))`);
+            values.push(NEIGHBOR_HIDDEN_LOG_SOURCES);
         }
 
         values.push(limit);
@@ -210,7 +223,7 @@ router.get('/', async (req: CircleRequest, res: Response) => {
 router.post('/', requireJournalWriter, async (req: CircleRequest, res: Response) => {
     const { type, content, data, occurred_at, photos } = req.body;
 
-    if (typeof type !== 'string' || !JOURNAL_ENTRY_TYPES.includes(type)) {
+    if (typeof type !== 'string' || !WRITABLE_ENTRY_TYPES.includes(type)) {
         return res.status(400).json({ success: false, error: 'Invalid entry type' });
     }
 
@@ -339,13 +352,14 @@ router.post('/', requireJournalWriter, async (req: CircleRequest, res: Response)
 router.put('/:id', async (req: CircleRequest, res: Response) => {
     try {
         const existing = await query(
-            'SELECT id, author_user_id FROM journal_entries WHERE id = $1 AND circle_id = $2',
+            'SELECT id, author_user_id, type FROM journal_entries WHERE id = $1 AND circle_id = $2',
             [req.params.id, req.circleId]
         );
         if (existing.rows.length === 0) {
             return res.status(404).json({ success: false, error: 'Entry not found' });
         }
-        const isAuthor = existing.rows[0].author_user_id === req.userId;
+        // A log line records who changed what: only an admin may touch it.
+        const isAuthor = existing.rows[0].author_user_id === req.userId && existing.rows[0].type !== 'log';
         if (!isAuthor && req.circleRole !== 'admin') {
             return res.status(403).json({ success: false, error: 'Insufficient role' });
         }
@@ -375,7 +389,7 @@ router.put('/:id', async (req: CircleRequest, res: Response) => {
             values.push(occurredAt);
         }
         if (type !== undefined) {
-            if (typeof type !== 'string' || !JOURNAL_ENTRY_TYPES.includes(type)) {
+            if (typeof type !== 'string' || !WRITABLE_ENTRY_TYPES.includes(type)) {
                 return res.status(400).json({ success: false, error: 'Invalid entry type' });
             }
             fields.push(`type = $${idx++}`);
@@ -409,13 +423,14 @@ router.put('/:id', async (req: CircleRequest, res: Response) => {
 router.delete('/:id', async (req: CircleRequest, res: Response) => {
     try {
         const existing = await query(
-            'SELECT id, author_user_id FROM journal_entries WHERE id = $1 AND circle_id = $2',
+            'SELECT id, author_user_id, type FROM journal_entries WHERE id = $1 AND circle_id = $2',
             [req.params.id, req.circleId]
         );
         if (existing.rows.length === 0) {
             return res.status(404).json({ success: false, error: 'Entry not found' });
         }
-        const isAuthor = existing.rows[0].author_user_id === req.userId;
+        // A log line records who changed what: only an admin may touch it.
+        const isAuthor = existing.rows[0].author_user_id === req.userId && existing.rows[0].type !== 'log';
         if (!isAuthor && req.circleRole !== 'admin') {
             return res.status(403).json({ success: false, error: 'Insufficient role' });
         }

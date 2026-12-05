@@ -121,7 +121,7 @@ router.get('/', async (req: CircleRequest, res: Response) => {
             query(
                 `SELECT id, author_name, type, content, occurred_at, created_at
                  FROM journal_entries
-                 WHERE circle_id = $1
+                 WHERE circle_id = $1 AND type <> 'log'
                    AND ($2::boolean OR (type <> ALL($3::text[]) AND occurred_at >= CURRENT_TIMESTAMP - INTERVAL '7 days'))
                  ORDER BY occurred_at DESC
                  LIMIT 5`,
@@ -245,7 +245,7 @@ router.get('/household', async (req: CircleRequest, res: Response) => {
                     : Promise.resolve(null),
                 query(
                     `SELECT author_name, occurred_at FROM journal_entries
-                     WHERE circle_id = $1 ORDER BY occurred_at DESC LIMIT 1`,
+                     WHERE circle_id = $1 AND type <> 'log' ORDER BY occurred_at DESC LIMIT 1`,
                     [circle.id]
                 ),
             ]);

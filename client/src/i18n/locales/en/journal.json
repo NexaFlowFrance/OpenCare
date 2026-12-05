@@ -36,7 +36,8 @@
     },
     "vitalSummary": "{{label}}: {{measure}}",
     "filters": {
-        "all": "All"
+        "all": "All",
+        "changes": "Changes"
     },
     "days": {
         "today": "Today",
@@ -96,5 +97,49 @@
         "valueRequired": "Enter a valid numeric value.",
         "photoTooLarge": "Photo is too large after compression (1.5 MB max).",
         "photoRead": "Could not read this image."
+    },
+    "log": {
+        "agenda": {
+            "created": "Appointment added: {{title}}, {{when}}",
+            "updated": "Appointment changed: {{title}}, {{when}}",
+            "moved": "Appointment moved: {{title}}, from {{from}} to {{when}}",
+            "deleted": "Appointment deleted: {{title}}, {{when}}",
+            "skipped": "Appointment cancelled: {{title}} on {{day}}",
+            "occurrence_moved": "Appointment moved: {{title}} of {{day}}, now {{when}}",
+            "restored": "Appointment restored: {{title}} on {{day}}"
+        },
+        "medications": {
+            "created": "Medication added: {{title}}",
+            "updated": "Medication changed: {{title}}",
+            "archived": "Medication archived: {{title}}",
+            "reactivated": "Medication reactivated: {{title}}",
+            "stock": "Stock updated: {{title}}, {{stock}} left",
+            "deleted": "Medication deleted: {{title}}"
+        },
+        "prescriptions": {
+            "created": "Prescription added: {{title}}",
+            "updated": "Prescription changed: {{title}}",
+            "deleted": "Prescription deleted: {{title}}"
+        },
+        "tasks": {
+            "created": "Task added: {{title}}",
+            "updated": "Task changed: {{title}}",
+            "completed": "Task done: {{title}}",
+            "reopened": "Task reopened: {{title}}",
+            "deleted": "Task deleted: {{title}}"
+        },
+        "shopping": {
+            "created": "Added to the shopping list: {{title}}",
+            "updated": "Shopping item changed: {{title}}",
+            "checked": "Bought: {{title}}",
+            "unchecked": "Back on the shopping list: {{title}}",
+            "deleted": "Removed from the shopping list: {{title}}",
+            "cleared": "Bought items cleared from the list: {{number}}"
+        },
+        "contacts": {
+            "created": "Contact added: {{title}}",
+            "updated": "Contact changed: {{title}}",
+            "deleted": "Contact deleted: {{title}}"
+        }
     }
 }
