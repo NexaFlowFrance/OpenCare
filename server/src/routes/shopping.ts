@@ -4,6 +4,7 @@ import { authMiddleware } from '../middleware/auth';
 import { circleMiddleware, requireJournalWriter, CircleRequest } from '../middleware/circle';
 import { toNullIfEmpty, toOptionalNumber } from '../lib/normalize';
 import { broadcastToCircle } from '../lib/broadcaster';
+import { editAction, logChange } from '../lib/changeLog';
 
 const router = Router();
 
@@ -57,6 +58,7 @@ router.post('/', requireJournalWriter, async (req: CircleRequest, res: Response)
         );
 
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'shopping', action: 'created' });
+        await logChange(req.circleId!, req.userId, { source: 'shopping', action: 'created', title: result.rows[0].name });
         res.json({ success: true, data: result.rows[0] });
     } catch (error) {
         console.error('Create shopping item error:', error);
@@ -78,6 +80,7 @@ router.put('/:id', requireJournalWriter, async (req: CircleRequest, res: Respons
             return res.status(400).json({ success: false, error: 'Invalid quantity format' });
         }
 
+        const before = await query('SELECT * FROM shopping_items WHERE id = $1 AND circle_id = $2', [id, req.circleId]);
         const result = await query(
             `UPDATE shopping_items
              SET name = COALESCE($1, name),
@@ -104,6 +107,9 @@ router.put('/:id', requireJournalWriter, async (req: CircleRequest, res: Respons
         }
 
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'shopping', action: 'updated' });
+        const action = editAction(before.rows[0], result.rows[0], ['name', 'category', 'quantity', 'unit', 'notes'],
+            { field: 'is_checked', on: 'checked', off: 'unchecked' });
+        if (action) await logChange(req.circleId!, req.userId, { source: 'shopping', action, title: result.rows[0].name });
         res.json({ success: true, data: result.rows[0] });
     } catch (error) {
         console.error('Update shopping item error:', error);
@@ -117,7 +123,7 @@ router.delete('/:id', requireJournalWriter, async (req: CircleRequest, res: Resp
         const { id } = req.params;
 
         const result = await query(
-            'DELETE FROM shopping_items WHERE id = $1 AND circle_id = $2 RETURNING id',
+            'DELETE FROM shopping_items WHERE id = $1 AND circle_id = $2 RETURNING id, name',
             [id, req.circleId]
         );
 
@@ -126,6 +132,7 @@ router.delete('/:id', requireJournalWriter, async (req: CircleRequest, res: Resp
         }
 
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'shopping', action: 'deleted' });
+        await logChange(req.circleId!, req.userId, { source: 'shopping', action: 'deleted', title: result.rows[0].name });
         res.json({ success: true, message: 'Item deleted' });
     } catch (error) {
         console.error('Delete shopping item error:', error);
@@ -136,12 +143,13 @@ router.delete('/:id', requireJournalWriter, async (req: CircleRequest, res: Resp
 // Clear checked items (any role except viewer)
 router.delete('/checked/clear', requireJournalWriter, async (req: CircleRequest, res: Response) => {
     try {
-        await query(
+        const cleared = await query(
             'DELETE FROM shopping_items WHERE circle_id = $1 AND is_checked = true',
             [req.circleId]
         );
 
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'shopping', action: 'deleted' });
+        if (cleared.rowCount) await logChange(req.circleId!, req.userId, { source: 'shopping', action: 'cleared', title: null, number: cleared.rowCount });
         res.json({ success: true, message: 'Checked items cleared' });
     } catch (error) {
         console.error('Clear checked items error:', error);
