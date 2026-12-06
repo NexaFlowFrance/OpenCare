@@ -191,7 +191,8 @@ const KioskVisitor: React.FC<Props> = ({ recipientName, members, dueNow, activeV
                     {error && <p className="mb-4 rounded-2xl px-4 py-3 font-bold" style={{ ...fs(18), backgroundColor: '#fdecec', color: C.red }} role="alert">{error}</p>}
 
                     {step === 'type' && (
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        // Two columns at most: at the kiosk font size, three leave labels like "Physiotherapie" too narrow and split them mid-word
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             {VISITOR_TYPES.map((value) => {
                                 const { bg, color, Icon } = TYPE_STYLES[value];
                                 return (
