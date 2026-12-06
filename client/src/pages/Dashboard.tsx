@@ -433,7 +433,8 @@ const Dashboard: React.FC = () => {
                             {(data?.last_journal_entries ?? []).slice(0, 4).map((entry) => (
                                 <li key={entry.id}>
                                     <p className="flex items-baseline justify-between gap-2 text-micro text-muted-foreground">
-                                        <span className="truncate font-medium text-foreground">
+                                        {/* wraps rather than truncates: the kiosk tag names the account */}
+                                        <span className="min-w-0 break-words font-medium text-foreground">
                                             {entry.author_name}
                                             {kioskOriginLabel(t, entry.data) && (
                                                 <span className="font-normal text-muted-foreground"> · {kioskOriginLabel(t, entry.data)}</span>
