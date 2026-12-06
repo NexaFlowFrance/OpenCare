@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { cn } from '../lib/utils';
+import { kioskOriginLabel } from '../lib/kioskOrigin';
 import { useAuth } from '../contexts/AuthContext';
 import { useCircle } from '../contexts/CircleContext';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
@@ -52,7 +53,7 @@ interface EntryData {
     value?: number | string;
     value2?: number | string | null;
     unit?: string | null;
-    // Change log line, written by server/src/lib/changeLog.ts
+    // Change log line (server/src/lib/changeLog.ts), or where a kiosk entry came from
     source?: string;
     action?: string;
     title?: string | null;
@@ -61,6 +62,8 @@ interface EntryData {
     date?: string;
     stock?: number | string | null;
     number?: number;
+    // Kiosk entry: the member whose login opened the kiosk (lib/kioskOrigin)
+    entered_by?: { name?: string } | null;
 }
 
 interface JournalEntry {
@@ -928,6 +931,7 @@ const Journal: React.FC = () => {
                             <div className="space-y-3">
                                 {dayEntries.map((entry) => {
                                     const summary = vitalSummary(entry.data) ?? logSummary(entry);
+                                    const origin = kioskOriginLabel(t, entry.data);
                                     return (
                                         <Card key={entry.id}>
                                             <CardContent className="p-4">
@@ -938,6 +942,9 @@ const Journal: React.FC = () => {
                                                     <div className="min-w-0 flex-1">
                                                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                                                             <span className="text-body font-semibold">{entry.author_name}</span>
+                                                            {origin && (
+                                                                <span className="text-micro text-muted-foreground">{origin}</span>
+                                                            )}
                                                             <span className="text-micro text-muted-foreground">
                                                                 {formatClock(entry.occurred_at)}
                                                             </span>

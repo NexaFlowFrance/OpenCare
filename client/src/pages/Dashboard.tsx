@@ -12,6 +12,7 @@ import { useCircle } from '../contexts/CircleContext';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { dateLocale, formatClock, intlLocale } from '../i18n/format';
 import { formatVital, type UnitSystem } from '../lib/units';
+import { kioskOriginLabel, type KioskOriginData } from '../lib/kioskOrigin';
 import WeeklyDigestCard from '../components/app/WeeklyDigestCard';
 import PresenceBanner from '../components/app/PresenceBanner';
 import HeatwaveBanner from '../components/app/HeatwaveBanner';
@@ -46,6 +47,7 @@ interface JournalEntry {
     content: string;
     occurred_at: string;
     created_at: string;
+    data?: KioskOriginData | null;
 }
 
 interface PendingTask {
@@ -431,7 +433,12 @@ const Dashboard: React.FC = () => {
                             {(data?.last_journal_entries ?? []).slice(0, 4).map((entry) => (
                                 <li key={entry.id}>
                                     <p className="flex items-baseline justify-between gap-2 text-micro text-muted-foreground">
-                                        <span className="truncate font-medium text-foreground">{entry.author_name}</span>
+                                        <span className="truncate font-medium text-foreground">
+                                            {entry.author_name}
+                                            {kioskOriginLabel(t, entry.data) && (
+                                                <span className="font-normal text-muted-foreground"> · {kioskOriginLabel(t, entry.data)}</span>
+                                            )}
+                                        </span>
                                         <span className="shrink-0">{relativeTime(entry.occurred_at)}</span>
                                     </p>
                                     {entry.content && (

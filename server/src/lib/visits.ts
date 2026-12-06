@@ -2,6 +2,7 @@ import { query } from '../db';
 import { createNotification } from './notifications';
 import { broadcastToCircle } from './broadcaster';
 import { isGerman, pick, pickLang, textLang, type TextLang, type Lang } from './i18n';
+import type { KioskSender } from '../middleware/kioskDevice';
 
 /**
  * Visites declarees en mode Kiosk : arrivee, note de passage, depart.
@@ -40,6 +41,7 @@ export interface VisitRow {
     circle_id: string;
     visitor_type: VisitorType;
     visitor_name: string;
+    /** Tapped on the screen, never verified: not for rights or attribution. */
     member_id: string | null;
     device_id: string | null;
     checked_in_at: string;
@@ -73,7 +75,7 @@ export async function checkIn(input: {
     visitorType: VisitorType;
     visitorName: string;
     memberId: string | null;
-    deviceId: string | null;
+    sender: KioskSender;
     lang: Lang;
 }): Promise<VisitRow> {
     const recipient = await query('SELECT first_name FROM care_recipients WHERE circle_id = $1', [input.circleId]);
@@ -88,7 +90,7 @@ export async function checkIn(input: {
             input.circleId,
             input.visitorName,
             journalContent({ visitor_name: input.visitorName, visitor_type: input.visitorType, checked_in_at: now }, input.lang, recipientName),
-            JSON.stringify({ source: 'kiosk_visitor', visitor_type: input.visitorType }),
+            JSON.stringify({ source: 'kiosk_visitor', visitor_type: input.visitorType, ...input.sender }),
         ]
     );
 
@@ -96,7 +98,7 @@ export async function checkIn(input: {
         `INSERT INTO visits (circle_id, visitor_type, visitor_name, member_id, device_id, journal_entry_id)
          VALUES ($1, $2, $3, $4, $5, $6)
          RETURNING ${VISIT_COLUMNS}`,
-        [input.circleId, input.visitorType, input.visitorName, input.memberId, input.deviceId, entry.rows[0].id]
+        [input.circleId, input.visitorType, input.visitorName, input.memberId, input.sender.device_id, entry.rows[0].id]
     );
     const row = visit.rows[0] as VisitRow;
     await query('UPDATE journal_entries SET data = data || $2::jsonb WHERE id = $1', [entry.rows[0].id, JSON.stringify({ visit_id: row.id })]);
@@ -164,15 +166,18 @@ export async function checkOut(circleId: string, visitId: string, lang: Lang): P
     return row;
 }
 
-/** Note de passage d'un professionnel : une entree de journal a son nom. */
-export async function addVisitNote(circleId: string, visitId: string, content: string): Promise<VisitRow | null> {
-    const current = await query(`SELECT ${VISIT_COLUMNS} FROM visits WHERE id = $1 AND circle_id = $2`, [visitId, circleId]);
+/** Note de passage d'un professionnel, pendant sa visite : une entree de journal a son nom. */
+export async function addVisitNote(circleId: string, visitId: string, content: string, sender: KioskSender): Promise<VisitRow | null> {
+    const current = await query(
+        `SELECT ${VISIT_COLUMNS} FROM visits WHERE id = $1 AND circle_id = $2 AND checked_out_at IS NULL`,
+        [visitId, circleId]
+    );
     const visit = current.rows[0] as VisitRow | undefined;
     if (!visit) return null;
     await query(
         `INSERT INTO journal_entries (circle_id, author_name, type, content, data)
          VALUES ($1, $2, 'visit', $3, $4)`,
-        [circleId, visit.visitor_name, content, JSON.stringify({ source: 'kiosk_visitor', visit_id: visit.id, visitor_type: visit.visitor_type, note: true })]
+        [circleId, visit.visitor_name, content, JSON.stringify({ source: 'kiosk_visitor', visit_id: visit.id, visitor_type: visit.visitor_type, note: true, ...sender })]
     );
     const updated = await query(
         `UPDATE visits SET note = CASE WHEN note IS NULL OR note = '' THEN $3 ELSE note || E'\\n' || $3 END

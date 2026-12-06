@@ -121,7 +121,8 @@ router.get('/', async (req: CircleRequest, res: Response) => {
             // Same scope as /api/journal: a neighbor gets the last 7 days, without
             // health entries (readings, doses, incidents).
             query(
-                `SELECT id, author_name, type, content, occurred_at, created_at
+                `SELECT id, author_name, type, content, occurred_at, created_at,
+                        jsonb_build_object('source', data->'source', 'entered_by', data->'entered_by') AS data
                  FROM journal_entries
                  WHERE circle_id = $1 AND type <> 'log'
                    AND ($2::boolean OR (type <> ALL($3::text[]) AND occurred_at >= CURRENT_TIMESTAMP - INTERVAL '7 days'))
