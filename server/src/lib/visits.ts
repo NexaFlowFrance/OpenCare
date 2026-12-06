@@ -3,6 +3,7 @@ import { createNotification } from './notifications';
 import { broadcastToCircle } from './broadcaster';
 import { isGerman, pick, pickLang, textLang, type TextLang, type Lang } from './i18n';
 import type { KioskSender } from '../middleware/kioskDevice';
+import type { VisitorType } from './roles';
 
 /**
  * Visites declarees en mode Kiosk : arrivee, note de passage, depart.
@@ -10,17 +11,14 @@ import type { KioskSender } from '../middleware/kioskDevice';
  * visiteur et previent les aidants (admin + famille), en leur langue.
  */
 
-export const VISITOR_TYPES = ['family', 'friend', 'caregiver', 'nurse', 'doctor', 'other'] as const;
-export type VisitorType = typeof VISITOR_TYPES[number];
-
-/** Les professionnels peuvent laisser une note et confirmer les medicaments. */
-export const PROFESSIONAL_VISITOR_TYPES: VisitorType[] = ['caregiver', 'nurse', 'doctor'];
+// Les types de visiteur viennent de lib/roles (un metier de soin = un type de visiteur).
+export { VISITOR_TYPES, PROFESSIONAL_VISITOR_TYPES, type VisitorType } from './roles';
 
 const TYPE_LABELS: Record<TextLang, Record<VisitorType, string>> = {
-    fr: { family: 'famille', friend: 'ami ou voisin', caregiver: 'aide à domicile', nurse: 'infirmier(ère)', doctor: 'médecin', other: 'visiteur' },
-    en: { family: 'family', friend: 'friend or neighbor', caregiver: 'home aide', nurse: 'nurse', doctor: 'doctor', other: 'visitor' },
-    es: { family: 'familia', friend: 'amigo o vecino', caregiver: 'auxiliar a domicilio', nurse: 'enfermero/a', doctor: 'médico', other: 'visitante' },
-    de: { family: "Familie", friend: "Freund oder Nachbar", caregiver: "Haushilfe", nurse: "Pflegefachperson", doctor: "Arztpraxis", other: "Besucher" },
+    fr: { family: 'famille', friend: 'ami ou voisin', caregiver: 'aide à domicile', nurse: 'infirmier(ère)', physio: 'kiné', doctor: 'médecin', other: 'visiteur' },
+    en: { family: 'family', friend: 'friend or neighbor', caregiver: 'home aide', nurse: 'nurse', physio: 'physiotherapist', doctor: 'doctor', other: 'visitor' },
+    es: { family: 'familia', friend: 'amigo o vecino', caregiver: 'auxiliar a domicilio', nurse: 'enfermero/a', physio: 'fisioterapeuta', doctor: 'médico', other: 'visitante' },
+    de: { family: "Familie", friend: "Freund oder Nachbar", caregiver: "Haushilfe", nurse: "Pflegefachperson", physio: "Physiotherapie", doctor: "Arztpraxis", other: "Besucher" },
 };
 
 const fmtTime = (d: Date, lang: Lang): string => pick(lang, {

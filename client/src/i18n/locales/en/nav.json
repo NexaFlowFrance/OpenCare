@@ -50,6 +50,7 @@
     "family": "Family",
     "nurse": "Nurse",
     "helper": "Helper",
+    "physio": "Physiotherapist",
     "neighbor": "Neighbour / friend",
     "viewer": "Read only"
   },

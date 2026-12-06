@@ -4,6 +4,7 @@ import path from 'path';
 import { loadEnv } from './config/loadEnv';
 import logger from './lib/logger';
 import { nodeTimeZone, pgTimeZoneOptions } from './lib/dbTimeZone';
+import { CIRCLE_ROLES, TASK_ROLES, VISITOR_TYPES } from './lib/roles';
 
 loadEnv();
 
@@ -129,6 +130,27 @@ const bootstrapSchema = async () => {
     await pool.query(sql);
     logger.info('db.bootstrap_complete');
     return true;
+};
+
+/**
+ * Keeps a CHECK (column IN (...)) constraint equal to a list from the code (lib/roles).
+ * It is recreated only while a value is missing, so it runs once per new value. A value
+ * removed from the list stays allowed: removing one needs its own data migration first.
+ */
+export const syncInCheck = (table: string, column: string, values: readonly string[]) => {
+    if (!values.every((v) => /^[a-z_]+$/.test(v))) throw new Error(`syncInCheck: unexpected value in ${values.join(',')}`);
+    const name = `${table}_${column}_check`;
+    const quoted = values.map((v) => `'${v}'`);
+    return `DO $$ BEGIN
+        IF NOT EXISTS (
+            SELECT 1 FROM pg_constraint
+            WHERE conname = '${name}'
+              AND pg_get_constraintdef(oid) LIKE ALL (ARRAY[${values.map((v) => `'%''${v}''%'`).join(', ')}])
+        ) THEN
+            ALTER TABLE ${table} DROP CONSTRAINT IF EXISTS ${name};
+            ALTER TABLE ${table} ADD CONSTRAINT ${name} CHECK (${column} IN (${quoted.join(', ')}));
+        END IF;
+    END $$;`;
 };
 
 export const runMigrations = async () => {
@@ -356,11 +378,18 @@ export const runMigrations = async () => {
                 ALTER TABLE ${table} DROP CONSTRAINT IF EXISTS ${table}_role_check;
                 UPDATE ${table} SET role = 'nurse'${table === 'circle_members' ? ', role_review = TRUE' : ''} WHERE role = 'professional';
                 ALTER TABLE ${table} ADD CONSTRAINT ${table}_role_check
-                    CHECK (role IN ('admin', 'family', 'nurse', 'helper', 'neighbor', 'viewer'));
+                    CHECK (role IN (${CIRCLE_ROLES.map((role) => `'${role}'`).join(', ')}));
             END IF;
         END $$;`),
-        // Taches confiees a un role (infirmier, aide, famille), en plus ou a la place de personnes.
-        `ALTER TABLE tasks ADD COLUMN IF NOT EXISTS assigned_role VARCHAR(20) CHECK (assigned_role IN ('nurse', 'helper', 'family'));`,
+        // Taches confiees a un role (lib/roles), en plus ou a la place de personnes.
+        `ALTER TABLE tasks ADD COLUMN IF NOT EXISTS assigned_role VARCHAR(20);`,
+        // Roles et types de visiteur : toujours les listes de lib/roles. Un role ajoute la-bas
+        // elargit ces contraintes au demarrage suivant (docs/ADDING_A_ROLE.md). Ces lignes
+        // restent apres les anciennes migrations de roles (professional ci-dessus).
+        syncInCheck('circle_members', 'role', CIRCLE_ROLES),
+        syncInCheck('circle_invites', 'role', CIRCLE_ROLES),
+        syncInCheck('tasks', 'assigned_role', TASK_ROLES),
+        syncInCheck('visits', 'visitor_type', VISITOR_TYPES),
     ];
 
     for (const migration of migrations) {

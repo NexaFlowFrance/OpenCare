@@ -45,6 +45,7 @@
     "family": "Famille",
     "nurse": "Infirmier(ère)",
     "helper": "Aide à domicile",
+    "physio": "Kiné",
     "neighbor": "Voisin/proche",
     "viewer": "Lecture seule"
   },
@@ -53,6 +54,7 @@
     "family": "Écrit partout : journal, profil du proche, calendrier, frais.",
     "nurse": "Écrit dans le journal, les constantes et les médicaments.",
     "helper": "Écrit dans le journal, les constantes et les médicaments.",
+    "physio": "Écrit dans le journal, les constantes et les médicaments.",
     "neighbor": "Écrit des notes simples au journal et consulte le calendrier.",
     "viewer": "Consulte sans rien modifier."
   },

@@ -45,6 +45,7 @@
     "family": "Familia",
     "nurse": "Enfermero/a",
     "helper": "Auxiliar a domicilio",
+    "physio": "Fisioterapeuta",
     "neighbor": "Vecino/allegado",
     "viewer": "Solo lectura"
   },
@@ -53,6 +54,7 @@
     "family": "Escribe en todo: diario, perfil del familiar, calendario, gastos.",
     "nurse": "Escribe en el diario, las constantes y los medicamentos.",
     "helper": "Escribe en el diario, las constantes y los medicamentos.",
+    "physio": "Escribe en el diario, las constantes y los medicamentos.",
     "neighbor": "Escribe notas sencillas en el diario y consulta el calendario.",
     "viewer": "Consulta sin modificar nada."
   },

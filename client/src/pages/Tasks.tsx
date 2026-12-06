@@ -9,6 +9,7 @@ import { dateLocale } from '../i18n/format';
 import { Button, Dialog, Input, Select, Textarea, DatePicker, Badge } from '../components/ui';
 import { EmptyState } from '../components/app';
 import { cn } from '../lib/utils';
+import { TASK_ROLES } from '../lib/roles';
 
 // Catégories normalisées côté serveur (tasks.ts: TASK_CATEGORIES)
 const TASK_CATEGORIES = ['shopping', 'pharmacy', 'laundry', 'admin', 'transport', 'home_maintenance', 'other'] as const;
@@ -18,7 +19,6 @@ const FREQUENCY_VALUES = ['Une fois', 'Quotidien', 'Hebdomadaire', 'Mensuel', 'A
 const PRIORITY_VALUES = ['Haute', 'Moyenne', 'Basse'] as const;
 
 // Rôles auxquels confier une tâche (serveur: lib/taskRoles.ts TASK_ROLES)
-const TASK_ROLES = ['nurse', 'helper', 'family'] as const;
 
 interface AssignedMember {
     id: string;

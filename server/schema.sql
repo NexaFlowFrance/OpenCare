@@ -50,13 +50,13 @@ CREATE TABLE households (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Roles: admin, family, nurse, helper (aide a domicile), neighbor, viewer
+-- Roles (server/src/lib/roles.ts): admin, family, nurse, helper (aide a domicile), physio (kine), neighbor, viewer
 CREATE TABLE circle_members (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     circle_id UUID NOT NULL REFERENCES care_circles(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     role VARCHAR(20) NOT NULL DEFAULT 'family'
-        CHECK (role IN ('admin', 'family', 'nurse', 'helper', 'neighbor', 'viewer')),
+        CHECK (role IN ('admin', 'family', 'nurse', 'helper', 'physio', 'neighbor', 'viewer')),
     -- Ancien "professional" passe en nurse par la migration : un admin confirme nurse ou helper
     role_review BOOLEAN NOT NULL DEFAULT FALSE,
     color VARCHAR(7) NOT NULL DEFAULT '#5B7C99',
@@ -109,7 +109,7 @@ CREATE TABLE circle_invites (
     token VARCHAR(64) UNIQUE NOT NULL,
     invitee_email TEXT,
     role VARCHAR(20) NOT NULL DEFAULT 'family'
-        CHECK (role IN ('admin', 'family', 'nurse', 'helper', 'neighbor', 'viewer')),
+        CHECK (role IN ('admin', 'family', 'nurse', 'helper', 'physio', 'neighbor', 'viewer')),
     status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'revoked')),
     expires_at TIMESTAMP NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -315,7 +315,7 @@ CREATE TABLE tasks (
     priority VARCHAR(50),
     assigned_to JSONB DEFAULT '[]'::jsonb,
     -- Tache confiee a un role (en plus ou a la place de personnes)
-    assigned_role VARCHAR(20) CHECK (assigned_role IN ('nurse', 'helper', 'family')),
+    assigned_role VARCHAR(20) CHECK (assigned_role IN ('nurse', 'helper', 'physio', 'family')),
     completed_at TIMESTAMP,
     completed_by UUID REFERENCES users(id) ON DELETE SET NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -555,7 +555,7 @@ CREATE TABLE visits (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     circle_id UUID NOT NULL REFERENCES care_circles(id) ON DELETE CASCADE,
     visitor_type VARCHAR(20) NOT NULL DEFAULT 'other'
-        CHECK (visitor_type IN ('family', 'friend', 'caregiver', 'nurse', 'doctor', 'other')),
+        CHECK (visitor_type IN ('family', 'friend', 'nurse', 'caregiver', 'physio', 'doctor', 'other')),
     visitor_name VARCHAR(100) NOT NULL,
     member_id UUID REFERENCES circle_members(id) ON DELETE SET NULL,
     device_id UUID REFERENCES kiosk_devices(id) ON DELETE SET NULL,

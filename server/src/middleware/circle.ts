@@ -1,14 +1,10 @@
 import { Response, NextFunction } from 'express';
 import { query } from '../db';
 import { AuthRequest } from './auth';
+import { CARE_WORKER_ROLES, type CircleRole } from '../lib/roles';
 
-export type CircleRole = 'admin' | 'family' | 'nurse' | 'helper' | 'neighbor' | 'viewer';
-
-/** Every role, in display order (helper = home aide). */
-export const CIRCLE_ROLES: CircleRole[] = ['admin', 'family', 'nurse', 'helper', 'neighbor', 'viewer'];
-
-/** The care jobs: same rights (journal, vitals, medications, documents, their own care visits). */
-export const CARE_WORKER_ROLES: CircleRole[] = ['nurse', 'helper'];
+// The roles are defined in lib/roles (how to add one: docs/ADDING_A_ROLE.md).
+export { CIRCLE_ROLES, CARE_WORKER_ROLES, type CircleRole } from '../lib/roles';
 
 /** The old "professional" role became nurse (db.ts migration); older clients and scripts may still send it. */
 export const legacyRole = (role: unknown): unknown => (role === 'professional' ? 'nurse' : role);

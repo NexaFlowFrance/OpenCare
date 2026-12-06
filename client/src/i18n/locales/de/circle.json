@@ -45,6 +45,7 @@
     "family": "Familie",
     "nurse": "Pflegefachperson",
     "helper": "Haushilfe",
+    "physio": "Physiotherapie",
     "neighbor": "Nachbarschaft / Freundeskreis",
     "viewer": "Nur Lesen"
   },
@@ -53,6 +54,7 @@
     "family": "Kann Pflegetagebuch, Profil, Kalender und Ausgaben bearbeiten.",
     "nurse": "Kann im Pflegetagebuch schreiben und Messwerte sowie Medikamente erfassen.",
     "helper": "Kann im Pflegetagebuch schreiben und Messwerte sowie Medikamente erfassen.",
+    "physio": "Kann im Pflegetagebuch schreiben und Messwerte sowie Medikamente erfassen.",
     "neighbor": "Kann einfache Notizen erfassen und den Kalender ansehen.",
     "viewer": "Kann Inhalte ansehen."
   },

@@ -92,6 +92,8 @@ good explanation.
 - Timestamps are naive local `TIMESTAMP` columns and naive local ISO strings. Never
   `toISOString()` on a value that will be compared to a column.
 - Every user-facing string goes through i18n, in French and English.
+- Roles and kiosk visitor types come from `server/src/lib/roles.ts`. To add a role, follow
+  [docs/ADDING_A_ROLE.md](docs/ADDING_A_ROLE.md).
 
 ## Commit and pull request
 

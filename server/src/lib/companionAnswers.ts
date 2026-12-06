@@ -115,11 +115,12 @@ const UNIT_LABELS: Record<Exclude<CompanionLang, 'de-CH'>, Record<string, [strin
     de: { tablet: ["Tablette", "Tabletten"], capsule: ["Kapsel", "Kapseln"], ml: ["ml", "ml"], drop: ["Tropfen", "Tropfen"], sachet: ["Beutel", "Beutel"], patch: ["Pflaster", "Pflaster"], injection: ["Injektion", "Injektionen"], puff: ["Sprühstoß", "Sprühstöße"], application: ["Anwendung", "Anwendungen"], dose: ["Dosis", "Dosen"] },
 };
 
-const VISITOR_LABELS: Record<Exclude<CompanionLang, 'de-CH'>, Record<string, string>> = {
-    fr: { family: 'famille', friend: 'ami ou voisin', caregiver: 'aide à domicile', nurse: 'soins infirmiers', doctor: 'médecin', other: '' },
-    en: { family: 'family', friend: 'friend or neighbour', caregiver: 'home aide', nurse: 'nurse', doctor: 'doctor', other: '' },
-    es: { family: 'familia', friend: 'amigo o vecino', caregiver: 'auxiliar a domicilio', nurse: 'enfermería', doctor: 'médico', other: '' },
-    de: { family: "Familie", friend: "Freundes- oder Nachbarschaftskreis", caregiver: "Haushaltshilfe", nurse: "Pflegefachperson", doctor: "Arztpraxis", other: "" },
+/** Keyed by visitor type (lib/roles): tests/server/roles.test.ts checks every type has one. */
+export const VISITOR_LABELS: Record<Exclude<CompanionLang, 'de-CH'>, Record<string, string>> = {
+    fr: { family: 'famille', friend: 'ami ou voisin', caregiver: 'aide à domicile', nurse: 'soins infirmiers', physio: 'kiné', doctor: 'médecin', other: '' },
+    en: { family: 'family', friend: 'friend or neighbour', caregiver: 'home aide', nurse: 'nurse', physio: 'physiotherapist', doctor: 'doctor', other: '' },
+    es: { family: 'familia', friend: 'amigo o vecino', caregiver: 'auxiliar a domicilio', nurse: 'enfermería', physio: 'fisioterapia', doctor: 'médico', other: '' },
+    de: { family: "Familie", friend: "Freundes- oder Nachbarschaftskreis", caregiver: "Haushaltshilfe", nurse: "Pflegefachperson", physio: "Physiotherapie", doctor: "Arztpraxis", other: "" },
 };
 
 const EVENT_LABELS: Record<Exclude<CompanionLang, 'de-CH'>, Record<string, string>> = {

@@ -4,13 +4,14 @@ import { format, parseISO, differenceInMinutes } from 'date-fns';
 import { Users, Trash2, DoorOpen } from 'lucide-react';
 import { api } from '../lib/api';
 import { useCircle } from '../contexts/CircleContext';
+import type { VisitorType } from '../lib/roles';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { dateLocale, formatClock } from '../i18n/format';
 import { Card, CardContent, Button, Badge, useToast } from '../components/ui';
 
 interface Visit {
     id: string;
-    visitor_type: 'family' | 'friend' | 'caregiver' | 'nurse' | 'doctor' | 'other';
+    visitor_type: VisitorType;
     visitor_name: string;
     checked_in_at: string;
     checked_out_at: string | null;
