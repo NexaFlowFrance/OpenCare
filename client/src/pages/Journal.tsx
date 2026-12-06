@@ -943,7 +943,7 @@ const Journal: React.FC = () => {
                                                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                                                             <span className="text-body font-semibold">{entry.author_name}</span>
                                                             {origin && (
-                                                                <span className="text-micro text-muted-foreground">{origin}</span>
+                                                                <span className="text-micro text-muted-foreground">{origin}<span aria-hidden="true"> ·</span></span>
                                                             )}
                                                             <span className="text-micro text-muted-foreground">
                                                                 {formatClock(entry.occurred_at)}
