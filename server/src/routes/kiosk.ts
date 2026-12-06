@@ -4,7 +4,7 @@ import bcrypt from 'bcrypt';
 import { query, getClient } from '../db';
 import { authMiddleware } from '../middleware/auth';
 import { circleMiddleware, requireContentWriter, JOURNAL_WRITER_ROLES, CARE_WORKER_ROLES, CircleRequest, CircleRole } from '../middleware/circle';
-import { kioskOrMember, allowDeviceOr, requireDevice, KioskRequest, KioskDeviceKind } from '../middleware/kioskDevice';
+import { kioskOrMember, allowDeviceOr, requireDevice, kioskSender, KioskRequest, KioskDeviceKind } from '../middleware/kioskDevice';
 import { broadcastToCircle } from '../lib/broadcaster';
 import { createNotification } from '../lib/notifications';
 import { applyIntakeStatus, fetchIntakeForUpdate, IntakeSource } from '../lib/intakes';
@@ -226,7 +226,7 @@ router.post('/status', kioskOrMember(), allowDeviceOr(...JOURNAL_WRITER_ROLES), 
                 firstName,
                 KIND_TO_TYPE[kind],
                 content,
-                JSON.stringify({ source: req.kioskDevice?.kind ?? 'kiosk', kind, device_id: req.kioskDevice?.id ?? null }),
+                JSON.stringify({ source: req.kioskDevice?.kind ?? 'kiosk', kind, ...(await kioskSender(req)) }),
             ]
         );
         const entry = entryResult.rows[0];
@@ -296,6 +296,8 @@ router.post('/intakes/confirm', kioskOrMember(), allowDeviceOr(...HEALTH_WRITER_
     try {
         await client.query('BEGIN');
         const recipientResult = await client.query('SELECT first_name FROM care_recipients WHERE circle_id = $1', [req.circleId]);
+        // The name on the row is a claim (recipient or visitor); who sent it goes beside it.
+        const sender = await kioskSender(req);
         let authorName = (recipientResult.rows[0]?.first_name as string | undefined) || 'Kiosk';
         // A visiting professional (checked in on the screen) confirms in their own name.
         if (typeof req.body?.visit_id === 'string') {
@@ -312,7 +314,7 @@ router.post('/intakes/confirm', kioskOrMember(), allowDeviceOr(...HEALTH_WRITER_
             if (!intake) continue;
             const current = await client.query('SELECT status FROM medication_intakes WHERE id = $1', [id]);
             if (current.rows[0]?.status === 'taken') continue;
-            confirmed.push(await applyIntakeStatus(client, intake, 'taken', { userId: req.userId, name: authorName }, source));
+            confirmed.push(await applyIntakeStatus(client, intake, 'taken', { name: authorName, sender }, source));
         }
         await client.query('COMMIT');
 
@@ -352,7 +354,7 @@ router.post('/visits/check-in', kioskOrMember(), allowDeviceOr(...JOURNAL_WRITER
             visitorType,
             visitorName,
             memberId,
-            deviceId: req.kioskDevice?.id ?? null,
+            sender: await kioskSender(req),
             lang: await screenLanguage(req),
         });
         res.json({ success: true, data: visit });
@@ -374,12 +376,12 @@ router.post('/visits/:id/check-out', kioskOrMember(), allowDeviceOr(...JOURNAL_W
     }
 });
 
-// POST /api/kiosk/visits/:id/note { content } : note de passage d'un professionnel
+// POST /api/kiosk/visits/:id/note { content } : note de passage d'un professionnel (visite en cours, sinon 404)
 router.post('/visits/:id/note', kioskOrMember(), allowDeviceOr(...JOURNAL_WRITER_ROLES), async (req: KioskRequest, res: Response) => {
     try {
         const content = typeof req.body?.content === 'string' ? req.body.content.trim().slice(0, 2000) : '';
         if (!content) return res.status(400).json({ success: false, error: 'content required' });
-        const visit = await addVisitNote(req.circleId!, req.params.id, content);
+        const visit = await addVisitNote(req.circleId!, req.params.id, content, await kioskSender(req));
         if (!visit) return res.status(404).json({ success: false, error: 'Not found' });
         res.json({ success: true, data: visit });
     } catch (error) {
