@@ -1,20 +1,12 @@
 import type { CircleRequest } from '../middleware/circle';
-import type { VisitorType } from './visits';
+import { TASK_ROLES, type TaskRole } from './roles';
 
 /**
- * Taches confiees a un role (infirmier, aide a domicile, famille), en plus ou a
- * la place de personnes. Une tache de role ne se montre qu'a ce role et a ses
+ * Taches confiees a un role (les metiers de soin et la famille, lib/roles), en plus
+ * ou a la place de personnes. Une tache de role ne se montre qu'a ce role et a ses
  * personnes assignees ; admin et famille voient toutes les taches.
  */
-export const TASK_ROLES = ['nurse', 'helper', 'family'] as const;
-export type TaskRole = typeof TASK_ROLES[number];
-
-/** Taches montrees au Kiosk selon le type de visiteur ; les autres types n'en ont pas. */
-export const VISITOR_TASK_ROLE: Partial<Record<VisitorType, TaskRole>> = {
-    nurse: 'nurse',
-    caregiver: 'helper',
-    family: 'family',
-};
+export { TASK_ROLES, VISITOR_TASK_ROLE, type TaskRole } from './roles';
 
 /** null ou '' retire le role ; toute autre valeur inconnue est refusee. */
 export const parseTaskRole = (value: unknown): TaskRole | null => {

@@ -44,6 +44,7 @@
       "family": "Famille",
       "nurse": "Infirmier(ère)",
       "helper": "Aide à domicile",
+      "physio": "Kiné",
       "neighbor": "Voisin(e)",
       "viewer": "Proche"
     }
@@ -232,6 +233,7 @@
       "friend": "Ami(e) ou voisin(e)",
       "caregiver": "Aide à domicile",
       "nurse": "Infirmier(ère)",
+      "physio": "Kiné",
       "doctor": "Médecin ou rendez-vous",
       "other": "Autre"
     },

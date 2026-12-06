@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X, ArrowLeft, ArrowRight, Users, HeartHandshake, Stethoscope, Syringe, BriefcaseMedical, UserRound, Check, Pill, PenLine, LogOut, ClipboardList, ListChecks } from 'lucide-react';
+import { X, ArrowLeft, ArrowRight, Users, HeartHandshake, Stethoscope, Syringe, PersonStanding, BriefcaseMedical, UserRound, Check, Pill, PenLine, LogOut, ClipboardList, ListChecks } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatAmount } from '../../lib/medications';
+import { VISITOR_TYPES, PROFESSIONAL_VISITOR_TYPES, type VisitorType } from '../../lib/roles';
 
 /**
  * Parcours visiteur du mode Kiosk : type, prenom, arrivee notee.
@@ -11,8 +12,7 @@ import { formatAmount } from '../../lib/medications';
  * reste des donnees du cercle.
  */
 
-export type VisitorType = 'family' | 'friend' | 'caregiver' | 'nurse' | 'doctor' | 'other';
-const PROFESSIONAL: VisitorType[] = ['caregiver', 'nurse', 'doctor'];
+export type { VisitorType };
 
 export interface VisitorMember { id: string; name: string; avatar_url: string | null; role?: string }
 export interface Visit { id: string; visitor_type: VisitorType; visitor_name: string; checked_in_at: string; checked_out_at: string | null }
@@ -38,10 +38,10 @@ const TYPE_STYLES: Record<VisitorType, { bg: string; color: string; Icon: React.
     friend: { bg: '#fdecec', color: '#c0392b', Icon: HeartHandshake },
     caregiver: { bg: '#fdf3e7', color: '#b9772a', Icon: BriefcaseMedical },
     nurse: { bg: '#e8eefc', color: '#1f4fd1', Icon: Syringe },
+    physio: { bg: '#e3f5f2', color: '#0f766e', Icon: PersonStanding },
     doctor: { bg: '#efe9fb', color: '#5b3fb8', Icon: Stethoscope },
     other: { bg: '#eef0f3', color: '#5b6472', Icon: UserRound },
 };
-const TYPES: VisitorType[] = ['family', 'friend', 'caregiver', 'nurse', 'doctor', 'other'];
 
 const KioskVisitor: React.FC<Props> = ({ recipientName, members, dueNow, activeVisit, fontScale, onClose, onChanged }) => {
     const { t, i18n } = useTranslation(['kiosk', 'medications']);
@@ -88,7 +88,7 @@ const KioskVisitor: React.FC<Props> = ({ recipientName, members, dueNow, activeV
         const d = new Date(iso);
         return isFr ? `${d.getHours()} h${d.getMinutes() > 0 ? ` ${String(d.getMinutes()).padStart(2, '0')}` : ''}` : d.toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' });
     };
-    const isPro = type ? PROFESSIONAL.includes(type) : false;
+    const isPro = type ? PROFESSIONAL_VISITOR_TYPES.includes(type) : false;
     const firstName = (full: string) => full.trim().split(/\s+/)[0] || full;
 
     const doCheckIn = async () => {
@@ -192,7 +192,7 @@ const KioskVisitor: React.FC<Props> = ({ recipientName, members, dueNow, activeV
 
                     {step === 'type' && (
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            {TYPES.map((value) => {
+                            {VISITOR_TYPES.map((value) => {
                                 const { bg, color, Icon } = TYPE_STYLES[value];
                                 return (
                                     <button

@@ -6,6 +6,7 @@
 // Le cercle actif est résolu depuis localStorage (la clé qu'utilise
 // ApiClient.setCircleId), faute d'en-tête X-Circle-Id dans le mock.
 import { SUPPORTED_LANGUAGES } from '../i18n';
+import { CARE_WORKER_ROLES } from '../lib/roles';
 import { createSeed, type CircleData, type DemoStore, type Json } from './seed';
 import { detectIntent, answerIntent, hasDistressSignal, distressHint, type CompanionFactsInput, type CompanionLang } from './companionAnswers';
 
@@ -489,7 +490,7 @@ function equityWindow(c: CircleData, start: Date, end: Date): Json[] {
         return t >= start.getTime() && t < end.getTime();
     };
     return c.members
-        .filter((m) => ['admin', 'family', 'nurse', 'helper'].includes(m.role))
+        .filter((m) => ['admin', 'family', ...CARE_WORKER_ROLES].includes(m.role))
         .map((m) => ({
             member_id: m.id,
             user_id: m.user_id,

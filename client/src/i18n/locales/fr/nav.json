@@ -50,6 +50,7 @@
     "family": "Famille",
     "nurse": "Infirmier(ère)",
     "helper": "Aide à domicile",
+    "physio": "Kiné",
     "neighbor": "Voisin / proche",
     "viewer": "Lecture seule"
   },

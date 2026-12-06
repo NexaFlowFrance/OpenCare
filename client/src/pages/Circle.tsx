@@ -8,6 +8,7 @@ import { api } from '../lib/api';
 import { avatarDataUrl } from '../lib/avatar';
 import { useAuth } from '../contexts/AuthContext';
 import { useCircle, CircleRole } from '../contexts/CircleContext';
+import { CIRCLE_ROLES, CARE_WORKER_ROLES } from '../lib/roles';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import {
     Card, CardHeader, CardTitle, CardContent,
@@ -29,7 +30,6 @@ interface PendingReset {
     url: string | null;
 }
 
-const ROLES: CircleRole[] = ['admin', 'family', 'nurse', 'helper', 'neighbor', 'viewer'];
 const CURRENCIES = ['EUR', 'CHF', 'CAD', 'USD', 'GBP'];
 // A magic link opens the journal without an account: it expires unless someone chooses otherwise.
 const DEFAULT_LINK_DAYS = '90';
@@ -39,7 +39,7 @@ interface Member {
     circle_id: string;
     user_id: string;
     role: CircleRole;
-    /** Was "professional" before the update: an admin confirms nurse or helper. */
+    /** Was "professional" before the update: an admin confirms which care job. */
     role_review?: boolean;
     color: string;
     created_at: string;
@@ -728,7 +728,7 @@ const Circle: React.FC = () => {
         );
     }
 
-    const roleOptions = ROLES.map((role) => ({ value: role, label: t(`circle:roles.${role}`) }));
+    const roleOptions = CIRCLE_ROLES.map((role) => ({ value: role, label: t(`circle:roles.${role}`) }));
 
     return (
         <div className="mx-auto max-w-3xl space-y-8">
@@ -810,7 +810,7 @@ const Circle: React.FC = () => {
                                 {isAdmin && member.role_review && (
                                     <div className="flex basis-full flex-wrap items-center gap-2 pl-[52px]">
                                         <span className="text-caption text-warning">{t('circle:members.roleReview')}</span>
-                                        {(['nurse', 'helper'] as const).map((role) => (
+                                        {CARE_WORKER_ROLES.map((role) => (
                                             <Button key={role} variant="secondary" size="sm" onClick={() => void changeMemberRole(member, role)}>
                                                 {t(`circle:roles.${role}`)}
                                             </Button>

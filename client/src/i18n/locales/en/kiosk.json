@@ -44,6 +44,7 @@
       "family": "Family",
       "nurse": "Nurse",
       "helper": "Helper",
+      "physio": "Physiotherapist",
       "neighbor": "Neighbor",
       "viewer": "Loved one"
     }
@@ -232,6 +233,7 @@
       "friend": "Friend / Neighbor",
       "caregiver": "Caregiver",
       "nurse": "Nurse",
+      "physio": "Physiotherapist",
       "doctor": "Doctor / Appointment",
       "other": "Other"
     },

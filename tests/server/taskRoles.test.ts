@@ -10,9 +10,10 @@ import { legacyRole, type CircleRequest } from '../../server/src/middleware/circ
 const req = (circleRole: CircleRequest['circleRole']) => ({ circleRole, memberId: 'm-1' }) as CircleRequest;
 
 describe('parseTaskRole', () => {
-    it('accepte les trois roles et retire le role avec null ou vide', () => {
+    it('accepte les roles de tache et retire le role avec null ou vide', () => {
         expect(parseTaskRole('nurse')).toBe('nurse');
         expect(parseTaskRole('helper')).toBe('helper');
+        expect(parseTaskRole('physio')).toBe('physio');
         expect(parseTaskRole('family')).toBe('family');
         expect(parseTaskRole(null)).toBeNull();
         expect(parseTaskRole('')).toBeNull();
@@ -60,8 +61,9 @@ describe('legacyRole', () => {
 });
 
 describe('VISITOR_TASK_ROLE', () => {
-    it('donne au Kiosk les taches infirmier, aide et famille, rien aux autres visiteurs', () => {
+    it('donne au Kiosk les taches des metiers de soin et de la famille, rien aux autres visiteurs', () => {
         expect(VISITOR_TASK_ROLE.nurse).toBe('nurse');
+        expect(VISITOR_TASK_ROLE.physio).toBe('physio');
         expect(VISITOR_TASK_ROLE.caregiver).toBe('helper');
         expect(VISITOR_TASK_ROLE.family).toBe('family');
         expect(VISITOR_TASK_ROLE.doctor).toBeUndefined();

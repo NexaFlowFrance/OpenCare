@@ -44,6 +44,7 @@
       "family": "Familie",
       "nurse": "Pflegefachperson",
       "helper": "Haushilfe",
+      "physio": "Physiotherapie",
       "neighbor": "Nachbarschaft",
       "viewer": "Betreute Person"
     }
@@ -232,6 +233,7 @@
       "friend": "Freundeskreis / Nachbarschaft",
       "caregiver": "Betreuungsperson",
       "nurse": "Pflegefachperson",
+      "physio": "Physiotherapie",
       "doctor": "Arztbesuch",
       "other": "Sonstige"
     },
