@@ -10,7 +10,9 @@
     "saved": "Profil gespeichert.",
     "change": "Foto wechseln",
     "choose": "Foto auswählen",
-    "remove": "Entfernen"
+    "remove": "Entfernen",
+    "phone": "Telefon",
+    "phoneHint": "Optional. Sichtbar in den Kontakten der Pflegekreise, die ihre Mitglieder dort anzeigen."
   },
   "language": {
     "title": "Sprache",

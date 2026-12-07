@@ -371,18 +371,25 @@ const Settings: React.FC = () => {
     const { isSupported, permission, isSubscribed, isLoading: notifLoading, subscribe, unsubscribe } = useNotifications();
 
     const [name, setName] = useState(user?.name ?? '');
+    const [phone, setPhone] = useState(user?.phone ?? '');
     useEffect(() => {
         setName(user?.name ?? '');
-    }, [user?.name]);
+        setPhone(user?.phone ?? '');
+    }, [user?.name, user?.phone]);
+    const nameChanged = name.trim() !== user?.name;
+    const phoneChanged = phone.trim() !== (user?.phone ?? '');
 
     const handleSaveName = async () => {
         const cleaned = name.trim();
-        if (!cleaned || cleaned === user?.name) return;
+        if (!cleaned || (!nameChanged && !phoneChanged)) return;
         setProfileSaving(true);
         setProfileError('');
         setProfileSaved(false);
         try {
-            await updateProfile({ name: cleaned });
+            await updateProfile({
+                ...(nameChanged ? { name: cleaned } : {}),
+                ...(phoneChanged ? { phone: phone.trim() || null } : {}),
+            });
             setProfileSaved(true);
         } catch (err) {
             setProfileError(err instanceof Error ? err.message : t('settings:errors.profile'));
@@ -542,11 +549,22 @@ const Settings: React.FC = () => {
                                     }}
                                     placeholder={t('settings:profile.namePlaceholder')}
                                 />
+                                <Input
+                                    label={t('settings:profile.phone')}
+                                    type="tel"
+                                    value={phone}
+                                    onChange={(e) => {
+                                        setPhone(e.target.value);
+                                        setProfileSaved(false);
+                                    }}
+                                    maxLength={30}
+                                />
+                                <p className="-mt-1 text-micro text-muted-foreground">{t('settings:profile.phoneHint')}</p>
                                 <div className="flex flex-wrap items-center gap-2">
                                     <Button
                                         size="sm"
                                         onClick={() => void handleSaveName()}
-                                        disabled={profileSaving || !name.trim() || name.trim() === user?.name}
+                                        disabled={profileSaving || !name.trim() || (!nameChanged && !phoneChanged)}
                                     >
                                         {profileSaving ? (
                                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

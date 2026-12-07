@@ -180,7 +180,9 @@
     "deleteDialogTitle": "Permanently delete the circle",
     "deletePrompt": "To confirm, type the first name of your loved one: {{name}}",
     "deleteConfirm": "Delete permanently",
-    "deleted": "Circle deleted"
+    "deleted": "Circle deleted",
+    "membersInContacts": "Show members in Contacts",
+    "membersInContactsHint": "Every member of the circle appears in the address book with their email, and their phone if they added one to their profile. They are read-only there: their details come from their account."
   },
   "errors": {
     "load": "Could not load the circle.",

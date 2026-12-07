@@ -47,5 +47,10 @@
     "load": "Die Kontakte konnten nicht geladen werden.",
     "save": "Der Kontakt konnte nicht gespeichert werden.",
     "delete": "Der Kontakt konnte nicht gelöscht werden."
+  },
+  "member": {
+    "badge": "Mitglied des Pflegekreises",
+    "note": "OpenCare-Benutzer: Die Angaben stammen aus dem Konto und lassen sich hier weder bearbeiten noch löschen.",
+    "link": "Mitglieder des Pflegekreises ansehen"
   }
 }

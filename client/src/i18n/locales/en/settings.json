@@ -10,7 +10,9 @@
     "saved": "Profile saved.",
     "change": "Change photo",
     "choose": "Choose a photo",
-    "remove": "Remove"
+    "remove": "Remove",
+    "phone": "Phone",
+    "phoneHint": "Optional. Shown in the Contacts of circles that list their members."
   },
   "language": {
     "title": "Language",

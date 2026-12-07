@@ -15,6 +15,8 @@ CREATE TABLE users (
     name VARCHAR(255) NOT NULL,
     language VARCHAR(8) NOT NULL DEFAULT 'fr',
     avatar_url TEXT,
+    -- Optionnel, saisi par la personne : visible dans les Contacts des cercles qui y montrent leurs membres
+    phone VARCHAR(30),
     calendar_token VARCHAR(64),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

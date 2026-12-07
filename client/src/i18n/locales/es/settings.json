@@ -10,7 +10,9 @@
     "saved": "Perfil guardado.",
     "change": "Cambiar la foto",
     "choose": "Elegir una foto",
-    "remove": "Quitar"
+    "remove": "Quitar",
+    "phone": "Teléfono",
+    "phoneHint": "Opcional. Visible en los Contactos de los círculos que muestran a sus miembros."
   },
   "language": {
     "title": "Idioma",

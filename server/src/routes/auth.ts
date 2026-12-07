@@ -8,7 +8,7 @@ import { profileUpdate } from '../lib/profile';
 
 const router = Router();
 
-const USER_FIELDS = 'id, email, name, language, avatar_url';
+const USER_FIELDS = 'id, email, name, language, avatar_url, phone';
 
 // Dummy bcrypt hash (cost 12) generated once at startup. When the email does not
 // exist we still run a bcrypt.compare against it so the response time matches the
@@ -164,6 +164,7 @@ router.post('/login', async (req, res) => {
                     name: user.name,
                     language: user.language || 'fr',
                     avatar_url: user.avatar_url ?? null,
+                    phone: user.phone ?? null,
                 },
                 token,
             },

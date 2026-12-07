@@ -3,6 +3,7 @@ import { query } from '../db';
 import { authMiddleware } from '../middleware/auth';
 import { circleMiddleware, requireContentWriter, CircleRequest } from '../middleware/circle';
 import { broadcastToCircle } from '../lib/broadcaster';
+import { getPublicSettings } from '../lib/circleSettings';
 
 const router = Router();
 
@@ -16,14 +17,42 @@ const OPTIONAL_TEXT_FIELDS = ['organization', 'phone', 'phone2', 'email', 'addre
 const cleanOptionalText = (value: unknown): string | null =>
     typeof value === 'string' && value.trim() ? value.trim() : null;
 
-// The circle's address book, readable by every member
+// A circle role shown as a contact category; any other role is 'other'.
+const MEMBER_CATEGORIES: Record<string, string> = { admin: 'family', family: 'family', neighbor: 'neighbor' };
+
+// The circle's address book, readable by every member. With the circle setting
+// contacts_show_members, the members are listed too, read-only: their details
+// come from their account (member_role marks them; PUT and DELETE never find them).
 router.get('/', async (req: CircleRequest, res: Response) => {
     try {
-        const result = await query(
-            'SELECT * FROM contacts WHERE circle_id = $1 ORDER BY name ASC',
+        const [result, settings] = await Promise.all([
+            query('SELECT * FROM contacts WHERE circle_id = $1 ORDER BY name ASC', [req.circleId]),
+            getPublicSettings(req.circleId!),
+        ]);
+        if (!settings.contacts_show_members) {
+            return res.json({ success: true, data: result.rows });
+        }
+        const members = await query(
+            `SELECT m.id, m.role, u.name, u.email, u.phone
+             FROM circle_members m JOIN users u ON u.id = m.user_id
+             WHERE m.circle_id = $1`,
             [req.circleId]
         );
-        res.json({ success: true, data: result.rows });
+        const memberContacts = members.rows.map((m) => ({
+            id: m.id,
+            member_role: m.role,
+            name: m.name,
+            category: MEMBER_CATEGORIES[m.role] ?? 'other',
+            organization: null,
+            phone: m.phone,
+            phone2: null,
+            email: m.email,
+            address: null,
+            has_key: false,
+            notes: null,
+        }));
+        const data = [...result.rows, ...memberContacts].sort((a, b) => a.name.localeCompare(b.name));
+        res.json({ success: true, data });
     } catch (error) {
         console.error('List contacts error:', error);
         res.status(500).json({ success: false, error: 'Internal server error' });

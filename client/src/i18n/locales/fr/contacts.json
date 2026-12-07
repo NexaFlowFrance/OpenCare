@@ -47,5 +47,10 @@
     "load": "Impossible de charger les contacts.",
     "save": "Impossible d'enregistrer le contact.",
     "delete": "Impossible de supprimer le contact."
+  },
+  "member": {
+    "badge": "Membre du cercle",
+    "note": "Utilisateur d'OpenCare : ses coordonnées viennent de son compte et ne se modifient ni ne se suppriment ici.",
+    "link": "Voir les membres du cercle"
   }
 }

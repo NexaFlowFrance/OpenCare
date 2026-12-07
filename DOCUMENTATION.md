@@ -159,6 +159,7 @@ Toutes les routes (sauf mention contraire) exigent un JWT (`Authorization: Beare
 
 - Documents par catégorie (ordonnance, compte-rendu, mutuelle, juridique, autre), CRUD complet.
 - Carnet d'adresses du cercle (médecin traitant, SSIAD, kiné, la voisine qui a la clé), CRUD complet.
+- Membres dans les Contacts : un admin active l'interrupteur « Afficher les membres dans les Contacts » (page Cercle, carte Réglages du cercle ; clé publique `contacts_show_members` de `care_circles.settings`, `false` par défaut). `GET /api/contacts` ajoute alors chaque membre avec son nom, son e-mail et son téléphone (champ facultatif du profil, `PUT /api/auth/profile` `phone`), sa catégorie tirée du rôle (admin et famille → famille, voisin → voisin, sinon autre) et un champ `member_role`. Ces fiches sont en lecture seule : elles viennent du compte, `PUT` et `DELETE` ne les trouvent pas, et la page renvoie vers la page Cercle.
 
 ### Liens magiques (`/api/caregiver-links`)
 
