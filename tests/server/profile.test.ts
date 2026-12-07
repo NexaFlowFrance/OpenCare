@@ -31,6 +31,14 @@ describe('profileUpdate', () => {
         expect(profileUpdate({ avatar_url: PNG + 'A'.repeat(1_500_000) }, 'en')).toEqual({ error: 'Image too large' });
     });
 
+    it('garde un telephone nettoye, l efface avec null ou "", refuse le reste', () => {
+        expect(profileUpdate({ phone: ' 06 12 34 56 78 ' }, 'fr')).toEqual({ fields: ['phone = $1'], values: ['06 12 34 56 78'] });
+        expect(profileUpdate({ phone: null }, 'fr')).toEqual({ fields: ['phone = $1'], values: [null] });
+        expect(profileUpdate({ phone: '  ' }, 'fr')).toEqual({ fields: ['phone = $1'], values: [null] });
+        expect(profileUpdate({ phone: '1'.repeat(31) }, 'fr')).toEqual({ error: 'Invalid phone' });
+        expect(profileUpdate({ phone: '06\n12' }, 'fr')).toEqual({ error: 'Invalid phone' });
+    });
+
     it('ignore les autres champs et refuse une requete sans changement', () => {
         expect(profileUpdate({ email: 'x@example.com', role: 'admin' }, 'fr')).toEqual({ error: 'No changes provided' });
         expect(profileUpdate(undefined, 'fr')).toEqual({ error: 'No changes provided' });

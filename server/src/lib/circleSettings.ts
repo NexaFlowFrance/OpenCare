@@ -13,7 +13,7 @@ import { pick, type Lang } from './i18n';
  */
 
 /** Ce qu'un membre du cercle peut lire. */
-export const PUBLIC_SETTING_KEYS = ['unit_system', 'week_start', 'emergency_numbers', 'aid_types'] as const;
+export const PUBLIC_SETTING_KEYS = ['unit_system', 'week_start', 'emergency_numbers', 'aid_types', 'contacts_show_members'] as const;
 
 /** Systeme d'unites de saisie et d'affichage des constantes. */
 export const UNIT_SYSTEMS = ['metric', 'imperial'] as const;
@@ -53,6 +53,8 @@ export interface PublicCircleSettings {
     emergency_numbers: string | null;
     /** null : rien de saisi, DEFAULT_AID_TYPES s'applique. */
     aid_types: string[] | null;
+    /** Les membres du cercle apparaissent dans les Contacts, en lecture seule (routes/contacts.ts). */
+    contacts_show_members: boolean;
 }
 
 const isUnitSystem = (value: unknown): value is UnitSystem =>
@@ -117,6 +119,7 @@ export function publicSettings(raw: unknown): PublicCircleSettings {
             const check = checkAidTypes(source.aid_types ?? null);
             return 'list' in check ? check.list : null;
         })(),
+        contacts_show_members: source.contacts_show_members === true,
     };
 }
 
@@ -189,6 +192,12 @@ export function validateSettingsPatch(input: unknown, lang: Lang): { patch?: Rec
                 };
             }
             patch.aid_types = check.list;
+        }
+        if (key === 'contacts_show_members') {
+            if (typeof value !== 'boolean') {
+                return { error: pick(lang, { fr: 'contacts_show_members doit valoir true ou false', en: 'contacts_show_members must be true or false', es: 'contacts_show_members debe ser true o false', de: 'contacts_show_members muss true oder false sein' }) };
+            }
+            patch.contacts_show_members = value;
         }
     }
     return { patch };

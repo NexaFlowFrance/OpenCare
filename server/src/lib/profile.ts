@@ -21,7 +21,7 @@ export function canEditMemberProfile(memberships: Membership[], requesterId: str
  * "UPDATE users SET ..." (parametres $1, $2...) ou le message d'erreur 400.
  */
 export function profileUpdate(body: unknown, lang: Lang): { fields: string[]; values: unknown[] } | { error: string } {
-    const { name, avatar_url } = (body ?? {}) as { name?: unknown; avatar_url?: unknown };
+    const { name, avatar_url, phone } = (body ?? {}) as { name?: unknown; avatar_url?: unknown; phone?: unknown };
 
     const fields: string[] = [];
     const values: unknown[] = [];
@@ -49,6 +49,16 @@ export function profileUpdate(body: unknown, lang: Lang): { fields: string[]; va
         }
         fields.push(`avatar_url = $${idx++}`);
         values.push(avatar_url);
+    }
+
+    // Optional; null or "" clears it. Same length as a contact's phone (VARCHAR(30)).
+    if (phone === null || typeof phone === 'string') {
+        const cleaned = typeof phone === 'string' ? phone.trim() : '';
+        if (cleaned.length > 30 || /[\u0000-\u001f\u007f]/.test(cleaned)) {
+            return { error: 'Invalid phone' };
+        }
+        fields.push(`phone = $${idx++}`);
+        values.push(cleaned || null);
     }
 
     if (fields.length === 0) {

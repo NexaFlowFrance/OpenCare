@@ -935,7 +935,11 @@ async function route(method: string, path: string, q: Record<string, string>, bo
                 if (body.settings && typeof body.settings === 'object') {
                     const patch = body.settings as Record<string, unknown>;
                     for (const key of Object.keys(patch)) {
-                        if (key !== 'unit_system' && key !== 'week_start' && key !== 'emergency_numbers' && key !== 'aid_types') throw new Error('Unknown setting: ' + key);
+                        if (key !== 'unit_system' && key !== 'week_start' && key !== 'emergency_numbers' && key !== 'aid_types' && key !== 'contacts_show_members') throw new Error('Unknown setting: ' + key);
+                    }
+                    if (patch.contacts_show_members !== undefined) {
+                        if (typeof patch.contacts_show_members !== 'boolean') throw new Error('contacts_show_members must be true or false');
+                        target.settings = { ...(target.settings as Json), contacts_show_members: patch.contacts_show_members };
                     }
                     if (patch.unit_system !== undefined) {
                         if (patch.unit_system !== 'metric' && patch.unit_system !== 'imperial') throw new Error('unit_system must be metric or imperial');
@@ -1418,7 +1422,15 @@ async function route(method: string, path: string, q: Record<string, string>, bo
 
     // ── Contacts ─────────────────────────────────────────────────────────────
     if (path === '/api/contacts' && method === 'GET') {
-        return ok([...c.contacts].sort((a, b) => String(a.name).localeCompare(String(b.name))));
+        // Comme le serveur : les membres en lecture seule si le cercle l'a choisi.
+        const members = (c.settings as Json)?.contacts_show_members === true
+            ? c.members.map((m) => ({
+                id: m.id, member_role: m.role, name: m.name, email: m.email, phone: m.phone ?? null,
+                category: m.role === 'admin' || m.role === 'family' ? 'family' : m.role === 'neighbor' ? 'neighbor' : 'other',
+                organization: null, phone2: null, address: null, has_key: false, notes: null,
+            }))
+            : [];
+        return ok([...c.contacts, ...members].sort((a, b) => String(a.name).localeCompare(String(b.name))));
     }
     if (path === '/api/contacts' && method === 'POST') {
         const contact = {

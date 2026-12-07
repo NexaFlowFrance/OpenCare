@@ -48,6 +48,8 @@ interface Member {
     avatar_url: string | null;
     /** The name and photo are the account's: editable only by an admin of each of the member's circles. */
     profile_editable?: boolean;
+    /** Sent only with profile_editable. */
+    phone?: string | null;
 }
 
 interface CircleDetail {
@@ -311,6 +313,7 @@ const Circle: React.FC = () => {
     const [profileMember, setProfileMember] = useState<Member | null>(null);
     const [profileName, setProfileName] = useState('');
     const [profileAvatar, setProfileAvatar] = useState<string | null>(null);
+    const [profilePhone, setProfilePhone] = useState('');
     const [profileSaving, setProfileSaving] = useState(false);
     const profileFileRef = useRef<HTMLInputElement>(null);
 
@@ -424,6 +427,7 @@ const Circle: React.FC = () => {
         setProfileMember(member);
         setProfileName(member.name);
         setProfileAvatar(member.avatar_url);
+        setProfilePhone(member.phone ?? '');
     };
 
     const pickMemberPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -440,9 +444,10 @@ const Circle: React.FC = () => {
     const saveMemberProfile = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!circleId || !profileMember) return;
-        const changes: { name?: string; avatar_url?: string | null } = {};
+        const changes: { name?: string; avatar_url?: string | null; phone?: string | null } = {};
         if (profileName.trim() !== profileMember.name) changes.name = profileName.trim();
         if (profileAvatar !== profileMember.avatar_url) changes.avatar_url = profileAvatar;
+        if (profilePhone.trim() !== (profileMember.phone ?? '')) changes.phone = profilePhone.trim() || null;
         if (Object.keys(changes).length === 0) {
             setProfileMember(null);
             return;
@@ -586,6 +591,22 @@ const Circle: React.FC = () => {
     };
 
     // ── Circle settings ──────────────────────────────────────────────────────
+
+    const showMembersInContacts = activeCircle?.settings?.contacts_show_members === true;
+
+    const toggleMembersInContacts = async () => {
+        if (!circleId) return;
+        setSettingsSaving(true);
+        try {
+            await api.put(`/api/circles/${circleId}`, { settings: { contacts_show_members: !showMembersInContacts } });
+            showToast({ title: t('circle:settings.saved') });
+            await refreshCircles();
+        } catch (error) {
+            onError(error);
+        } finally {
+            setSettingsSaving(false);
+        }
+    };
 
     const saveSettings = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -1154,6 +1175,24 @@ const Circle: React.FC = () => {
                             </Button>
                         </form>
 
+                        <div className="flex items-start justify-between gap-4 border-t border-border pt-5">
+                            <div>
+                                <h3 className="text-body font-medium text-foreground">{t('circle:settings.membersInContacts')}</h3>
+                                <p className="mt-1 text-caption text-muted-foreground">{t('circle:settings.membersInContactsHint')}</p>
+                            </div>
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-checked={showMembersInContacts}
+                                aria-label={t('circle:settings.membersInContacts')}
+                                disabled={settingsSaving}
+                                onClick={() => void toggleMembersInContacts()}
+                                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-60 ${showMembersInContacts ? 'bg-primary' : 'bg-border'}`}
+                            >
+                                <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${showMembersInContacts ? 'left-6' : 'left-1'}`} />
+                            </button>
+                        </div>
+
                         <div className="border-t border-border pt-5">
                             <h3 className="text-body font-medium text-danger">{t('circle:settings.dangerTitle')}</h3>
                             <p className="mt-1 text-caption text-muted-foreground">{t('circle:settings.dangerHint')}</p>
@@ -1340,6 +1379,13 @@ const Circle: React.FC = () => {
                             onChange={(e) => setProfileName(e.target.value)}
                             maxLength={255}
                             required
+                        />
+                        <Input
+                            label={t('settings:profile.phone')}
+                            type="tel"
+                            value={profilePhone}
+                            onChange={(e) => setProfilePhone(e.target.value)}
+                            maxLength={30}
                         />
                         <div className="flex justify-end gap-2 pt-2">
                             <Button type="button" variant="ghost" onClick={() => setProfileMember(null)}>

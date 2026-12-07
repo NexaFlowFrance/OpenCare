@@ -47,5 +47,10 @@
     "load": "No se han podido cargar los contactos.",
     "save": "No se ha podido guardar el contacto.",
     "delete": "No se ha podido eliminar el contacto."
+  },
+  "member": {
+    "badge": "Miembro del círculo",
+    "note": "Usuario de OpenCare: sus datos vienen de su cuenta y no se pueden modificar ni eliminar aquí.",
+    "link": "Ver los miembros del círculo"
   }
 }
