@@ -216,6 +216,7 @@ const Journal: React.FC = () => {
 
     // Nombre d'entrées chargées, pour rafraîchir la même fenêtre après un événement temps réel.
     const entriesCountRef = useRef(0);
+    const loadMoreRef = useRef<HTMLDivElement>(null);
     entriesCountRef.current = entries.length;
 
     const buildQuery = (limit: number, before?: string) => {
@@ -281,6 +282,23 @@ const Journal: React.FC = () => {
             setLoadingMore(false);
         }
     };
+
+    // Défilement infini: charge la page suivante quand le bas de la timeline approche.
+    // Recréé à chaque page (et à la fin d'un chargement) pour recharger si le bas est encore visible;
+    // pas après une erreur, pour ne pas boucler: le bouton reste là pour réessayer.
+    useEffect(() => {
+        const el = loadMoreRef.current;
+        if (!el || !hasMore || loadingMore || error) return;
+        const observer = new IntersectionObserver(
+            ([e]) => {
+                if (e.isIntersecting) void loadMore();
+            },
+            { rootMargin: '400px' }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [entries, hasMore, loadingMore, error]);
 
     // ─── Composeur ───────────────────────────────────────────────────────────
 
@@ -917,7 +935,7 @@ const Journal: React.FC = () => {
                     ))}
 
                     {hasMore && (
-                        <div className="flex justify-center">
+                        <div ref={loadMoreRef} className="flex justify-center">
                             <Button variant="secondary" onClick={() => void loadMore()} disabled={loadingMore}>
                                 {loadingMore ? t('journal:timeline.loadingMore') : t('journal:timeline.loadMore')}
                             </Button>
