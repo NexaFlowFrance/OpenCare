@@ -4,6 +4,7 @@ import { authMiddleware } from '../middleware/auth';
 import { circleMiddleware, requireContentWriter, CircleRequest } from '../middleware/circle';
 import { broadcastToCircle } from '../lib/broadcaster';
 import { getPublicSettings } from '../lib/circleSettings';
+import { sameContactPerson } from '../lib/normalize';
 
 const router = Router();
 
@@ -23,6 +24,8 @@ const MEMBER_CATEGORIES: Record<string, string> = { admin: 'family', family: 'fa
 // The circle's address book, readable by every member. With the circle setting
 // contacts_show_members, the members are listed too, read-only: their details
 // come from their account (member_role marks them; PUT and DELETE never find them).
+// A member the family already entered by hand is not listed twice: that entry
+// stays, as it may hold the key, notes or an address.
 router.get('/', async (req: CircleRequest, res: Response) => {
     try {
         const [result, settings] = await Promise.all([
@@ -38,19 +41,21 @@ router.get('/', async (req: CircleRequest, res: Response) => {
              WHERE m.circle_id = $1`,
             [req.circleId]
         );
-        const memberContacts = members.rows.map((m) => ({
-            id: m.id,
-            member_role: m.role,
-            name: m.name,
-            category: MEMBER_CATEGORIES[m.role] ?? 'other',
-            organization: null,
-            phone: m.phone,
-            phone2: null,
-            email: m.email,
-            address: null,
-            has_key: false,
-            notes: null,
-        }));
+        const memberContacts = members.rows
+            .filter((m) => !result.rows.some((c) => sameContactPerson(c, m)))
+            .map((m) => ({
+                id: m.id,
+                member_role: m.role,
+                name: m.name,
+                category: MEMBER_CATEGORIES[m.role] ?? 'other',
+                organization: null,
+                phone: m.phone,
+                phone2: null,
+                email: m.email,
+                address: null,
+                has_key: false,
+                notes: null,
+            }));
         const data = [...result.rows, ...memberContacts].sort((a, b) => a.name.localeCompare(b.name));
         res.json({ success: true, data });
     } catch (error) {

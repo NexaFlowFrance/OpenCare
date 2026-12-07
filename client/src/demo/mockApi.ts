@@ -1422,7 +1422,8 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     if (path === '/api/contacts' && method === 'GET') {
         // Comme le serveur : les membres en lecture seule si le cercle l'a choisi.
         const members = (c.settings as Json)?.contacts_show_members === true
-            ? c.members.map((m) => ({
+            ? c.members.filter((m) => !c.contacts.some((k) => String(k.name).trim().toLowerCase() === String(m.name).trim().toLowerCase()
+                || (m.email && String(k.email ?? '').trim().toLowerCase() === String(m.email).toLowerCase()))).map((m) => ({
                 id: m.id, member_role: m.role, name: m.name, email: m.email, phone: m.phone ?? null,
                 category: m.role === 'admin' || m.role === 'family' ? 'family' : m.role === 'neighbor' ? 'neighbor' : 'other',
                 organization: null, phone2: null, address: null, has_key: false, notes: null,
