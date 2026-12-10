@@ -92,18 +92,13 @@ export const toOptionalNumber = (value: unknown): number | null => {
 
 /**
  * Whether an address-book contact and a circle member are the same person:
- * same name or same email (case and spacing aside), or same phone number.
- * Phones compare on their last 9 digits, so "+33 6 12 34 56 78" and
- * "06 12 34 56 78" match.
+ * same name or same email, case and spacing aside. Never a phone alone: a
+ * household landline is shared, and would hide the member who also uses it.
  */
 export const sameContactPerson = (
-    contact: { name: string; email: string | null; phone: string | null; phone2: string | null },
-    member: { name: string; email: string | null; phone: string | null },
+    contact: { name: string; email: string | null },
+    member: { name: string; email: string | null },
 ): boolean => {
     const text = (value: string | null) => (value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
-    const phoneTail = (value: string | null) => (value ?? '').replace(/\D/g, '').slice(-9);
-    if (text(contact.name) === text(member.name)) return true;
-    if (member.email && text(contact.email) === text(member.email)) return true;
-    const phone = phoneTail(member.phone);
-    return phone.length >= 6 && [contact.phone, contact.phone2].some((p) => phoneTail(p) === phone);
+    return text(contact.name) === text(member.name) || (Boolean(member.email) && text(contact.email) === text(member.email));
 };

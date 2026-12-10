@@ -182,7 +182,7 @@
     "deleteConfirm": "Delete permanently",
     "deleted": "Circle deleted",
     "membersInContacts": "Show members in Contacts",
-    "membersInContactsHint": "Every member of the circle appears in the address book with their email, and their phone if they added one to their profile. They are read-only there: their details come from their account."
+    "membersInContactsHint": "Every member of the circle appears in the address book with their email, and their phone if they chose to share it in their profile. They are read-only there: their details come from their account."
   },
   "errors": {
     "load": "Could not load the circle.",

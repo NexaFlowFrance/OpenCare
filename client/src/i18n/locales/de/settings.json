@@ -12,7 +12,8 @@
     "choose": "Foto auswählen",
     "remove": "Entfernen",
     "phone": "Telefon",
-    "phoneHint": "Optional. Sichtbar in den Kontakten der Pflegekreise, die ihre Mitglieder dort anzeigen."
+    "phoneHint": "Optional. Anfangs ausgeschaltet: nur in Pflegekreisen, die ihre Mitglieder in den Kontakten anzeigen, und nur Sie selbst können das einschalten.",
+    "sharePhone": "Meine Telefonnummer in den Kontakten meiner Pflegekreise anzeigen"
   },
   "language": {
     "title": "Sprache",

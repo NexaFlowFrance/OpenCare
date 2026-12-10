@@ -12,7 +12,8 @@
     "choose": "Elegir una foto",
     "remove": "Quitar",
     "phone": "Teléfono",
-    "phoneHint": "Opcional. Visible en los Contactos de los círculos que muestran a sus miembros."
+    "phoneHint": "Opcional. Desactivado por defecto: solo en los círculos que muestran a sus miembros en Contactos, y nadie más que usted puede activarlo.",
+    "sharePhone": "Mostrar mi teléfono en los Contactos de mis círculos"
   },
   "language": {
     "title": "Idioma",

@@ -332,6 +332,8 @@ export const runMigrations = async () => {
         `ALTER TABLE aid_records ALTER COLUMN type TYPE VARCHAR(40);`,
         // Telephone du compte, montre dans les Contacts quand le cercle y affiche ses membres.
         `ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(30);`,
+        // Le telephone ne sort que si la personne l'a choisi (jamais un admin pour elle).
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS share_phone BOOLEAN NOT NULL DEFAULT FALSE;`,
         // Saturation en oxygene (spo2) et pouls (heart_rate) : CREATE TABLE IF NOT EXISTS ne touche pas
         // les bases existantes, on y remplace donc la liste des types autorises.
         // Le test sur le dernier type ajoute evite de reverifier la table a chaque demarrage.

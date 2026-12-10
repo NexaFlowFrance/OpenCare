@@ -182,7 +182,7 @@
     "deleteConfirm": "Dauerhaft löschen",
     "deleted": "Pflegekreis gelöscht",
     "membersInContacts": "Mitglieder in den Kontakten anzeigen",
-    "membersInContactsHint": "Jedes Mitglied des Pflegekreises erscheint im Adressbuch mit seiner E-Mail-Adresse und, falls im Profil angegeben, seiner Telefonnummer. Dort sind die Angaben schreibgeschützt: Sie stammen aus dem jeweiligen Konto."
+    "membersInContactsHint": "Jedes Mitglied des Pflegekreises erscheint im Adressbuch mit seiner E-Mail-Adresse und, falls es sie im Profil freigegeben hat, seiner Telefonnummer. Dort sind die Angaben schreibgeschützt: Sie stammen aus dem jeweiligen Konto."
   },
   "errors": {
     "load": "Der Pflegekreis konnte nicht geladen werden.",

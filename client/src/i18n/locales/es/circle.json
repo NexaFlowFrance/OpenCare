@@ -182,7 +182,7 @@
     "deleteConfirm": "Eliminar definitivamente",
     "deleted": "Círculo eliminado",
     "membersInContacts": "Mostrar los miembros en Contactos",
-    "membersInContactsHint": "Cada miembro del círculo aparece en la agenda con su correo y su teléfono, si lo añadió a su perfil. Allí son de solo lectura: sus datos vienen de su cuenta."
+    "membersInContactsHint": "Cada miembro del círculo aparece en la agenda con su correo y su teléfono, si eligió compartirlo en su perfil. Allí son de solo lectura: sus datos vienen de su cuenta."
   },
   "errors": {
     "load": "No se puede cargar el círculo.",
