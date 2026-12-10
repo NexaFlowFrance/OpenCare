@@ -42,7 +42,9 @@
     "roles": {
       "admin": "Familie",
       "family": "Familie",
-      "professional": "Fachperson",
+      "nurse": "Pflegefachperson",
+      "helper": "Haushilfe",
+      "physio": "Physiotherapie",
       "neighbor": "Nachbarschaft",
       "viewer": "Betreute Person"
     }
@@ -231,6 +233,7 @@
       "friend": "Freundeskreis / Nachbarschaft",
       "caregiver": "Betreuungsperson",
       "nurse": "Pflegefachperson",
+      "physio": "Physiotherapie",
       "doctor": "Arztbesuch",
       "other": "Sonstige"
     },
@@ -246,7 +249,10 @@
       "triggers": "Auslöser",
       "calming": "Was beruhigt",
       "emergency": "Im Notfall"
-    }
+    },
+    "tasksTitle": "Ihre Aufgaben",
+    "taskTick": "Erledigt?",
+    "taskDone": "Erledigt"
   },
   "reminder": {
     "title": "Zeit für Ihre Medikamente",

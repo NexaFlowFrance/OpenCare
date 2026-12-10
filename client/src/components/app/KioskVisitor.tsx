@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X, ArrowLeft, ArrowRight, Users, HeartHandshake, Stethoscope, Syringe, BriefcaseMedical, UserRound, Check, Pill, PenLine, LogOut, ClipboardList } from 'lucide-react';
+import { X, ArrowLeft, ArrowRight, Users, HeartHandshake, Stethoscope, Syringe, PersonStanding, BriefcaseMedical, UserRound, Check, Pill, PenLine, LogOut, ClipboardList, ListChecks } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatAmount } from '../../lib/medications';
+import { VISITOR_TYPES, PROFESSIONAL_VISITOR_TYPES, type VisitorType } from '../../lib/roles';
 
 /**
  * Parcours visiteur du mode Kiosk : type, prenom, arrivee notee.
@@ -11,12 +12,12 @@ import { formatAmount } from '../../lib/medications';
  * reste des donnees du cercle.
  */
 
-export type VisitorType = 'family' | 'friend' | 'caregiver' | 'nurse' | 'doctor' | 'other';
-const PROFESSIONAL: VisitorType[] = ['caregiver', 'nurse', 'doctor'];
+export type { VisitorType };
 
 export interface VisitorMember { id: string; name: string; avatar_url: string | null; role?: string }
 export interface Visit { id: string; visitor_type: VisitorType; visitor_name: string; checked_in_at: string; checked_out_at: string | null }
 interface DueIntake { id: string; medication_name: string; dosage: string | null; form: string | null; quantity?: number | string | null; unit?: string | null }
+interface RoleTask { id: string; title: string; description: string | null }
 
 interface Props {
     recipientName: string;
@@ -37,10 +38,10 @@ const TYPE_STYLES: Record<VisitorType, { bg: string; color: string; Icon: React.
     friend: { bg: '#fdecec', color: '#c0392b', Icon: HeartHandshake },
     caregiver: { bg: '#fdf3e7', color: '#b9772a', Icon: BriefcaseMedical },
     nurse: { bg: '#e8eefc', color: '#1f4fd1', Icon: Syringe },
+    physio: { bg: '#e3f5f2', color: '#0f766e', Icon: PersonStanding },
     doctor: { bg: '#efe9fb', color: '#5b3fb8', Icon: Stethoscope },
     other: { bg: '#eef0f3', color: '#5b6472', Icon: UserRound },
 };
-const TYPES: VisitorType[] = ['family', 'friend', 'caregiver', 'nurse', 'doctor', 'other'];
 
 const KioskVisitor: React.FC<Props> = ({ recipientName, members, dueNow, activeVisit, fontScale, onClose, onChanged }) => {
     const { t, i18n } = useTranslation(['kiosk', 'medications']);
@@ -70,6 +71,16 @@ const KioskVisitor: React.FC<Props> = ({ recipientName, members, dueNow, activeV
     const [noteSent, setNoteSent] = useState(false);
     const [medsDone, setMedsDone] = useState(false);
     const [leftMessage, setLeftMessage] = useState(false);
+    // Tâches confiées au rôle du visiteur (infirmier, aide, famille), cochables pendant la visite.
+    const [roleTasks, setRoleTasks] = useState<RoleTask[]>([]);
+    const [tickedIds, setTickedIds] = useState<string[]>([]);
+    const visitId = visit?.id;
+    useEffect(() => {
+        if (!visitId) return;
+        api.get<{ success: boolean; data: RoleTask[] }>(`/api/kiosk/visits/${visitId}/tasks`)
+            .then((res) => setRoleTasks(res.success && Array.isArray(res.data) ? res.data : []))
+            .catch(() => setRoleTasks([]));
+    }, [visitId]);
 
     const fs = (px: number): React.CSSProperties => ({ fontSize: `calc(${px}px * ${fontScale})` });
     const isFr = (i18n.language || 'fr').startsWith('fr');
@@ -77,7 +88,7 @@ const KioskVisitor: React.FC<Props> = ({ recipientName, members, dueNow, activeV
         const d = new Date(iso);
         return isFr ? `${d.getHours()} h${d.getMinutes() > 0 ? ` ${String(d.getMinutes()).padStart(2, '0')}` : ''}` : d.toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' });
     };
-    const isPro = type ? PROFESSIONAL.includes(type) : false;
+    const isPro = type ? PROFESSIONAL_VISITOR_TYPES.includes(type) : false;
     const firstName = (full: string) => full.trim().split(/\s+/)[0] || full;
 
     const doCheckIn = async () => {
@@ -143,6 +154,19 @@ const KioskVisitor: React.FC<Props> = ({ recipientName, members, dueNow, activeV
         }
     };
 
+    const tickTask = async (taskId: string) => {
+        if (!visit || busy || tickedIds.includes(taskId)) return;
+        setBusy(true);
+        try {
+            await api.post(`/api/kiosk/visits/${visit.id}/tasks/${taskId}/complete`, {});
+            setTickedIds((ids) => [...ids, taskId]);
+        } catch {
+            setError(t('kiosk:visitor.error'));
+        } finally {
+            setBusy(false);
+        }
+    };
+
     const tile: React.CSSProperties = { backgroundColor: C.card, border: `1px solid ${C.border}`, color: C.text };
     const bigButton = (bg: string): React.CSSProperties => ({ ...fs(22), backgroundColor: bg, color: '#fff' });
 
@@ -167,8 +191,9 @@ const KioskVisitor: React.FC<Props> = ({ recipientName, members, dueNow, activeV
                     {error && <p className="mb-4 rounded-2xl px-4 py-3 font-bold" style={{ ...fs(18), backgroundColor: '#fdecec', color: C.red }} role="alert">{error}</p>}
 
                     {step === 'type' && (
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            {TYPES.map((value) => {
+                        // Two columns at most: at the kiosk font size, three leave labels like "Physiotherapie" too narrow and split them mid-word
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            {VISITOR_TYPES.map((value) => {
                                 const { bg, color, Icon } = TYPE_STYLES[value];
                                 return (
                                     <button
@@ -247,6 +272,43 @@ const KioskVisitor: React.FC<Props> = ({ recipientName, members, dueNow, activeV
                                             <p style={{ ...fs(18), color: C.muted }}>{t('kiosk:visitor.present', { name: firstName(name), time: fmtTime(visit.checked_in_at) })}</p>
                                         </div>
                                     </div>
+
+                                    {roleTasks.length > 0 && (
+                                        <section className="rounded-3xl p-5" style={tile}>
+                                            <h2 className="mb-3 flex items-center gap-2 font-bold" style={{ ...fs(22), color: C.blueDark }}>
+                                                <ListChecks className="h-7 w-7 shrink-0" aria-hidden="true" />
+                                                {t('kiosk:visitor.tasksTitle')}
+                                            </h2>
+                                            <ul className="space-y-2">
+                                                {roleTasks.map((task) => {
+                                                    const done = tickedIds.includes(task.id);
+                                                    return (
+                                                        <li key={task.id}>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => void tickTask(task.id)}
+                                                                disabled={busy || done}
+                                                                aria-pressed={done}
+                                                                className="flex min-h-[72px] w-full items-center gap-4 rounded-2xl px-4 text-left"
+                                                                style={{ backgroundColor: done ? C.greenSoft : C.bg, border: `1px solid ${C.border}` }}
+                                                            >
+                                                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ border: `3px solid ${done ? C.green : C.border}`, backgroundColor: done ? C.green : C.card }}>
+                                                                    {done && <Check className="h-7 w-7 text-white" strokeWidth={3} aria-hidden="true" />}
+                                                                </span>
+                                                                <span className="flex-1">
+                                                                    <span className="block font-bold" style={{ ...fs(20), textDecoration: done ? 'line-through' : undefined }}>{task.title}</span>
+                                                                    {task.description && <span className="block" style={{ ...fs(16), color: C.muted }}>{task.description}</span>}
+                                                                </span>
+                                                                <span className="font-bold" style={{ ...fs(16), color: done ? C.green : C.blue }}>
+                                                                    {done ? t('kiosk:visitor.taskDone') : t('kiosk:visitor.taskTick')}
+                                                                </span>
+                                                            </button>
+                                                        </li>
+                                                    );
+                                                })}
+                                            </ul>
+                                        </section>
+                                    )}
 
                                     {isPro && (
                                         <section className="rounded-3xl p-5" style={tile}>

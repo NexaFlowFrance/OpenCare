@@ -6,6 +6,7 @@
 // Le cercle actif est résolu depuis localStorage (la clé qu'utilise
 // ApiClient.setCircleId), faute d'en-tête X-Circle-Id dans le mock.
 import { SUPPORTED_LANGUAGES } from '../i18n';
+import { CARE_WORKER_ROLES } from '../lib/roles';
 import { createSeed, type CircleData, type DemoStore, type Json } from './seed';
 import { detectIntent, answerIntent, hasDistressSignal, distressHint, type CompanionFactsInput, type CompanionLang } from './companionAnswers';
 
@@ -489,7 +490,7 @@ function equityWindow(c: CircleData, start: Date, end: Date): Json[] {
         return t >= start.getTime() && t < end.getTime();
     };
     return c.members
-        .filter((m) => ['admin', 'family', 'professional'].includes(m.role))
+        .filter((m) => ['admin', 'family', ...CARE_WORKER_ROLES].includes(m.role))
         .map((m) => ({
             member_id: m.id,
             user_id: m.user_id,
@@ -1280,6 +1281,7 @@ async function route(method: string, path: string, q: Record<string, string>, bo
             category: body.category || 'other', is_completed: false,
             due_date: body.due_date || null, frequency: body.frequency || null, priority: body.priority || null,
             assigned_to: Array.isArray(body.assigned_to) ? body.assigned_to : [],
+            assigned_role: body.assigned_role || null,
             completed_at: null, completed_by: null, created_at: naiveNow(),
         };
         c.tasks.unshift(task);

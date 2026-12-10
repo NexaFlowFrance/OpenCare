@@ -5,6 +5,7 @@ import { circleMiddleware, CircleRequest, NEIGHBOR_HIDDEN_JOURNAL_TYPES } from '
 import { toLocalISO } from './events';
 import { ensureTodayIntakes } from '../lib/intakes';
 import { loadAttention } from '../lib/attention';
+import { visibleTasks } from '../lib/taskRoles';
 import { unreadCounts } from './messages';
 
 const router = Router();
@@ -86,6 +87,7 @@ router.get('/', async (req: CircleRequest, res: Response) => {
     try {
         const circleId = req.circleId!;
         const includeHealth = req.circleRole !== 'neighbor';
+        const visible = visibleTasks(req, 2);
         // Today's intakes exist and late ones are marked missed before we read them
         // (the "Needs attention" block relies on accurate statuses).
         if (includeHealth) await ensureTodayIntakes(circleId);
@@ -119,7 +121,8 @@ router.get('/', async (req: CircleRequest, res: Response) => {
             // Same scope as /api/journal: a neighbor gets the last 7 days, without
             // health entries (readings, doses, incidents).
             query(
-                `SELECT id, author_name, type, content, occurred_at, created_at
+                `SELECT id, author_name, type, content, occurred_at, created_at,
+                        jsonb_build_object('source', data->'source', 'entered_by', data->'entered_by') AS data
                  FROM journal_entries
                  WHERE circle_id = $1
                    AND ($2::boolean OR (type <> ALL($3::text[]) AND occurred_at >= CURRENT_TIMESTAMP - INTERVAL '7 days'))
@@ -128,16 +131,16 @@ router.get('/', async (req: CircleRequest, res: Response) => {
                 [circleId, includeHealth, NEIGHBOR_HIDDEN_JOURNAL_TYPES]
             ),
             query(
-                'SELECT COUNT(*)::int AS count FROM tasks WHERE circle_id = $1 AND is_completed = false',
-                [circleId]
+                `SELECT COUNT(*)::int AS count FROM tasks WHERE circle_id = $1 AND is_completed = false AND ${visible.sql}`,
+                [circleId, ...visible.params]
             ),
             query(
-                `SELECT id, title, category, due_date, priority, assigned_to
+                `SELECT id, title, category, due_date, priority, assigned_to, assigned_role
                  FROM tasks
-                 WHERE circle_id = $1 AND is_completed = false
+                 WHERE circle_id = $1 AND is_completed = false AND ${visible.sql}
                  ORDER BY due_date ASC NULLS LAST, created_at DESC
                  LIMIT 5`,
-                [circleId]
+                [circleId, ...visible.params]
             ),
             includeHealth
                 ? query(
@@ -161,7 +164,7 @@ router.get('/', async (req: CircleRequest, res: Response) => {
                     [circleId]
                 )
                 : Promise.resolve(null),
-            loadAttention(circleId, includeHealth),
+            loadAttention(circleId, includeHealth, new Date(), visible, req.circleRole === 'admin'),
             unreadCounts(circleId, req.userId!),
         ]);
 

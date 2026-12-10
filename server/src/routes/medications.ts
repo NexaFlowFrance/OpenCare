@@ -10,6 +10,7 @@ import {
     caregiverLinkMiddleware,
     CircleRequest,
     CaregiverLinkRequest,
+    CARE_WORKER_ROLES,
 } from '../middleware/circle';
 import { broadcastToCircle } from '../lib/broadcaster';
 import {
@@ -237,7 +238,7 @@ router.put('/link/:linkToken/intakes/:id', caregiverLinkMiddleware, async (req: 
 // All routes below require a logged-in member of the active circle.
 // Donnees medicales: la matrice de docs/SPEC.md exclut le role neighbor
 // (les intervenants de confiance sans compte passent par le lien magique ci-dessus).
-router.use(authMiddleware, circleMiddleware, requireRole('admin', 'family', 'professional', 'viewer'));
+router.use(authMiddleware, circleMiddleware, requireRole('admin', 'family', ...CARE_WORKER_ROLES, 'viewer'));
 
 // ============================================================
 // Medications

@@ -43,14 +43,18 @@
   "roles": {
     "admin": "Administrateur",
     "family": "Famille",
-    "professional": "Professionnel",
+    "nurse": "Infirmier(ère)",
+    "helper": "Aide à domicile",
+    "physio": "Kiné",
     "neighbor": "Voisin/proche",
     "viewer": "Lecture seule"
   },
   "roleHints": {
     "admin": "Gère le cercle, les membres et les invitations. Accès complet.",
     "family": "Écrit partout : journal, profil du proche, calendrier, frais.",
-    "professional": "Écrit dans le journal, les constantes et les médicaments.",
+    "nurse": "Écrit dans le journal, les constantes et les médicaments.",
+    "helper": "Écrit dans le journal, les constantes et les médicaments.",
+    "physio": "Écrit dans le journal, les constantes et les médicaments.",
     "neighbor": "Écrit des notes simples au journal et consulte le calendrier.",
     "viewer": "Consulte sans rien modifier."
   },
@@ -72,7 +76,8 @@
     "editProfile": "Modifier le profil",
     "profileTitle": "Profil du membre",
     "profileHint": "Le nom et la photo sont ceux du compte : ils changent dans tous les cercles de cette personne. L'adresse e-mail et le mot de passe restent les siens.",
-    "profileSaved": "Profil mis à jour"
+    "profileSaved": "Profil mis à jour",
+    "roleReview": "Était « Professionnel » : choisissez son métier."
   },
   "invites": {
     "title": "Invitations",

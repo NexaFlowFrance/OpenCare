@@ -43,14 +43,18 @@
   "roles": {
     "admin": "Administrator",
     "family": "Family",
-    "professional": "Professional",
+    "nurse": "Nurse",
+    "helper": "Helper",
+    "physio": "Physiotherapist",
     "neighbor": "Neighbour/friend",
     "viewer": "Read only"
   },
   "roleHints": {
     "admin": "Manages the circle, members and invitations. Full access.",
     "family": "Writes everywhere: journal, profile, calendar, expenses.",
-    "professional": "Writes in the journal, vitals and medications.",
+    "nurse": "Writes in the journal, vitals and medications.",
+    "helper": "Writes in the journal, vitals and medications.",
+    "physio": "Writes in the journal, vitals and medications.",
     "neighbor": "Writes simple journal notes and views the calendar.",
     "viewer": "Views everything without changing anything."
   },
@@ -72,7 +76,8 @@
     "editProfile": "Edit profile",
     "profileTitle": "Member profile",
     "profileHint": "The name and photo belong to the account: they change in every circle this person is in. The email address and the password stay with them.",
-    "profileSaved": "Profile updated"
+    "profileSaved": "Profile updated",
+    "roleReview": "Was \"Professional\": pick their job."
   },
   "invites": {
     "title": "Invitations",

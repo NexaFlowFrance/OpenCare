@@ -43,14 +43,18 @@
   "roles": {
     "admin": "Administrator",
     "family": "Familie",
-    "professional": "Fachperson",
+    "nurse": "Pflegefachperson",
+    "helper": "Haushilfe",
+    "physio": "Physiotherapie",
     "neighbor": "Nachbarschaft / Freundeskreis",
     "viewer": "Nur Lesen"
   },
   "roleHints": {
     "admin": "Verwaltet den Pflegekreis, seine Mitglieder und Einladungen. Hat vollen Zugriff.",
     "family": "Kann Pflegetagebuch, Profil, Kalender und Ausgaben bearbeiten.",
-    "professional": "Kann im Pflegetagebuch schreiben und Messwerte sowie Medikamente erfassen.",
+    "nurse": "Kann im Pflegetagebuch schreiben und Messwerte sowie Medikamente erfassen.",
+    "helper": "Kann im Pflegetagebuch schreiben und Messwerte sowie Medikamente erfassen.",
+    "physio": "Kann im Pflegetagebuch schreiben und Messwerte sowie Medikamente erfassen.",
     "neighbor": "Kann einfache Notizen erfassen und den Kalender ansehen.",
     "viewer": "Kann Inhalte ansehen."
   },
@@ -72,7 +76,8 @@
     "editProfile": "Profil bearbeiten",
     "profileTitle": "Mitgliedsprofil",
     "profileHint": "Änderungen am Namen oder Foto gelten für alle Pflegekreise dieser Person. E-Mail-Adresse und Passwort bleiben gleich.",
-    "profileSaved": "Profil aktualisiert"
+    "profileSaved": "Profil aktualisiert",
+    "roleReview": "War «Fachperson»: Beruf auswählen."
   },
   "invites": {
     "title": "Einladungen",

@@ -6,6 +6,7 @@ import { circleMiddleware, requireAdmin, CircleRequest } from '../middleware/cir
 import { broadcastToCircle } from '../lib/broadcaster';
 import { FILE_DATA_URL_REGEX, IMAGE_DATA_URL_REGEX, cleanImportedAttachments } from '../lib/dataUrls';
 import { cleanAidType } from '../lib/circleSettings';
+import { TASK_ROLES } from '../lib/taskRoles';
 
 /**
  * Per-circle export/import (admin only).
@@ -438,12 +439,13 @@ router.post('/import', async (req: CircleRequest, res: Response) => {
             }
             await insert('tasks',
                 ['circle_id', 'title', 'description', 'category', 'is_completed', 'due_date', 'frequency', 'priority',
-                    'assigned_to', 'completed_at', 'completed_by', 'created_at', 'updated_at'],
+                    'assigned_to', 'assigned_role', 'completed_at', 'completed_by', 'created_at', 'updated_at'],
                 [circleId, row.title, textOrNull(row.description),
                     typeof row.category === 'string' && row.category ? row.category : 'other',
                     boolOr(row.is_completed, false), row.due_date ?? null,
                     textOrNull(row.frequency), textOrNull(row.priority),
                     JSON.stringify(filterMemberIds(row.assigned_to)),
+                    (TASK_ROLES as readonly unknown[]).includes(row.assigned_role) ? row.assigned_role : null,
                     row.completed_at ?? null, await userOrNull(row.completed_by),
                     tsOrNow(row.created_at), tsOrNow(row.updated_at)]
             );

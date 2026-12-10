@@ -2,7 +2,7 @@ import { Router, Response } from 'express';
 import crypto from 'crypto';
 import { query, getClient } from '../db';
 import { authMiddleware, AuthRequest } from '../middleware/auth';
-import { circleMiddleware, requireAdmin, CircleRequest } from '../middleware/circle';
+import { circleMiddleware, requireAdmin, CircleRequest, CIRCLE_ROLES, legacyRole } from '../middleware/circle';
 import { broadcastToCircle } from '../lib/broadcaster';
 import { langFromRequest, t } from '../lib/i18n';
 import { profileUpdate, canEditMemberProfile } from '../lib/profile';
@@ -166,7 +166,7 @@ router.get('/:circleId', circleMiddleware, async (req: CircleRequest, res: Respo
             query('SELECT * FROM care_circles WHERE id = $1', [req.circleId]),
             query(`SELECT ${recipientFieldsFor(req.circleRole)} FROM care_recipients WHERE circle_id = $1`, [req.circleId]),
             query(
-                `SELECT m.id, m.circle_id, m.user_id, m.role, m.color, m.created_at,
+                `SELECT m.id, m.circle_id, m.user_id, m.role, m.role_review, m.color, m.created_at,
                         u.name, u.email, u.avatar_url
                  FROM circle_members m
                  JOIN users u ON u.id = m.user_id
@@ -404,8 +404,9 @@ router.put('/:circleId/household', circleMiddleware, requireAdmin, async (req: C
 router.put('/:circleId/members/:memberId', circleMiddleware, requireAdmin, async (req: CircleRequest, res: Response) => {
     const lang = langFromRequest(req);
     try {
-        const { role, color } = req.body;
-        const validRoles = ['admin', 'family', 'professional', 'neighbor', 'viewer'];
+        const { color } = req.body;
+        const role = legacyRole(req.body.role);
+        const validRoles: string[] = CIRCLE_ROLES;
 
         const memberResult = await query(
             'SELECT id, role FROM circle_members WHERE id = $1 AND circle_id = $2',
@@ -434,6 +435,8 @@ router.put('/:circleId/members/:memberId', circleMiddleware, requireAdmin, async
             }
             fields.push(`role = $${idx++}`);
             values.push(role);
+            // An admin picking the role (even the same one) settles a migrated "professional".
+            fields.push('role_review = FALSE');
         }
 
         if (typeof color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(color)) {

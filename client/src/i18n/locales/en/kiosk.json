@@ -42,7 +42,9 @@
     "roles": {
       "admin": "Family",
       "family": "Family",
-      "professional": "Professional",
+      "nurse": "Nurse",
+      "helper": "Helper",
+      "physio": "Physiotherapist",
       "neighbor": "Neighbor",
       "viewer": "Loved one"
     }
@@ -231,6 +233,7 @@
       "friend": "Friend / Neighbor",
       "caregiver": "Caregiver",
       "nurse": "Nurse",
+      "physio": "Physiotherapist",
       "doctor": "Doctor / Appointment",
       "other": "Other"
     },
@@ -246,7 +249,10 @@
       "triggers": "Triggers",
       "calming": "What calms",
       "emergency": "In an emergency"
-    }
+    },
+    "tasksTitle": "Your tasks",
+    "taskTick": "Done?",
+    "taskDone": "Done"
   },
   "reminder": {
     "title": "It is time for your medication",

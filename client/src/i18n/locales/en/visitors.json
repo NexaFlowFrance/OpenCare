@@ -20,6 +20,7 @@
     "friend": "Friend or neighbor",
     "caregiver": "Home aide",
     "nurse": "Nurse",
+    "physio": "Physiotherapist",
     "doctor": "Doctor",
     "other": "Other"
   },

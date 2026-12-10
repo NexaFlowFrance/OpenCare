@@ -1,8 +1,13 @@
 import { Response, NextFunction } from 'express';
 import { query } from '../db';
 import { AuthRequest } from './auth';
+import { CARE_WORKER_ROLES, type CircleRole } from '../lib/roles';
 
-export type CircleRole = 'admin' | 'family' | 'professional' | 'neighbor' | 'viewer';
+// The roles are defined in lib/roles (how to add one: docs/ADDING_A_ROLE.md).
+export { CIRCLE_ROLES, CARE_WORKER_ROLES, type CircleRole } from '../lib/roles';
+
+/** The old "professional" role became nurse (db.ts migration); older clients and scripts may still send it. */
+export const legacyRole = (role: unknown): unknown => (role === 'professional' ? 'nurse' : role);
 
 export interface CircleRequest extends AuthRequest {
     /** Active care circle, resolved from the X-Circle-Id header or :circleId param */
@@ -61,7 +66,7 @@ export const requireRole = (...roles: CircleRole[]) => {
 };
 
 /** Roles allowed to write journal entries (everyone except read-only viewers). */
-export const JOURNAL_WRITER_ROLES: CircleRole[] = ['admin', 'family', 'professional', 'neighbor'];
+export const JOURNAL_WRITER_ROLES: CircleRole[] = ['admin', 'family', ...CARE_WORKER_ROLES, 'neighbor'];
 
 /** Roles allowed to manage circle content (calendar, tasks, documents...). */
 export const CONTENT_WRITER_ROLES: CircleRole[] = ['admin', 'family'];

@@ -20,6 +20,7 @@
     "friend": "Ami(e) ou voisin(e)",
     "caregiver": "Aide à domicile",
     "nurse": "Infirmier(ère)",
+    "physio": "Kiné",
     "doctor": "Médecin",
     "other": "Autre"
   },

@@ -73,6 +73,22 @@ export const allowDeviceOr = (...roles: CircleRole[]) => (req: KioskRequest, res
     return requireRole(...roles)(req, res, next);
 };
 
+/**
+ * Who really sent a kiosk write: the paired screen, or the member whose own login
+ * opened /kiosk. The name typed or picked on the screen is only a claim, so kiosk
+ * rows keep it as author_name with no author_user_id, and store this beside it.
+ */
+export interface KioskSender {
+    device_id: string | null;
+    entered_by: { id: string; name: string } | null;
+}
+
+export async function kioskSender(req: KioskRequest): Promise<KioskSender> {
+    if (req.kioskDevice || !req.userId) return { device_id: req.kioskDevice?.id ?? null, entered_by: null };
+    const user = await query('SELECT name FROM users WHERE id = $1', [req.userId]);
+    return { device_id: null, entered_by: { id: req.userId, name: (user.rows[0]?.name as string | undefined) ?? '' } };
+}
+
 /** Route reservee aux appareils patient (reglages de l'appareil lui-meme). */
 export const requireDevice = (req: KioskRequest, res: Response, next: NextFunction) => {
     if (!req.kioskDevice) {

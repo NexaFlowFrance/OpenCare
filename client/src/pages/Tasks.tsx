@@ -9,6 +9,7 @@ import { dateLocale } from '../i18n/format';
 import { Button, Dialog, Input, Select, Textarea, DatePicker, Badge } from '../components/ui';
 import { EmptyState } from '../components/app';
 import { cn } from '../lib/utils';
+import { TASK_ROLES } from '../lib/roles';
 
 // Catégories normalisées côté serveur (tasks.ts: TASK_CATEGORIES)
 const TASK_CATEGORIES = ['shopping', 'pharmacy', 'laundry', 'admin', 'transport', 'home_maintenance', 'other'] as const;
@@ -16,6 +17,8 @@ const TASK_CATEGORIES = ['shopping', 'pharmacy', 'laundry', 'admin', 'transport'
 // Valeurs historiques de frequency / priority (stockées telles quelles en base)
 const FREQUENCY_VALUES = ['Une fois', 'Quotidien', 'Hebdomadaire', 'Mensuel', 'Annuel'] as const;
 const PRIORITY_VALUES = ['Haute', 'Moyenne', 'Basse'] as const;
+
+// Rôles auxquels confier une tâche (serveur: lib/taskRoles.ts TASK_ROLES)
 
 interface AssignedMember {
     id: string;
@@ -34,6 +37,7 @@ interface Task {
     priority?: string | null;
     assigned_to: string[];
     assigned_to_members: AssignedMember[];
+    assigned_role?: string | null;
     completed_at?: string | null;
     created_at: string;
 }
@@ -101,6 +105,7 @@ const Tasks: React.FC = () => {
         priority: 'Moyenne',
         frequency: 'Une fois',
         assigned_to: [] as string[],
+        assigned_role: '',
     });
 
     const categoryLabel = (value: string) => t(`tasks:categories.${value}`, { defaultValue: value });
@@ -180,6 +185,7 @@ const Tasks: React.FC = () => {
             priority: 'Moyenne',
             frequency: 'Une fois',
             assigned_to: [],
+            assigned_role: '',
         });
     };
 
@@ -198,6 +204,7 @@ const Tasks: React.FC = () => {
             priority: task.priority || 'Moyenne',
             frequency: task.frequency || 'Une fois',
             assigned_to: task.assigned_to || [],
+            assigned_role: task.assigned_role || '',
         });
         setDialogOpen(true);
     };
@@ -215,6 +222,7 @@ const Tasks: React.FC = () => {
                 priority: formData.priority,
                 frequency: formData.frequency,
                 assigned_to: formData.assigned_to,
+                assigned_role: formData.assigned_role || null,
             };
             if (editingTask) {
                 await api.put(`/api/tasks/${editingTask.id}`, payload);
@@ -313,6 +321,9 @@ const Tasks: React.FC = () => {
                     )}
                     <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
                         <Badge variant="secondary">{categoryLabel(task.category)}</Badge>
+                        {task.assigned_role && (
+                            <Badge variant="primary">{t(`tasks:roles.${task.assigned_role}`)}</Badge>
+                        )}
                         {task.priority === 'Haute' && !task.is_completed && (
                             <Badge variant="warning">{priorityLabel(task.priority)}</Badge>
                         )}
@@ -566,6 +577,20 @@ const Tasks: React.FC = () => {
                                 }))}
                             />
                         </div>
+                    </div>
+                    <div>
+                        <label className="mb-1.5 block text-caption font-medium text-foreground">
+                            {t('tasks:form.role')}
+                        </label>
+                        <Select
+                            value={formData.assigned_role}
+                            onValueChange={(value) => setFormData((prev) => ({ ...prev, assigned_role: value }))}
+                            options={[
+                                { value: '', label: t('tasks:roles.none') },
+                                ...TASK_ROLES.map((role) => ({ value: role, label: t(`tasks:roles.${role}`) })),
+                            ]}
+                        />
+                        <p className="mt-1 text-micro text-muted-foreground">{t('tasks:form.roleHint')}</p>
                     </div>
                     <div>
                         <span className="mb-1.5 block text-caption font-medium text-foreground">

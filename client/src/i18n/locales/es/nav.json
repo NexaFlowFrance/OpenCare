@@ -48,7 +48,9 @@
   "roles": {
     "admin": "Administrador",
     "family": "Familia",
-    "professional": "Profesional",
+    "nurse": "Enfermero/a",
+    "helper": "Auxiliar a domicilio",
+    "physio": "Fisioterapeuta",
     "neighbor": "Vecino / allegado",
     "viewer": "Solo lectura"
   },

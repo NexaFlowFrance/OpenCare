@@ -1,5 +1,6 @@
 import { PoolClient } from 'pg';
 import { query } from '../db';
+import type { KioskSender } from '../middleware/kioskDevice';
 
 /**
  * Prises de medicaments : logique partagee entre la page Medicaments, le kiosk
@@ -133,7 +134,8 @@ export async function applyIntakeStatus(
     client: PoolClient,
     intake: IntakeForUpdate,
     status: IntakeWriteStatus,
-    author: { userId?: string; linkId?: string; name: string },
+    /** sender: a kiosk write, where name is a claim (see KioskSender) */
+    author: { userId?: string; linkId?: string; name: string; sender?: KioskSender },
     source: IntakeSource
 ) {
     if (intake.journal_entry_id) {
@@ -190,6 +192,7 @@ export async function applyIntakeStatus(
                 source,
                 quantity: intake.quantity,
                 unit: intake.unit,
+                ...author.sender,
             }),
         ]
     );
