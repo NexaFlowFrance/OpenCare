@@ -6,6 +6,7 @@ import { decryptCredentials } from '../utils/crypto';
 import { UnsafeUrlError, unsafeUrlMessage } from '../utils/urlGuard';
 import { safeFetch } from '../utils/safeFetch';
 import { aiComplete, getAiSettings } from '../services/ai';
+import { logChange } from '../lib/changeLog';
 import {
     VOICE_JOURNAL_SCHEMA,
     buildVoiceJournalPrompt,
@@ -236,6 +237,10 @@ router.post('/journal', requireJournalWriter, async (req: CircleRequest, res: Re
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'journal', action: 'created' });
         if (savedItems.length > 0) {
             await broadcastToCircle(req.circleId!, { type: 'update', entity: 'shopping', action: 'created' });
+        }
+        // Same change log as an item added from the shopping list.
+        for (const item of savedItems) {
+            await logChange(req.circleId!, req.userId, { source: 'shopping', action: 'created', title: item.name });
         }
 
         res.json({ success: true, data: { entry: { ...entry, photos: [] }, shopping_items: savedItems } });

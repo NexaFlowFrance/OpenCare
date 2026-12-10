@@ -207,7 +207,8 @@ const Journal: React.FC = () => {
     const [hasMore, setHasMore] = useState(false);
     const [typeFilter, setTypeFilter] = useState<EntryType | ''>('');
     // The change log is shown unless this person chose to see only what was written.
-    const [showChanges, setShowChanges] = useState(() => localStorage.getItem(SHOW_CHANGES_KEY) !== '0');
+    // Hidden until asked for: every ticked task or shopping item adds a line.
+    const [showChanges, setShowChanges] = useState(() => localStorage.getItem(SHOW_CHANGES_KEY) === '1');
     const [error, setError] = useState('');
 
     // Composeur

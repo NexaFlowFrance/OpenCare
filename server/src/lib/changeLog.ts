@@ -1,5 +1,6 @@
 import { query } from '../db';
 import { broadcastToCircle } from './broadcaster';
+import logger from './logger';
 
 /**
  * Journal des modifications : chaque changement fait dans l'agenda, les
@@ -49,6 +50,10 @@ export const logChange = async (
         );
         await broadcastToCircle(circleId, { type: 'update', entity: 'journal', action: 'created' });
     } catch (error) {
-        console.error('Change log entry error:', error);
+        // The error code only: a Postgres error's detail repeats the row, medication name included.
+        logger.error('journal.change_log_failed', {
+            source: data.source,
+            code: (error as { code?: string } | null)?.code ?? 'unknown',
+        });
     }
 };

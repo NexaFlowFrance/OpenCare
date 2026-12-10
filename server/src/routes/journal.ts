@@ -358,8 +358,12 @@ router.put('/:id', async (req: CircleRequest, res: Response) => {
         if (existing.rows.length === 0) {
             return res.status(404).json({ success: false, error: 'Entry not found' });
         }
-        // A log line records who changed what: only an admin may touch it.
-        const isAuthor = existing.rows[0].author_user_id === req.userId && existing.rows[0].type !== 'log';
+        // A log line records who changed what: nobody rewrites it, an admin may only delete it.
+        // Turned into a note, a medication line would also escape the neighbor's filter.
+        if (existing.rows[0].type === 'log') {
+            return res.status(403).json({ success: false, error: 'Insufficient role' });
+        }
+        const isAuthor = existing.rows[0].author_user_id === req.userId;
         if (!isAuthor && req.circleRole !== 'admin') {
             return res.status(403).json({ success: false, error: 'Insufficient role' });
         }
