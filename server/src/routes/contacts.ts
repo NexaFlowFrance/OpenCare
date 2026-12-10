@@ -25,39 +25,33 @@ const MEMBER_CATEGORIES: Record<string, string> = { admin: 'family', family: 'fa
 // The circle's address book, readable by every member. With the circle setting
 // contacts_show_members, the members are listed too, read-only: their details
 // come from their account (member_role marks them; PUT and DELETE never find them).
+// A member's phone is listed only if they chose to share it (users.share_phone).
 // A member the family already entered by hand is not listed twice: that entry
 // stays, as it may hold the key, notes or an address.
 router.get('/', async (req: CircleRequest, res: Response) => {
     try {
-        const [result, settings] = await Promise.all([
-            query('SELECT * FROM contacts WHERE circle_id = $1 ORDER BY name ASC', [req.circleId]),
-            getPublicSettings(req.circleId!),
-        ]);
+        const settings = await getPublicSettings(req.circleId!);
         if (!settings.contacts_show_members) {
+            const result = await query('SELECT * FROM contacts WHERE circle_id = $1 ORDER BY name ASC', [req.circleId]);
             return res.json({ success: true, data: result.rows });
         }
-        const members = await query(
-            `SELECT m.id, m.role, u.name, u.email, u.phone
+        // One query, so contacts and members come in the database's own name order.
+        const result = await query(
+            `SELECT id, circle_id, name, category, organization, phone, phone2, email, address,
+                    has_key, notes, created_at, updated_at, NULL::varchar AS member_role
+             FROM contacts WHERE circle_id = $1
+             UNION ALL
+             SELECT m.id, m.circle_id, u.name, 'other', NULL, CASE WHEN u.share_phone THEN u.phone END, NULL, u.email, NULL,
+                    FALSE, NULL, m.created_at, NULL, m.role
              FROM circle_members m JOIN users u ON u.id = m.user_id
-             WHERE m.circle_id = $1`,
+             WHERE m.circle_id = $1
+             ORDER BY name ASC`,
             [req.circleId]
         );
-        const memberContacts = members.rows
-            .filter((m) => !result.rows.some((c) => sameContactPerson(c, m)))
-            .map((m) => ({
-                id: m.id,
-                member_role: m.role,
-                name: m.name,
-                category: MEMBER_CATEGORIES[m.role] ?? 'other',
-                organization: null,
-                phone: m.phone,
-                phone2: null,
-                email: m.email,
-                address: null,
-                has_key: false,
-                notes: null,
-            }));
-        const data = [...result.rows, ...memberContacts].sort((a, b) => a.name.localeCompare(b.name));
+        const contacts = result.rows.filter((row) => !row.member_role);
+        const data = result.rows
+            .filter((row) => !row.member_role || !contacts.some((c) => sameContactPerson(c, row)))
+            .map((row) => (row.member_role ? { ...row, category: MEMBER_CATEGORIES[row.member_role] ?? 'other' } : row));
         res.json({ success: true, data });
     } catch (error) {
         console.error('List contacts error:', error);

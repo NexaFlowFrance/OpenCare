@@ -187,7 +187,7 @@
     "deleteConfirm": "Supprimer définitivement",
     "deleted": "Cercle supprimé",
     "membersInContacts": "Afficher les membres dans les Contacts",
-    "membersInContactsHint": "Chaque membre du cercle apparaît dans le carnet d'adresses avec son e-mail, et son téléphone s'il l'a ajouté à son profil. Ces fiches ne se modifient pas depuis les Contacts : elles viennent du compte de chacun."
+    "membersInContactsHint": "Chaque membre du cercle apparaît dans le carnet d'adresses avec son e-mail, et son téléphone s'il a choisi de le partager dans son profil. Ces fiches ne se modifient pas depuis les Contacts : elles viennent du compte de chacun."
   },
   "errors": {
     "load": "Impossible de charger le cercle.",

@@ -39,6 +39,15 @@ describe('profileUpdate', () => {
         expect(profileUpdate({ phone: '06\n12' }, 'fr')).toEqual({ error: 'Invalid phone' });
     });
 
+    it('laisse la personne seule choisir de partager son telephone', () => {
+        expect(profileUpdate({ share_phone: true }, 'fr', true)).toEqual({ fields: ['share_phone = $1'], values: [true] });
+        expect(profileUpdate({ phone: '06', share_phone: false }, 'fr', true)).toEqual({ fields: ['phone = $1', 'share_phone = $2'], values: ['06', false] });
+        // Un administrateur (self faux) peut saisir le numero, pas le rendre visible.
+        expect(profileUpdate({ share_phone: true }, 'fr')).toEqual({ error: 'No changes provided' });
+        expect(profileUpdate({ phone: '06', share_phone: true }, 'fr')).toEqual({ fields: ['phone = $1'], values: ['06'] });
+        expect(profileUpdate({ share_phone: 'yes' }, 'fr', true)).toEqual({ error: 'No changes provided' });
+    });
+
     it('ignore les autres champs et refuse une requete sans changement', () => {
         expect(profileUpdate({ email: 'x@example.com', role: 'admin' }, 'fr')).toEqual({ error: 'No changes provided' });
         expect(profileUpdate(undefined, 'fr')).toEqual({ error: 'No changes provided' });

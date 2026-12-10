@@ -12,7 +12,8 @@
     "choose": "Choose a photo",
     "remove": "Remove",
     "phone": "Phone",
-    "phoneHint": "Optional. Shown in the Contacts of circles that list their members."
+    "phoneHint": "Optional. Off by default: only in circles that list their members in Contacts, and only you can turn it on.",
+    "sharePhone": "Show my phone in the Contacts of my circles"
   },
   "language": {
     "title": "Language",

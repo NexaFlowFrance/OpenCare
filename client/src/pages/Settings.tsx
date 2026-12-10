@@ -397,16 +397,20 @@ const Settings: React.FC = () => {
 
     const [name, setName] = useState(user?.name ?? '');
     const [phone, setPhone] = useState(user?.phone ?? '');
+    const [sharePhone, setSharePhone] = useState(user?.share_phone === true);
     useEffect(() => {
         setName(user?.name ?? '');
         setPhone(user?.phone ?? '');
-    }, [user?.name, user?.phone]);
+        setSharePhone(user?.share_phone === true);
+    }, [user?.name, user?.phone, user?.share_phone]);
     const nameChanged = name.trim() !== user?.name;
     const phoneChanged = phone.trim() !== (user?.phone ?? '');
+    const shareChanged = sharePhone !== (user?.share_phone === true);
+    const profileChanged = nameChanged || phoneChanged || shareChanged;
 
     const handleSaveName = async () => {
         const cleaned = name.trim();
-        if (!cleaned || (!nameChanged && !phoneChanged)) return;
+        if (!cleaned || !profileChanged) return;
         setProfileSaving(true);
         setProfileError('');
         setProfileSaved(false);
@@ -414,6 +418,7 @@ const Settings: React.FC = () => {
             await updateProfile({
                 ...(nameChanged ? { name: cleaned } : {}),
                 ...(phoneChanged ? { phone: phone.trim() || null } : {}),
+                ...(shareChanged ? { share_phone: sharePhone } : {}),
             });
             setProfileSaved(true);
         } catch (err) {
@@ -584,12 +589,24 @@ const Settings: React.FC = () => {
                                     }}
                                     maxLength={30}
                                 />
+                                <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-input border border-border bg-surface-2/40 px-3">
+                                    <input
+                                        type="checkbox"
+                                        checked={sharePhone}
+                                        onChange={(e) => {
+                                            setSharePhone(e.target.checked);
+                                            setProfileSaved(false);
+                                        }}
+                                        className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                                    />
+                                    <span className="text-caption">{t('settings:profile.sharePhone')}</span>
+                                </label>
                                 <p className="-mt-1 text-micro text-muted-foreground">{t('settings:profile.phoneHint')}</p>
                                 <div className="flex flex-wrap items-center gap-2">
                                     <Button
                                         size="sm"
                                         onClick={() => void handleSaveName()}
-                                        disabled={profileSaving || !name.trim() || (!nameChanged && !phoneChanged)}
+                                        disabled={profileSaving || !name.trim() || !profileChanged}
                                     >
                                         {profileSaving ? (
                                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

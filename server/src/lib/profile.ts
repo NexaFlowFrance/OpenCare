@@ -19,9 +19,11 @@ export function canEditMemberProfile(memberships: Membership[], requesterId: str
  * PUT /api/circles/:circleId/members/:memberId/profile (un administrateur du
  * cercle) : les deux suivent les memes regles. Renvoie les morceaux de
  * "UPDATE users SET ..." (parametres $1, $2...) ou le message d'erreur 400.
+ * `self` : la personne elle-meme. Elle seule choisit de partager son telephone
+ * (share_phone) ; un administrateur peut le saisir, pas le rendre visible.
  */
-export function profileUpdate(body: unknown, lang: Lang): { fields: string[]; values: unknown[] } | { error: string } {
-    const { name, avatar_url, phone } = (body ?? {}) as { name?: unknown; avatar_url?: unknown; phone?: unknown };
+export function profileUpdate(body: unknown, lang: Lang, self = false): { fields: string[]; values: unknown[] } | { error: string } {
+    const { name, avatar_url, phone, share_phone } = (body ?? {}) as { name?: unknown; avatar_url?: unknown; phone?: unknown; share_phone?: unknown };
 
     const fields: string[] = [];
     const values: unknown[] = [];
@@ -59,6 +61,11 @@ export function profileUpdate(body: unknown, lang: Lang): { fields: string[]; va
         }
         fields.push(`phone = $${idx++}`);
         values.push(cleaned || null);
+    }
+
+    if (self && typeof share_phone === 'boolean') {
+        fields.push(`share_phone = $${idx++}`);
+        values.push(share_phone);
     }
 
     if (fields.length === 0) {

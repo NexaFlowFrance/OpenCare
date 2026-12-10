@@ -878,6 +878,8 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     if (path === '/api/auth/profile') {
         if (typeof body.name === 'string' && body.name.trim()) store.user.name = body.name.trim();
         if ('avatar_url' in body) store.user.avatar_url = body.avatar_url ?? null;
+        if ('phone' in body) store.user.phone = typeof body.phone === 'string' && body.phone.trim() ? body.phone.trim() : null;
+        if (typeof body.share_phone === 'boolean') store.user.share_phone = body.share_phone;
         return ok({ user: store.user });
     }
     // Mot de passe oublie : la demo n'envoie rien, elle montre le parcours
@@ -1426,7 +1428,7 @@ async function route(method: string, path: string, q: Record<string, string>, bo
         const members = (c.settings as Json)?.contacts_show_members === true
             ? c.members.filter((m) => !c.contacts.some((k) => String(k.name).trim().toLowerCase() === String(m.name).trim().toLowerCase()
                 || (m.email && String(k.email ?? '').trim().toLowerCase() === String(m.email).toLowerCase()))).map((m) => ({
-                id: m.id, member_role: m.role, name: m.name, email: m.email, phone: m.phone ?? null,
+                id: m.id, member_role: m.role, name: m.name, email: m.email, phone: m.share_phone === true ? m.phone ?? null : null,
                 category: m.role === 'admin' || m.role === 'family' ? 'family' : m.role === 'neighbor' ? 'neighbor' : 'other',
                 organization: null, phone2: null, address: null, has_key: false, notes: null,
             }))
