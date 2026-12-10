@@ -117,7 +117,7 @@ Toutes les routes (sauf mention contraire) exigent un JWT (`Authorization: Beare
 
 ### Journal de liaison (`/api/journal`) : le cœur de l'app
 
-- `GET / POST /api/journal`, `PUT / DELETE /api/journal/:id` : entrées typées (`visit`, `note`, `vital`, `medication`, `incident`, `mood`), photos, horodatage du passage, diffusion temps réel.
+- `GET / POST /api/journal`, `PUT / DELETE /api/journal/:id` : entrées typées (`visit`, `note`, `vital`, `medication`, `incident`, `mood`), photos, plus le journal des modifications : des entrées `log` que le serveur écrit au nom du membre qui ajoute, modifie ou supprime un rendez-vous, un médicament, une ordonnance, une tâche, un article de courses ou un contact (lecture seule ; `data.source` dit d'où vient le changement, `?logs=0` ne garde que les entrées écrites), horodatage du passage, diffusion temps réel.
 - `GET /api/journal/link/:linkToken/today` et `POST /api/journal/link/:linkToken/entries` : accès par lien magique, sans compte.
 
 ### Santé et constantes (`/api/vitals`)

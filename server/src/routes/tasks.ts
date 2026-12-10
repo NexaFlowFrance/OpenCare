@@ -9,6 +9,9 @@ import {
 } from '../middleware/circle';
 import { toNullIfEmpty } from '../lib/normalize';
 import { broadcastToCircle } from '../lib/broadcaster';
+import { editAction, logChange } from '../lib/changeLog';
+
+const TASK_TRACKED_FIELDS = ['title', 'description', 'category', 'due_date', 'frequency', 'priority', 'assigned_to'];
 
 const router = Router();
 router.use(authMiddleware);
@@ -157,6 +160,7 @@ router.post('/', requireContentWriter, async (req: CircleRequest, res: Response)
 
         const [enriched] = await enrichTasksWithMembers([result.rows[0]], req.circleId!);
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'tasks', action: 'created' });
+        await logChange(req.circleId!, req.userId, { source: 'tasks', action: 'created', title: enriched.title });
         res.json({ success: true, data: enriched });
     } catch (error) {
         if (error instanceof Error && error.message === 'INVALID_MEMBER') {
@@ -208,6 +212,7 @@ router.put('/:id/complete', requireJournalWriter, async (req: CircleRequest, res
         const [enriched] = await enrichTasksWithMembers([result.rows[0]], req.circleId!);
         if (isCompleted !== wasCompleted) {
             await broadcastToCircle(req.circleId!, { type: 'update', entity: 'tasks', action: 'updated' });
+            await logChange(req.circleId!, req.userId, { source: 'tasks', action: isCompleted ? 'completed' : 'reopened', title: existing.title });
         }
         res.json({ success: true, data: enriched });
     } catch (error) {
@@ -310,6 +315,8 @@ router.put('/:id', requireContentWriter, async (req: CircleRequest, res: Respons
 
         const [enriched] = await enrichTasksWithMembers([result.rows[0]], req.circleId!);
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'tasks', action: 'updated' });
+        const action = editAction(existing, result.rows[0], TASK_TRACKED_FIELDS, { field: 'is_completed', on: 'completed', off: 'reopened' });
+        if (action) await logChange(req.circleId!, req.userId, { source: 'tasks', action, title: result.rows[0].title });
         res.json({ success: true, data: enriched });
     } catch (error) {
         if (error instanceof Error && error.message === 'INVALID_MEMBER') {
@@ -326,7 +333,7 @@ router.delete('/:id', requireContentWriter, async (req: CircleRequest, res: Resp
         const { id } = req.params;
 
         const result = await query(
-            'DELETE FROM tasks WHERE id = $1 AND circle_id = $2 RETURNING id',
+            'DELETE FROM tasks WHERE id = $1 AND circle_id = $2 RETURNING id, title',
             [id, req.circleId]
         );
 
@@ -335,6 +342,7 @@ router.delete('/:id', requireContentWriter, async (req: CircleRequest, res: Resp
         }
 
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'tasks', action: 'deleted' });
+        await logChange(req.circleId!, req.userId, { source: 'tasks', action: 'deleted', title: result.rows[0].title });
         res.json({ success: true, message: 'Task deleted' });
     } catch (error) {
         console.error('Delete task error:', error);

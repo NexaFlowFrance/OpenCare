@@ -7,6 +7,7 @@ import {
     BookOpen,
     Edit2,
     Footprints,
+    History,
     ImagePlus,
     Mic,
     Pill,
@@ -25,7 +26,7 @@ import { useCircle } from '../contexts/CircleContext';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { Badge, Button, Card, CardContent, Dialog, Input, Select, Textarea, useToast } from '../components/ui';
 import { EmptyState } from '../components/app';
-import { dateLocale, formatClock, intlLocale } from '../i18n/format';
+import { dateLocale, formatClock, formatNumber, intlLocale } from '../i18n/format';
 import {
     displayUnit,
     formatVital,
@@ -37,7 +38,7 @@ import {
 
 // ─── Types alignés sur server/src/routes/journal.ts ─────────────────────────
 
-type EntryType = 'visit' | 'note' | 'vital' | 'medication' | 'incident' | 'mood';
+type EntryType = 'visit' | 'note' | 'vital' | 'medication' | 'incident' | 'mood' | 'log';
 
 interface JournalPhoto {
     id: string;
@@ -51,6 +52,15 @@ interface EntryData {
     value?: number | string;
     value2?: number | string | null;
     unit?: string | null;
+    // Change log line, written by server/src/lib/changeLog.ts
+    source?: string;
+    action?: string;
+    title?: string | null;
+    start_time?: string;
+    previous_start_time?: string;
+    date?: string;
+    stock?: number | string | null;
+    number?: number;
 }
 
 interface JournalEntry {
@@ -83,7 +93,20 @@ const TYPE_ICONS: Record<EntryType, LucideIcon> = {
     medication: Pill,
     incident: AlertTriangle,
     mood: Smile,
+    log: History,
 };
+
+/** Change log source -> menu label (nav namespace) used as the line's badge. */
+const SOURCE_LABELS: Record<string, string> = {
+    agenda: 'nav:items.calendar',
+    medications: 'nav:items.medications',
+    prescriptions: 'nav:items.medications',
+    tasks: 'nav:items.tasks',
+    shopping: 'nav:items.shopping',
+    contacts: 'nav:items.contacts',
+};
+
+const SHOW_CHANGES_KEY = 'journal.showChanges';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -183,6 +206,8 @@ const Journal: React.FC = () => {
     const [loadingMore, setLoadingMore] = useState(false);
     const [hasMore, setHasMore] = useState(false);
     const [typeFilter, setTypeFilter] = useState<EntryType | ''>('');
+    // The change log is shown unless this person chose to see only what was written.
+    const [showChanges, setShowChanges] = useState(() => localStorage.getItem(SHOW_CHANGES_KEY) !== '0');
     const [error, setError] = useState('');
 
     // Composeur
@@ -224,6 +249,7 @@ const Journal: React.FC = () => {
         params.set('limit', String(limit));
         if (before) params.set('before', before);
         if (typeFilter) params.set('type', typeFilter);
+        if (!showChanges) params.set('logs', '0');
         return `/api/journal?${params.toString()}`;
     };
 
@@ -253,7 +279,7 @@ const Journal: React.FC = () => {
         if (!activeCircle?.id) return;
         void refresh({ spinner: true, reset: true });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeCircle?.id, typeFilter]);
+    }, [activeCircle?.id, typeFilter, showChanges]);
 
     // Temps réel: un autre membre publie, modifie ou supprime une entrée.
     useWebSocketUpdates('journal', () => {
@@ -523,7 +549,7 @@ const Journal: React.FC = () => {
     // ─── Edition et suppression ──────────────────────────────────────────────
 
     const canManage = (entry: JournalEntry) =>
-        isAdmin || (entry.author_user_id !== null && entry.author_user_id === user?.id);
+        isAdmin || (entry.author_user_id !== null && entry.author_user_id === user?.id && entry.type !== 'log');
 
     const openEdit = (entry: JournalEntry) => {
         setEditingEntry(entry);
@@ -597,6 +623,30 @@ const Journal: React.FC = () => {
             label: t(`journal:vitalTypes.${data.vital_type}`),
             measure: formatVital(data.vital_type, value, value2, unitSystem, intlLocale()),
         });
+    };
+
+    /** A change in words: who made it is the entry's author. */
+    const logSummary = (entry: JournalEntry): string | null => {
+        const data = entry.data;
+        if (entry.type !== 'log' || !data?.source || !data.action) return null;
+        const day = (value: string) => format(new Date(value), 'EEE d MMM', { locale: dateLocale() });
+        const when = (value?: string) => (value ? `${day(value)} ${formatClock(value)}` : '');
+        return t(`journal:log.${data.source}.${data.action}`, {
+            title: data.title ?? '',
+            when: when(data.start_time),
+            from: when(data.previous_start_time),
+            day: data.date ? day(`${data.date}T00:00:00`) : '',
+            stock: data.stock !== null && data.stock !== undefined ? formatNumber(Number(data.stock)) : '',
+            number: data.number ?? 0,
+        });
+    };
+
+    const badgeLabel = (entry: JournalEntry) =>
+        entry.type === 'log' ? t(SOURCE_LABELS[entry.data?.source ?? ''] ?? 'journal:filters.changes') : t(`journal:types.${entry.type}`);
+
+    const toggleChanges = () => {
+        localStorage.setItem(SHOW_CHANGES_KEY, showChanges ? '0' : '1');
+        setShowChanges(!showChanges);
     };
 
     const badgeVariant = (type: EntryType) => (type === 'incident' ? 'danger' : 'secondary');
@@ -841,6 +891,23 @@ const Journal: React.FC = () => {
                         {t(`journal:types.${type}`)}
                     </button>
                 ))}
+                {/* Only with "All": a type filter already leaves the change log out */}
+                {typeFilter === '' && (
+                    <button
+                        type="button"
+                        aria-pressed={showChanges}
+                        onClick={toggleChanges}
+                        className={cn(
+                            'inline-flex min-h-[36px] items-center gap-1.5 rounded-pill border px-3 text-micro font-medium transition-colors',
+                            showChanges
+                                ? 'border-primary/30 bg-primary-soft text-primary'
+                                : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                        )}
+                    >
+                        <History className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t('journal:filters.changes')}
+                    </button>
+                )}
             </div>
 
             {/* Timeline groupée par jour */}
@@ -859,7 +926,7 @@ const Journal: React.FC = () => {
                             </h2>
                             <div className="space-y-3">
                                 {dayEntries.map((entry) => {
-                                    const summary = vitalSummary(entry.data);
+                                    const summary = vitalSummary(entry.data) ?? logSummary(entry);
                                     return (
                                         <Card key={entry.id}>
                                             <CardContent className="p-4">
@@ -874,7 +941,7 @@ const Journal: React.FC = () => {
                                                                 {formatClock(entry.occurred_at)}
                                                             </span>
                                                             <Badge variant={badgeVariant(entry.type)}>
-                                                                {t(`journal:types.${entry.type}`)}
+                                                                {badgeLabel(entry)}
                                                             </Badge>
                                                         </div>
                                                         {summary ? (
@@ -907,14 +974,17 @@ const Journal: React.FC = () => {
                                                     </div>
                                                     {canManage(entry) && (
                                                         <div className="flex shrink-0 items-center gap-1">
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="icon"
-                                                                aria-label={t('journal:actions.edit')}
-                                                                onClick={() => openEdit(entry)}
-                                                            >
-                                                                <Edit2 className="h-4 w-4" />
-                                                            </Button>
+                                                            {/* A change line has no text of its own to edit */}
+                                                            {entry.type !== 'log' && (
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="icon"
+                                                                    aria-label={t('journal:actions.edit')}
+                                                                    onClick={() => openEdit(entry)}
+                                                                >
+                                                                    <Edit2 className="h-4 w-4" />
+                                                                </Button>
+                                                            )}
                                                             <Button
                                                                 variant="ghost"
                                                                 size="icon"

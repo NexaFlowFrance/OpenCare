@@ -135,7 +135,8 @@ CREATE INDEX idx_caregiver_links_circle ON caregiver_links(circle_id);
 -- ============================================================
 -- Journal de liaison (coeur de l'app)
 -- ============================================================
--- Types: visit, note, vital, medication, incident, mood
+-- Types: visit, note, vital, medication, incident, mood, log (a change to the agenda, medications,
+-- tasks, shopping or contacts, written by the server: lib/changeLog)
 CREATE TABLE journal_entries (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     circle_id UUID NOT NULL REFERENCES care_circles(id) ON DELETE CASCADE,
@@ -143,7 +144,7 @@ CREATE TABLE journal_entries (
     caregiver_link_id UUID REFERENCES caregiver_links(id) ON DELETE SET NULL,
     author_name VARCHAR(100) NOT NULL,
     type VARCHAR(20) NOT NULL DEFAULT 'note'
-        CHECK (type IN ('visit', 'note', 'vital', 'medication', 'incident', 'mood')),
+        CHECK (type IN ('visit', 'note', 'vital', 'medication', 'incident', 'mood', 'log')),
     content TEXT NOT NULL DEFAULT '',
     data JSONB NOT NULL DEFAULT '{}',
     occurred_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

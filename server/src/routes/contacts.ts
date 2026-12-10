@@ -3,6 +3,7 @@ import { query } from '../db';
 import { authMiddleware } from '../middleware/auth';
 import { circleMiddleware, requireContentWriter, CircleRequest } from '../middleware/circle';
 import { broadcastToCircle } from '../lib/broadcaster';
+import { editAction, logChange } from '../lib/changeLog';
 
 const router = Router();
 
@@ -63,6 +64,7 @@ router.post('/', requireContentWriter, async (req: CircleRequest, res: Response)
         );
 
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'contacts', action: 'created' });
+        await logChange(req.circleId!, req.userId, { source: 'contacts', action: 'created', title: result.rows[0].name });
         res.json({ success: true, data: result.rows[0] });
     } catch (error) {
         console.error('Create contact error:', error);
@@ -74,7 +76,7 @@ router.post('/', requireContentWriter, async (req: CircleRequest, res: Response)
 router.put('/:id', requireContentWriter, async (req: CircleRequest, res: Response) => {
     try {
         const existing = await query(
-            'SELECT id FROM contacts WHERE id = $1 AND circle_id = $2',
+            'SELECT * FROM contacts WHERE id = $1 AND circle_id = $2',
             [req.params.id, req.circleId]
         );
         if (existing.rows.length === 0) {
@@ -121,6 +123,8 @@ router.put('/:id', requireContentWriter, async (req: CircleRequest, res: Respons
         );
 
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'contacts', action: 'updated' });
+        const action = editAction(existing.rows[0], result.rows[0], ['name', 'category', 'has_key', ...OPTIONAL_TEXT_FIELDS]);
+        if (action) await logChange(req.circleId!, req.userId, { source: 'contacts', action, title: result.rows[0].name });
         res.json({ success: true, data: result.rows[0] });
     } catch (error) {
         console.error('Update contact error:', error);
@@ -132,7 +136,7 @@ router.put('/:id', requireContentWriter, async (req: CircleRequest, res: Respons
 router.delete('/:id', requireContentWriter, async (req: CircleRequest, res: Response) => {
     try {
         const existing = await query(
-            'SELECT id FROM contacts WHERE id = $1 AND circle_id = $2',
+            'SELECT * FROM contacts WHERE id = $1 AND circle_id = $2',
             [req.params.id, req.circleId]
         );
         if (existing.rows.length === 0) {
@@ -142,6 +146,7 @@ router.delete('/:id', requireContentWriter, async (req: CircleRequest, res: Resp
         await query('DELETE FROM contacts WHERE id = $1 AND circle_id = $2', [req.params.id, req.circleId]);
 
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'contacts', action: 'deleted' });
+        await logChange(req.circleId!, req.userId, { source: 'contacts', action: 'deleted', title: existing.rows[0].name });
         res.json({ success: true });
     } catch (error) {
         console.error('Delete contact error:', error);
