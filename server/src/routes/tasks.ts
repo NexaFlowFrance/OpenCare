@@ -12,7 +12,7 @@ import { broadcastToCircle } from '../lib/broadcaster';
 import { editAction, logChange } from '../lib/changeLog';
 import { parseTaskRole, visibleTasks } from '../lib/taskRoles';
 
-const TASK_TRACKED_FIELDS = ['title', 'description', 'category', 'due_date', 'frequency', 'priority', 'assigned_to'];
+const TASK_TRACKED_FIELDS = ['title', 'description', 'category', 'due_date', 'frequency', 'priority', 'assigned_to', 'assigned_role'];
 
 const router = Router();
 router.use(authMiddleware);

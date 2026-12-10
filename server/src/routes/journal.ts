@@ -21,6 +21,15 @@ const router = Router();
 // nobody can sign a change they did not make.
 const WRITABLE_ENTRY_TYPES = ['visit', 'note', 'vital', 'medication', 'incident', 'mood'];
 const JOURNAL_ENTRY_TYPES = [...WRITABLE_ENTRY_TYPES, 'log'];
+
+// Where a kiosk entry came from (lib/kioskDevice, lib/visits) is written by the server
+// only: taken from a member's request, any entry could read "at the kiosk, from
+// Marie's account" (lib/kioskOrigin on the client, the weekly digest on the server).
+const ORIGIN_KEYS = ['source', 'entered_by', 'device_id'];
+const pickData = (data: unknown, keep: boolean): Record<string, unknown> =>
+    data && typeof data === 'object' && !Array.isArray(data)
+        ? Object.fromEntries(Object.entries(data).filter(([key]) => ORIGIN_KEYS.includes(key) === keep))
+        : {};
 // Magic links cannot log medication entries (intakes are confirmed elsewhere)
 const LINK_ENTRY_TYPES = ['visit', 'note', 'vital', 'mood', 'incident'];
 const VITAL_TYPES = ['weight', 'bp', 'pain', 'mood', 'temperature', 'glucose', 'spo2', 'heart_rate'];
@@ -234,8 +243,7 @@ router.post('/', requireJournalWriter, async (req: CircleRequest, res: Response)
     }
 
     const cleanContent = typeof content === 'string' ? content : '';
-    const cleanData: Record<string, unknown> =
-        data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+    const cleanData = pickData(data, false);
 
     let occurredAt: Date | null = null;
     if (occurred_at !== undefined && occurred_at !== null) {
@@ -352,7 +360,7 @@ router.post('/', requireJournalWriter, async (req: CircleRequest, res: Response)
 router.put('/:id', async (req: CircleRequest, res: Response) => {
     try {
         const existing = await query(
-            'SELECT id, author_user_id, type FROM journal_entries WHERE id = $1 AND circle_id = $2',
+            'SELECT id, author_user_id, type, data FROM journal_entries WHERE id = $1 AND circle_id = $2',
             [req.params.id, req.circleId]
         );
         if (existing.rows.length === 0) {
@@ -382,7 +390,8 @@ router.put('/:id', async (req: CircleRequest, res: Response) => {
                 return res.status(400).json({ success: false, error: 'Invalid data payload' });
             }
             fields.push(`data = $${idx++}`);
-            values.push(JSON.stringify(data));
+            // The entry keeps where it came from; the request cannot set it.
+            values.push(JSON.stringify({ ...pickData(data, false), ...pickData(existing.rows[0].data, true) }));
         }
         if (occurred_at !== undefined) {
             const occurredAt = parseDate(occurred_at);

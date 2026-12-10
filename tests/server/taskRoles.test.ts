@@ -33,9 +33,10 @@ describe('visibleTasks', () => {
         );
     });
 
-    it('admin et famille voient tout', () => {
+    it('admin, famille et lecteur voient tout', () => {
         expect(visibleTasks(req('admin'), 2).params[0]).toBe(true);
         expect(visibleTasks(req('family'), 2).params[0]).toBe(true);
+        expect(visibleTasks(req('viewer'), 2).params[0]).toBe(true);
     });
 
     it('infirmier et aide voient les taches de leur role', () => {
@@ -43,12 +44,11 @@ describe('visibleTasks', () => {
         expect(visibleTasks(req('helper'), 2).params).toEqual([false, 'helper', 'm-1']);
     });
 
-    it('voisin et lecture seule passent un role qui ne peut jamais etre un assigned_role', () => {
-        for (const role of ['neighbor', 'viewer'] as const) {
-            const [seesAll, asRole] = visibleTasks(req(role), 2).params;
-            expect(seesAll).toBe(false);
-            expect(() => parseTaskRole(asRole)).toThrow('INVALID_ROLE');
-        }
+    it('le voisin ne voit pas tout et passe un role qui ne peut jamais etre un assigned_role', () => {
+        const [seesAll, asRole] = visibleTasks(req('neighbor'), 2).params;
+        expect(seesAll).toBe(false);
+        expect(() => parseTaskRole(asRole)).toThrow('INVALID_ROLE');
+        expect(() => parseTaskRole('viewer')).toThrow('INVALID_ROLE');
     });
 });
 

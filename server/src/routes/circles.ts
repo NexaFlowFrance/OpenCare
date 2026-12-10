@@ -137,8 +137,8 @@ router.post('/', async (req: AuthRequest, res: Response) => {
         // Copy the linked circle's caregiver team (except the creator, already admin).
         if (linkCircleId && copy_members === true) {
             await client.query(
-                `INSERT INTO circle_members (circle_id, user_id, role, color)
-                 SELECT $1, user_id, role, color FROM circle_members
+                `INSERT INTO circle_members (circle_id, user_id, role, color, role_review)
+                 SELECT $1, user_id, role, color, role_review FROM circle_members
                  WHERE circle_id = $2 AND user_id <> $3
                  ON CONFLICT (circle_id, user_id) DO NOTHING`,
                 [circle.id, linkCircleId, req.userId]

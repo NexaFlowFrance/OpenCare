@@ -48,8 +48,11 @@ to it, and the kiosk shows those tasks when a visitor of that job checks in.
 
 ### What you get without touching anything else
 
-- The rights of a care job: every route uses `CARE_WORKER_ROLES` or a list built from it
+- The rights of a care job: the role lists use `CARE_WORKER_ROLES` or a list built from it
   (`JOURNAL_WRITER_ROLES`, the kiosk's health lists, documents, vitals, medications, agenda).
+  A few reads only single out the `neighbor` (the recipient profile in `routes/circles.ts`,
+  the care plan, the dashboard, the journal): there a care job gets what every member but a
+  neighbor gets.
 - The role in the invite and member pickers, and in the "which job?" choice offered to admins
   for members migrated from the old "professional" role.
 - Tasks for the role, their visibility, the kiosk task list during a visit.
@@ -66,6 +69,10 @@ Rarer, and a product decision first.
    (`JOURNAL_WRITER_ROLES` in `server/src/middleware/circle.ts`, `HEALTH_READER_ROLES` and
    `HEALTH_WRITER_ROLES` in `server/src/routes/kiosk.ts`), and for `myRole` in
    `client/src/pages/`. The server is the reference; the client only hides what the server refuses.
+   Also search for `'neighbor'`: some reads refuse the neighbor alone (`=== 'neighbor'` and
+   `!== 'neighbor'` in `routes/circles.ts`, `routes/carePlan.ts`, `routes/dashboard.ts`,
+   `routes/journal.ts`). A new role gets health data and the recipient profile there unless
+   you add it to those checks.
 3. Update the permission matrix in `docs/SPEC.md`, and respect the invariants of
    [CONTRIBUTING.md](../CONTRIBUTING.md) (a `neighbor` never sees health data).
 4. If tasks can be given to it, add it to `TaskRole` and `TASK_ROLES`. If it visits on the kiosk,

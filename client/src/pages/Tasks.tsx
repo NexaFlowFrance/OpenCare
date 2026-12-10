@@ -18,8 +18,6 @@ const TASK_CATEGORIES = ['shopping', 'pharmacy', 'laundry', 'admin', 'transport'
 const FREQUENCY_VALUES = ['Une fois', 'Quotidien', 'Hebdomadaire', 'Mensuel', 'Annuel'] as const;
 const PRIORITY_VALUES = ['Haute', 'Moyenne', 'Basse'] as const;
 
-// Rôles auxquels confier une tâche (serveur: lib/taskRoles.ts TASK_ROLES)
-
 interface AssignedMember {
     id: string;
     name: string;

@@ -17,14 +17,15 @@ export const parseTaskRole = (value: unknown): TaskRole | null => {
 
 /**
  * Filtre SQL des taches visibles par le membre connecte, parametres a partir de $n.
- * Admin et famille voient tout ; les autres voient les taches sans role, celles
- * de leur role (nurse, helper) et celles qui les nomment. Le role du membre est
- * passe tel quel : neighbor et viewer ne sont jamais un assigned_role.
+ * Admin, famille et lecteur (qui voit tout, sans ecrire) voient tout ; les autres
+ * voient les taches sans role, celles de leur role (nurse, helper, physio) et celles
+ * qui les nomment. Le role du membre est passe tel quel : neighbor et viewer ne sont
+ * jamais un assigned_role.
  */
 export const visibleTasks = (req: CircleRequest, n: number) => ({
     sql: `($${n}::boolean OR assigned_role IS NULL OR assigned_role = $${n + 1} OR assigned_to ? $${n + 2})`,
     params: [
-        req.circleRole === 'admin' || req.circleRole === 'family',
+        req.circleRole === 'admin' || req.circleRole === 'family' || req.circleRole === 'viewer',
         req.circleRole ?? null,
         req.memberId ?? '',
     ] as unknown[],

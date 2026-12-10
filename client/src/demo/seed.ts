@@ -518,7 +518,7 @@ export function createSeed(): DemoStore {
                     },
                     {
                         id: 'inv-2', circle_id: 'c-jeanne', token: 'demo-invite-kine', invitee_email: 'cabinet.kine@exemple.fr',
-                        role: 'nurse', status: 'pending', expires_at: at(13, 23, 59), created_at: at(-3, 16, 0),
+                        role: 'physio', status: 'pending', expires_at: at(13, 23, 59), created_at: at(-3, 16, 0),
                         created_by_name: 'Marie Dupont',
                     },
                 ],

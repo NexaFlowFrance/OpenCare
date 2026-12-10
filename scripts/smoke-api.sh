@@ -85,6 +85,9 @@ request GET "/api/circles" >/dev/null
 echo "[4/14] Journal"
 entry=$(request POST "/api/journal" '{"type":"note","content":"Passage du matin, tout va bien."}')
 assert_success "$entry"
+# L'origine kiosque est ecrite par le serveur seul : un membre ne peut pas la revendiquer.
+request POST "/api/journal" '{"type":"note","content":"Note","data":{"source":"kiosk","entered_by":{"name":"Marie"},"device_id":"x","mood":"ok"}}' \
+  | jq -e '.data.data | (has("source") or has("entered_by") or has("device_id") | not) and .mood == "ok"' >/dev/null
 
 echo "[5/14] Calendar"
 event=$(request POST "/api/events" '{"title":"Visite","category":"visit","start_time":"2026-03-10T09:00:00"}')
