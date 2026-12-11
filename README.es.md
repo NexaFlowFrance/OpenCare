@@ -68,7 +68,7 @@ servidor: los datos de salud de una persona vulnerable no deberían estar en la 
 - **PWA que tolera la falta de conexión**: funciona en la habitación de una residencia con poca cobertura
 - **IA local primero**: Ollama en su máquina, o su propia clave de Anthropic / compatible con OpenAI, cifrada en reposo
 - **Exportación completa** de todos los datos del círculo, licencia **AGPL-3.0**
-- Interfaz en **francés, inglés y español**, accesible con el teclado y compatible con lectores de pantalla
+- Interfaz en **francés, inglés, español y alemán (y alemán suizo)**, accesible con el teclado y compatible con lectores de pantalla
 
 ## 🚀 Inicio rápido
 
