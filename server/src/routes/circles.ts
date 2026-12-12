@@ -175,7 +175,7 @@ router.get('/:circleId', circleMiddleware, async (req: CircleRequest, res: Respo
             query(`SELECT ${recipientFieldsFor(req.circleRole)} FROM care_recipients WHERE circle_id = $1`, [req.circleId]),
             query(
                 `SELECT m.id, m.circle_id, m.user_id, m.role, m.color, m.created_at,
-                        u.name, u.email, u.avatar_url
+                        u.name, u.email, u.avatar_url, u.phone
                  FROM circle_members m
                  JOIN users u ON u.id = m.user_id
                  WHERE m.circle_id = $1
@@ -191,10 +191,11 @@ router.get('/:circleId', circleMiddleware, async (req: CircleRequest, res: Respo
         // profile_editable: the "Edit profile" button, only where lib/profile allows it.
         const isAdmin = req.circleRole === 'admin';
         const around = isAdmin ? await membershipsAroundUsers(membersResult.rows.map((m) => m.user_id)) : [];
-        const members = membersResult.rows.map((m) => ({
-            ...m,
-            profile_editable: isAdmin && canEditMemberProfile(around, req.userId!, m.user_id),
-        }));
+        // The phone shows here only to the admin who may edit it; the circle sees it in Contacts, if shared there.
+        const members = membersResult.rows.map(({ phone, ...m }) => {
+            const profile_editable = isAdmin && canEditMemberProfile(around, req.userId!, m.user_id);
+            return { ...m, profile_editable, ...(profile_editable ? { phone } : {}) };
+        });
 
         res.json({
             success: true,

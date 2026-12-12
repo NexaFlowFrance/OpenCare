@@ -89,3 +89,16 @@ export const toOptionalNumber = (value: unknown): number | null => {
     const parsed = typeof value === 'number' ? value : Number(value);
     return Number.isFinite(parsed) ? parsed : null;
 };
+
+/**
+ * Whether an address-book contact and a circle member are the same person:
+ * same name or same email, case and spacing aside. Never a phone alone: a
+ * household landline is shared, and would hide the member who also uses it.
+ */
+export const sameContactPerson = (
+    contact: { name: string; email: string | null },
+    member: { name: string; email: string | null },
+): boolean => {
+    const text = (value: string | null) => (value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+    return text(contact.name) === text(member.name) || (Boolean(member.email) && text(contact.email) === text(member.email));
+};

@@ -18,12 +18,12 @@ describe('publicSettings', () => {
             kiosk_pin_hash: '$2b$10$uneEmpreinteQuiNeDoitPasSortir',
             secret_futur: 'jamais',
         });
-        expect(filtered).toEqual({ unit_system: 'imperial', week_start: 'monday', emergency_numbers: null, aid_types: null });
+        expect(filtered).toEqual({ unit_system: 'imperial', week_start: 'monday', emergency_numbers: null, aid_types: null, contacts_show_members: false });
         expect(JSON.stringify(filtered)).not.toContain('2b$10');
     });
 
     it('donne une valeur par defaut utilisable', () => {
-        const defaults = { unit_system: 'metric', week_start: 'monday', emergency_numbers: null, aid_types: null };
+        const defaults = { unit_system: 'metric', week_start: 'monday', emergency_numbers: null, aid_types: null, contacts_show_members: false };
         expect(publicSettings({})).toEqual(defaults);
         expect(publicSettings(null)).toEqual(defaults);
         expect(publicSettings('texte')).toEqual(defaults);
@@ -31,7 +31,7 @@ describe('publicSettings', () => {
     });
 
     it('garde le dimanche quand le cercle l a choisi', () => {
-        expect(publicSettings({ week_start: 'sunday' })).toEqual({ unit_system: 'metric', week_start: 'sunday', emergency_numbers: null, aid_types: null });
+        expect(publicSettings({ week_start: 'sunday' })).toEqual({ unit_system: 'metric', week_start: 'sunday', emergency_numbers: null, aid_types: null, contacts_show_members: false });
     });
 
     it('filtre aussi une ligne de cercle entiere, sans perdre le reste', () => {
@@ -39,7 +39,7 @@ describe('publicSettings', () => {
         const safe = withPublicSettings(row);
         expect(safe.id).toBe('c1');
         expect(safe.name).toBe('Jeanne');
-        expect(safe.settings).toEqual({ unit_system: 'imperial', week_start: 'monday', emergency_numbers: null, aid_types: null });
+        expect(safe.settings).toEqual({ unit_system: 'imperial', week_start: 'monday', emergency_numbers: null, aid_types: null, contacts_show_members: false });
         expect(JSON.stringify(safe)).not.toContain('secret');
     });
 });
@@ -68,6 +68,16 @@ describe('validateSettingsPatch', () => {
             .toEqual({ emergency_numbers: 'SAMU 15, Pompiers 18, 112' });
         expect(validateSettingsPatch({ emergency_numbers: null, aid_types: null }, 'fr').patch).toEqual({ emergency_numbers: null, aid_types: null });
         expect(validateSettingsPatch({ emergency_numbers: '   ' }, 'fr').patch).toEqual({ emergency_numbers: null });
+    });
+
+    it('active ou coupe les membres dans les Contacts, avec un vrai booleen seulement', () => {
+        expect(validateSettingsPatch({ contacts_show_members: true }, 'fr').patch).toEqual({ contacts_show_members: true });
+        expect(validateSettingsPatch({ contacts_show_members: false }, 'fr').patch).toEqual({ contacts_show_members: false });
+        expect(validateSettingsPatch({ contacts_show_members: 'true' }, 'en').error).toMatch(/true or false/);
+        expect(publicSettings({ contacts_show_members: true }).contacts_show_members).toBe(true);
+        expect(publicSettings({ contacts_show_members: 'yes' }).contacts_show_members).toBe(false);
+        // Un choix du cercle, pas une preference regionale : un cercle lie ne le reprend pas.
+        expect(inheritedSettings({ contacts_show_members: true })).toEqual({});
     });
 
     it('refuse des numeros d urgence trop longs, sur plusieurs lignes ou qui ne sont pas du texte', () => {
@@ -103,7 +113,7 @@ describe('validateSettingsPatch', () => {
     });
 
     it('ne declare publique que ce qui a ete relu', () => {
-        expect([...PUBLIC_SETTING_KEYS]).toEqual(['unit_system', 'week_start', 'emergency_numbers', 'aid_types']);
+        expect([...PUBLIC_SETTING_KEYS]).toEqual(['unit_system', 'week_start', 'emergency_numbers', 'aid_types', 'contacts_show_members']);
     });
 });
 

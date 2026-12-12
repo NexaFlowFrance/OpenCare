@@ -8,7 +8,7 @@ import { profileUpdate } from '../lib/profile';
 
 const router = Router();
 
-const USER_FIELDS = 'id, email, name, language, avatar_url';
+const USER_FIELDS = 'id, email, name, language, avatar_url, phone, share_phone';
 
 // Dummy bcrypt hash (cost 12) generated once at startup. When the email does not
 // exist we still run a bcrypt.compare against it so the response time matches the
@@ -164,6 +164,8 @@ router.post('/login', async (req, res) => {
                     name: user.name,
                     language: user.language || 'fr',
                     avatar_url: user.avatar_url ?? null,
+                    phone: user.phone ?? null,
+                    share_phone: user.share_phone === true,
                 },
                 token,
             },
@@ -198,7 +200,7 @@ router.post('/refresh', authMiddleware, async (req: AuthRequest, res) => {
 router.put('/profile', authMiddleware, async (req: AuthRequest, res) => {
     const lang = langFromRequest(req);
     try {
-        const update = profileUpdate(req.body, lang);
+        const update = profileUpdate(req.body, lang, true);
         if ('error' in update) {
             return res.status(400).json({ success: false, error: update.error });
         }

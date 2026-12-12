@@ -10,7 +10,10 @@
     "saved": "Profile saved.",
     "change": "Change photo",
     "choose": "Choose a photo",
-    "remove": "Remove"
+    "remove": "Remove",
+    "phone": "Phone",
+    "phoneHint": "Optional. Off by default: only in circles that list their members in Contacts, and only you can turn it on.",
+    "sharePhone": "Show my phone in the Contacts of my circles"
   },
   "language": {
     "title": "Language",
