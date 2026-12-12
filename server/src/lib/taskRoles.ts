@@ -32,6 +32,23 @@ export const visibleTasks = (req: CircleRequest, n: number) => ({
 });
 
 /**
+ * What a change-log line keeps of a role task: who may read it. Without this the journal
+ * would show the title of a nurse's task to the members /api/tasks hides it from.
+ */
+export const taskLogAudience = (task: { assigned_role?: unknown; assigned_to?: unknown }) =>
+    task.assigned_role
+        ? { assigned_role: task.assigned_role, assigned_to: Array.isArray(task.assigned_to) ? task.assigned_to : [] }
+        : {};
+
+/** visibleTasks applied to the change-log lines of tasks (journal_entries aliased as e). */
+export const visibleTaskLogs = (req: CircleRequest, n: number) => ({
+    sql: `(e.type <> 'log' OR e.data->>'source' IS DISTINCT FROM 'tasks' OR $${n}::boolean
+            OR e.data->>'assigned_role' IS NULL OR e.data->>'assigned_role' = $${n + 1}
+            OR COALESCE(e.data->'assigned_to', '[]'::jsonb) ? $${n + 2})`,
+    params: visibleTasks(req, n).params,
+});
+
+/**
  * Kiosk visit tasks. The visitor type is self-declared: on a paired screen that is
  * the home's trust model, but a member session (any member can check in through the
  * API) gets no more than visibleTasks, or it could declare a nurse visit to read them.

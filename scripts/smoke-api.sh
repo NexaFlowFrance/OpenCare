@@ -301,6 +301,33 @@ as_viewer() { curl -sS "$API_BASE$1" -H "Authorization: Bearer $VTOKEN" -H "X-Ci
 as_viewer "/api/circles/$CIRCLE_ID/recipient" | jq -e '.success == true and .data.first_name == "Jeanne" and (.data | has("social_security_number") or has("insurance_info") | not)' >/dev/null
 as_viewer "/api/circles/$CIRCLE_ID" | jq -e '.data.recipient | has("social_security_number") or has("insurance_info") | not' >/dev/null
 
+# Membres dans les Contacts : coupe par defaut, categorie tiree du metier, fiche en
+# lecture seule. Le telephone ne sort que si la personne l'a choisi elle-meme : un
+# admin peut le saisir, pas le rendre visible.
+pinvite_token=$(request POST "/api/invites" '{"role":"physio"}' | jq -r '.data.token')
+PNAME="Kine ${RUN_ID}"
+PTOKEN=$(curl -sS -X POST "$API_BASE/api/auth/register" -H "Content-Type: application/json" -d "{\"email\":\"physio-${RUN_ID}@example.com\",\"password\":\"$PASSWORD\",\"name\":\"$PNAME\",\"inviteToken\":\"$pinvite_token\"}" | jq -r '.data.token')
+[[ -n "$PTOKEN" && "$PTOKEN" != "null" ]] || { echo "[FAIL] physio registration"; exit 1; }
+as_viewer "/api/contacts" | jq -e 'all(.data[]; .member_role == null)' >/dev/null
+request PUT "/api/circles/$CIRCLE_ID" '{"settings":{"contacts_show_members":true}}' | jq -e '.success == true' >/dev/null
+physio_id=$(request GET "/api/circles/$CIRCLE_ID" | jq -r --arg n "$PNAME" '.data.members[] | select(.name == $n) | .id')
+request PUT "/api/circles/$CIRCLE_ID/members/$physio_id/profile" '{"phone":"06 12 34 56 78","share_phone":true}' | jq -e '.success == true' >/dev/null
+as_viewer "/api/contacts" | jq -e --arg n "$PNAME" '.data[] | select(.name == $n) | .category == "physio" and .member_role == "physio" and .phone == null' >/dev/null
+curl -sS -X PUT "$API_BASE/api/auth/profile" -H "Authorization: Bearer $PTOKEN" -H "Content-Type: application/json" -d '{"share_phone":true}' | jq -e '.data.user.share_phone == true' >/dev/null
+as_viewer "/api/contacts" | jq -e --arg n "$PNAME" '.data[] | select(.name == $n) | .phone == "06 12 34 56 78"' >/dev/null
+as_viewer "/api/circles/$CIRCLE_ID" | jq -e 'all(.data.members[]; has("phone") | not)' >/dev/null
+member_edit=$(curl -sS -o /dev/null -w "%{http_code}" -X PUT "$API_BASE/api/contacts/$physio_id" -H "Authorization: Bearer $TOKEN" -H "X-Circle-Id: $CIRCLE_ID" -H "Content-Type: application/json" -d '{"name":"X"}')
+[[ "$member_edit" == "404" ]] || { echo "[FAIL] a member was edited through Contacts (got $member_edit)"; exit 1; }
+request PUT "/api/circles/$CIRCLE_ID" '{"settings":{"contacts_show_members":false}}' | jq -e '.success == true' >/dev/null
+
+# Tache confiee a un role : le journal des modifications ne la montre qu'a qui voit la tache.
+role_task=$(request POST "/api/tasks" '{"title":"Exercices du genou","assigned_role":"physio"}' | jq -r '.data.id')
+as_neighbor "/api/tasks" | jq -e 'all(.data[]; .title != "Exercices du genou")' >/dev/null
+request DELETE "/api/tasks/$role_task" | jq -e '.success == true' >/dev/null
+as_neighbor "/api/journal" | jq -e 'all(.data[]; .data.title != "Exercices du genou")' >/dev/null
+as_viewer "/api/journal" | jq -e '[.data[] | select(.type == "log" and .data.title == "Exercices du genou") | .data.action] | sort == ["created","deleted"]' >/dev/null
+curl -sS "$API_BASE/api/journal" -H "Authorization: Bearer $PTOKEN" -H "X-Circle-Id: $CIRCLE_ID" | jq -e 'any(.data[]; .data.title == "Exercices du genou")' >/dev/null
+
 # Lien magique : il expire (90 jours) quand rien n'est precise ; sans expiration
 # seulement sur demande explicite (expires_in_days: null).
 request POST "/api/caregiver-links" '{"display_name":"Nadia"}' | jq -e '.data.expires_at != null and .data.status == "active"' >/dev/null

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseTaskRole, visibleTasks, kioskTaskScope, VISITOR_TASK_ROLE } from '../../server/src/lib/taskRoles';
+import { parseTaskRole, taskLogAudience, visibleTaskLogs, visibleTasks, kioskTaskScope, VISITOR_TASK_ROLE } from '../../server/src/lib/taskRoles';
 import { legacyRole, type CircleRequest } from '../../server/src/middleware/circle';
 
 /**
@@ -49,6 +49,22 @@ describe('visibleTasks', () => {
         expect(seesAll).toBe(false);
         expect(() => parseTaskRole(asRole)).toThrow('INVALID_ROLE');
         expect(() => parseTaskRole('viewer')).toThrow('INVALID_ROLE');
+    });
+});
+
+describe('journal des modifications des taches', () => {
+    it('garde sur la ligne a qui la tache de role etait confiee, rien pour une tache ordinaire', () => {
+        expect(taskLogAudience({ assigned_role: 'nurse', assigned_to: ['m-1'] })).toEqual({ assigned_role: 'nurse', assigned_to: ['m-1'] });
+        expect(taskLogAudience({ assigned_role: 'nurse', assigned_to: null })).toEqual({ assigned_role: 'nurse', assigned_to: [] });
+        expect(taskLogAudience({ assigned_role: null, assigned_to: ['m-1'] })).toEqual({});
+    });
+
+    it('suit la meme regle que la liste des taches', () => {
+        for (const role of ['admin', 'viewer', 'nurse', 'neighbor'] as const) {
+            expect(visibleTaskLogs(req(role), 5).params).toEqual(visibleTasks(req(role), 5).params);
+        }
+        const { sql } = visibleTaskLogs(req('neighbor'), 5);
+        for (const param of ['$5::boolean', '= $6', '? $7']) expect(sql).toContain(param);
     });
 });
 

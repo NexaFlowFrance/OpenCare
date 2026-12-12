@@ -14,6 +14,7 @@ import { broadcastToCircle } from '../lib/broadcaster';
 import { IMAGE_DATA_URL_REGEX } from '../lib/dataUrls';
 import { ensureTodayIntakes, INTAKE_DISPLAY_COLUMNS, INTAKE_DISPLAY_FROM } from '../lib/intakes';
 import { NEIGHBOR_HIDDEN_LOG_SOURCES } from '../lib/changeLog';
+import { visibleTaskLogs } from '../lib/taskRoles';
 
 const router = Router();
 
@@ -207,6 +208,12 @@ router.get('/', async (req: CircleRequest, res: Response) => {
             conditions.push(`NOT (e.type = 'log' AND e.data->>'source' = ANY($${idx++}::text[]))`);
             values.push(NEIGHBOR_HIDDEN_LOG_SOURCES);
         }
+
+        // A task given to a role appears in the change log only to the members who see the task
+        const taskLogs = visibleTaskLogs(req, idx);
+        conditions.push(taskLogs.sql);
+        values.push(...taskLogs.params);
+        idx += taskLogs.params.length;
 
         values.push(limit);
         const result = await query(
