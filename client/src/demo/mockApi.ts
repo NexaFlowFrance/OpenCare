@@ -6,7 +6,7 @@
 // Le cercle actif est résolu depuis localStorage (la clé qu'utilise
 // ApiClient.setCircleId), faute d'en-tête X-Circle-Id dans le mock.
 import { SUPPORTED_LANGUAGES } from '../i18n';
-import { CARE_WORKER_ROLES } from '../lib/roles';
+import { CARE_WORKER_ROLES, type CircleRole } from '../lib/roles';
 import { createSeed, type CircleData, type DemoStore, type Json } from './seed';
 import { detectIntent, answerIntent, hasDistressSignal, distressHint, type CompanionFactsInput, type CompanionLang } from './companionAnswers';
 
@@ -543,6 +543,11 @@ function enrichTask(c: CircleData, task: Json): Json {
             .map((m) => ({ id: m!.id, color: m!.color, name: m!.name })),
     };
 }
+
+// Comme routes/contacts.ts : la categorie d'un membre dans les Contacts.
+const MEMBER_CATEGORIES: Record<CircleRole, string> = {
+    admin: 'family', family: 'family', nurse: 'nurse', helper: 'aide', physio: 'physio', neighbor: 'neighbor', viewer: 'other',
+};
 
 const sortTasks = (tasks: Json[]): Json[] =>
     [...tasks].sort((a, b) => {
@@ -1429,7 +1434,7 @@ async function route(method: string, path: string, q: Record<string, string>, bo
             ? c.members.filter((m) => !c.contacts.some((k) => String(k.name).trim().toLowerCase() === String(m.name).trim().toLowerCase()
                 || (m.email && String(k.email ?? '').trim().toLowerCase() === String(m.email).toLowerCase()))).map((m) => ({
                 id: m.id, member_role: m.role, name: m.name, email: m.email, phone: m.share_phone === true ? m.phone ?? null : null,
-                category: m.role === 'admin' || m.role === 'family' ? 'family' : m.role === 'neighbor' ? 'neighbor' : 'other',
+                category: MEMBER_CATEGORIES[m.role as CircleRole] ?? 'other',
                 organization: null, phone2: null, address: null, has_key: false, notes: null,
             }))
             : [];

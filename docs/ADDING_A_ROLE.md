@@ -32,7 +32,10 @@ to it, and the kiosk shows those tasks when a visitor of that job checks in.
    - `tasks.json`: `roles.<role>`
    - `kiosk.json`: `visitors.roles.<role>` and `visitor.types.<visitorType>`
    - `visitors.json`: `types.<visitorType>`
-5. **Let the compiler guide you** (`npm run build`). Tables keyed by visitor type must get an entry:
+5. **Let the compiler guide you** (`npm run build`). Tables keyed by role or visitor type must get
+   an entry:
+   - `server/src/routes/contacts.ts` and `client/src/demo/mockApi.ts`, `MEMBER_CATEGORIES`: the
+     category of such a member in Contacts (one of `CONTACT_CATEGORIES`, or `other`)
    - `server/src/lib/visits.ts`, `TYPE_LABELS`: the journal line "Paul (kiné) est arrivé(e)",
      in the four languages
    - `client/src/components/app/KioskVisitor.tsx`, `TYPE_STYLES`: colour and
@@ -64,7 +67,7 @@ to it, and the kiosk shows those tasks when a visitor of that job checks in.
 Rarer, and a product decision first.
 
 1. Add it to `CircleRole` and `CIRCLE_ROLES` in `server/src/lib/roles.ts` (not to `CARE_JOBS`),
-   then steps 2 to 4 and 6 above.
+   then steps 2 to 4 and 6 above, and its `MEMBER_CATEGORIES` entry (step 5).
 2. Decide its rights route by route. Search for `requireRole(` and the role lists
    (`JOURNAL_WRITER_ROLES` in `server/src/middleware/circle.ts`, `HEALTH_READER_ROLES` and
    `HEALTH_WRITER_ROLES` in `server/src/routes/kiosk.ts`), and for `myRole` in
