@@ -35,7 +35,7 @@ les données de santé d'une personne vulnérable n'ont rien à faire sur le clo
 
 | | |
 |---|---|
-| 👥 **Cercle de soin** | Un cercle par proche aidé, invitation par lien, rôles fins (famille, professionnel, voisin, lecture seule). Multi-proches dès le départ : suivez vos deux parents, ou reliez deux cercles en **foyer** (un couple) avec un tableau de bord combiné |
+| 👥 **Cercle de soin** | Un cercle par proche aidé, invitation par lien, rôles fins (famille, infirmier(ère), aide à domicile, voisin, lecture seule). Multi-proches dès le départ : suivez vos deux parents, ou reliez deux cercles en **foyer** (un couple) avec un tableau de bord combiné |
 | 📔 **Journal de liaison** | Le cahier de transmission numérique : entrées horodatées avec photos, en temps réel sur tous les appareils. Le cœur de l'application |
 | 💊 **Médicaments** | Traitements et horaires, confirmation de prise reportée au journal, alertes de renouvellement d'ordonnance |
 | 📅 **Calendrier partagé** | Visites, rendez-vous médicaux, passages infirmière, récurrences, rappels, export iCal (.ics / webcal) |

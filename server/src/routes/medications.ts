@@ -10,8 +10,10 @@ import {
     caregiverLinkMiddleware,
     CircleRequest,
     CaregiverLinkRequest,
+    CARE_WORKER_ROLES,
 } from '../middleware/circle';
 import { broadcastToCircle } from '../lib/broadcaster';
+import { changedFields, editAction, logChange } from '../lib/changeLog';
 import {
     applyIntakeStatus,
     fetchIntakeForUpdate,
@@ -188,6 +190,14 @@ const fetchMedicationWithSchedules = async (client: PoolClient, medicationId: st
     return result.rows[0];
 };
 
+/** What a change to a medication can touch, for the journal (schedule ids change on every save). */
+const MEDICATION_TRACKED_FIELDS = ['name', 'dosage', 'form', 'instructions', 'photo_url', 'prescriber', 'start_date', 'end_date',
+    'prn', 'with_food', 'reason', 'appearance', 'schedules'];
+const medicationView = (m: Record<string, any>) => ({
+    ...m,
+    schedules: (m.schedules ?? []).map(({ id, medication_id, ...rest }: Record<string, unknown>) => rest),
+});
+
 // applyIntakeStatus / fetchIntakeForUpdate live in ../lib/intakes (shared with
 // the kiosk and the patient phone).
 
@@ -237,7 +247,7 @@ router.put('/link/:linkToken/intakes/:id', caregiverLinkMiddleware, async (req: 
 // All routes below require a logged-in member of the active circle.
 // Donnees medicales: la matrice de docs/SPEC.md exclut le role neighbor
 // (les intervenants de confiance sans compte passent par le lien magique ci-dessus).
-router.use(authMiddleware, circleMiddleware, requireRole('admin', 'family', 'professional', 'viewer'));
+router.use(authMiddleware, circleMiddleware, requireRole('admin', 'family', ...CARE_WORKER_ROLES, 'viewer'));
 
 // ============================================================
 // Medications
@@ -349,6 +359,7 @@ router.post('/', requireContentWriter, async (req: CircleRequest, res: Response)
         await client.query('COMMIT');
 
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'medications', action: 'created' });
+        await logChange(req.circleId!, req.userId, { source: 'medications', action: 'created', title: medication.name });
         res.json({ success: true, data: medication });
     } catch (error) {
         await client.query('ROLLBACK');
@@ -388,6 +399,11 @@ router.put('/:id/stock', requireContentWriter, async (req: CircleRequest, res: R
         fields.push('stock_updated_at = CURRENT_TIMESTAMP');
         values.push(req.params.id, req.circleId);
 
+        const before = await query(
+            'SELECT stock_quantity, stock_alert_threshold FROM medications WHERE id = $1 AND circle_id = $2',
+            [req.params.id, req.circleId]
+        );
+
         const result = await query(
             `UPDATE medications SET ${fields.join(', ')} WHERE id = $${idx++} AND circle_id = $${idx} RETURNING *`,
             values
@@ -396,7 +412,15 @@ router.put('/:id/stock', requireContentWriter, async (req: CircleRequest, res: R
             return res.status(404).json({ success: false, error: t(lang, 'medications.notFound') });
         }
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'medications', action: 'updated' });
-        res.json({ success: true, data: result.rows[0] });
+        const after = result.rows[0];
+        // A new count reads "N left"; a changed refill threshold is a plain change.
+        const stockAction = after.stock_quantity !== null && changedFields(before.rows[0], after, ['stock_quantity']).length > 0
+            ? 'stock'
+            : editAction(before.rows[0], after, ['stock_quantity', 'stock_alert_threshold']);
+        if (stockAction) {
+            await logChange(req.circleId!, req.userId, { source: 'medications', action: stockAction, title: after.name, stock: after.stock_quantity });
+        }
+        res.json({ success: true, data: after });
     } catch (error) {
         console.error('Update medication stock error:', error);
         res.status(500).json({ success: false, error: 'Internal server error' });
@@ -486,6 +510,7 @@ router.put('/:id', requireContentWriter, async (req: CircleRequest, res: Respons
             await client.query('ROLLBACK');
             return res.status(404).json({ success: false, error: t(lang, 'medications.notFound') });
         }
+        const before = await fetchMedicationWithSchedules(client, req.params.id);
 
         if (fields.length > 0) {
             values.push(req.params.id, req.circleId);
@@ -517,6 +542,9 @@ router.put('/:id', requireContentWriter, async (req: CircleRequest, res: Respons
         await client.query('COMMIT');
 
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'medications', action: 'updated' });
+        const action = editAction(medicationView(before), medicationView(medication), MEDICATION_TRACKED_FIELDS,
+            { field: 'active', on: 'reactivated', off: 'archived' });
+        if (action) await logChange(req.circleId!, req.userId, { source: 'medications', action, title: medication.name });
         res.json({ success: true, data: medication });
     } catch (error) {
         await client.query('ROLLBACK');
@@ -532,7 +560,7 @@ router.delete('/:id', requireContentWriter, async (req: CircleRequest, res: Resp
     const lang = langFromRequest(req);
     try {
         const result = await query(
-            'DELETE FROM medications WHERE id = $1 AND circle_id = $2 RETURNING id',
+            'DELETE FROM medications WHERE id = $1 AND circle_id = $2 RETURNING id, name',
             [req.params.id, req.circleId]
         );
         if (result.rows.length === 0) {
@@ -540,6 +568,7 @@ router.delete('/:id', requireContentWriter, async (req: CircleRequest, res: Resp
         }
 
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'medications', action: 'deleted' });
+        await logChange(req.circleId!, req.userId, { source: 'medications', action: 'deleted', title: result.rows[0].name });
         res.json({ success: true });
     } catch (error) {
         console.error('Delete medication error:', error);
@@ -750,6 +779,7 @@ router.post('/prescriptions', requireContentWriter, async (req: CircleRequest, r
         );
 
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'medications', action: 'created' });
+        await logChange(req.circleId!, req.userId, { source: 'prescriptions', action: 'created', title: result.rows[0].title });
         res.json({ success: true, data: result.rows[0] });
     } catch (error) {
         console.error('Create prescription error:', error);
@@ -806,6 +836,10 @@ router.put('/prescriptions/:id', requireContentWriter, async (req: CircleRequest
         }
 
         values.push(req.params.id, req.circleId);
+        const before = await query(
+            `SELECT ${PRESCRIPTION_FIELDS} FROM prescriptions WHERE id = $1 AND circle_id = $2`,
+            [req.params.id, req.circleId]
+        );
         const result = await query(
             `UPDATE prescriptions SET ${fields.join(', ')}
              WHERE id = $${idx} AND circle_id = $${idx + 1}
@@ -818,6 +852,9 @@ router.put('/prescriptions/:id', requireContentWriter, async (req: CircleRequest
         }
 
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'medications', action: 'updated' });
+        const action = editAction(before.rows[0], result.rows[0],
+            ['title', 'prescribed_by', 'issued_date', 'renewal_date', 'reminder_days', 'document_id', 'notes']);
+        if (action) await logChange(req.circleId!, req.userId, { source: 'prescriptions', action, title: result.rows[0].title });
         res.json({ success: true, data: result.rows[0] });
     } catch (error) {
         console.error('Update prescription error:', error);
@@ -830,7 +867,7 @@ router.delete('/prescriptions/:id', requireContentWriter, async (req: CircleRequ
     const lang = langFromRequest(req);
     try {
         const result = await query(
-            'DELETE FROM prescriptions WHERE id = $1 AND circle_id = $2 RETURNING id',
+            'DELETE FROM prescriptions WHERE id = $1 AND circle_id = $2 RETURNING id, title',
             [req.params.id, req.circleId]
         );
         if (result.rows.length === 0) {
@@ -838,6 +875,7 @@ router.delete('/prescriptions/:id', requireContentWriter, async (req: CircleRequ
         }
 
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'medications', action: 'deleted' });
+        await logChange(req.circleId!, req.userId, { source: 'prescriptions', action: 'deleted', title: result.rows[0].title });
         res.json({ success: true });
     } catch (error) {
         console.error('Delete prescription error:', error);

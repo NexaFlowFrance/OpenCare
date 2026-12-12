@@ -1,17 +1,18 @@
 import { Router, Response } from 'express';
 import { query } from '../db';
 import { authMiddleware } from '../middleware/auth';
-import { circleMiddleware, CircleRequest, CircleRole } from '../middleware/circle';
+import { circleMiddleware, CircleRequest, CircleRole, CARE_WORKER_ROLES } from '../middleware/circle';
 import { toNullIfEmpty } from '../lib/normalize';
 import { broadcastToCircle } from '../lib/broadcaster';
 import { germanError, langFromRequest, t } from '../lib/i18n';
+import { changedFields, logChange } from '../lib/changeLog';
 
 const router = Router();
 
 export const EVENT_CATEGORIES = ['visit', 'medical', 'nurse', 'aide', 'other'] as const;
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 
-/** Categories a professional can manage (their own care visits, never medical/other). */
+/** Categories a nurse or helper can manage (their own care visits, never medical/other). */
 const PROFESSIONAL_CATEGORIES: EventCategory[] = ['visit', 'nurse', 'aide'];
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -322,17 +323,39 @@ export const expandEventOccurrences = (
 
 const canWriteCategory = (role: CircleRole | undefined, category: EventCategory): boolean => {
     if (role === 'admin' || role === 'family') return true;
-    if (role === 'professional') return PROFESSIONAL_CATEGORIES.includes(category);
+    if (role && CARE_WORKER_ROLES.includes(role)) return PROFESSIONAL_CATEGORIES.includes(category);
     return false;
 };
 
-/** Professionals may only touch their own visit/nurse/aide events. */
+/** Nurses and helpers may only touch their own visit/nurse/aide events. */
 const canManageExisting = (req: CircleRequest, event: { created_by: string | null; category: EventCategory }): boolean => {
     if (req.circleRole === 'admin' || req.circleRole === 'family') return true;
-    if (req.circleRole === 'professional') {
+    if (req.circleRole && CARE_WORKER_ROLES.includes(req.circleRole)) {
         return event.created_by === req.userId && PROFESSIONAL_CATEGORIES.includes(event.category);
     }
     return false;
+};
+
+// ============================================================
+// Journal des modifications (lib/changeLog) : qui a change quoi dans l'agenda
+// ============================================================
+
+/** Champs dont un changement merite une ligne au journal (les rappels sont personnels). */
+const JOURNAL_TRACKED_FIELDS = ['title', 'description', 'category', 'start_time', 'end_time', 'location', 'rrule', 'member_ids', 'notes'];
+
+const asLocalISO = (value: unknown): string => (value instanceof Date ? toLocalISO(value) : String(value));
+
+/** Ce qu'une modification change pour le journal ; null quand rien de visible n'a bouge. */
+export const describeEventEdit = (
+    before: Record<string, unknown>,
+    after: Record<string, unknown>
+): { action: 'updated' | 'moved'; title: unknown; start_time: string; previous_start_time?: string } | null => {
+    const changed = changedFields(before, after, JOURNAL_TRACKED_FIELDS);
+    if (changed.length === 0) return null;
+    const start = asLocalISO(after.start_time);
+    return changed.includes('start_time')
+        ? { action: 'moved', title: after.title, start_time: start, previous_start_time: asLocalISO(before.start_time) }
+        : { action: 'updated', title: after.title, start_time: start };
 };
 
 const parseDateParam = (value: unknown, endOfDay: boolean): Date | null => {
@@ -538,7 +561,9 @@ router.post('/', async (req: CircleRequest, res: Response) => {
         );
 
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'events', action: 'created' });
-        res.json({ success: true, data: result.rows[0] });
+        const created = result.rows[0];
+        await logChange(req.circleId!, req.userId, { source: 'agenda', action: 'created', event_id: created.id, title: created.title, start_time: asLocalISO(created.start_time) });
+        res.json({ success: true, data: created });
     } catch (error) {
         console.error('Create event error:', error);
         res.status(500).json({ success: false, error: 'Internal server error' });
@@ -648,6 +673,8 @@ router.put('/:id', async (req: CircleRequest, res: Response) => {
         );
 
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'events', action: 'updated' });
+        const edit = describeEventEdit(existing, result.rows[0]);
+        if (edit) await logChange(req.circleId!, req.userId, { source: 'agenda', ...edit, event_id: existing.id });
         res.json({ success: true, data: result.rows[0] });
     } catch (error) {
         console.error('Update event error:', error);
@@ -659,7 +686,7 @@ router.put('/:id', async (req: CircleRequest, res: Response) => {
 router.delete('/:id', async (req: CircleRequest, res: Response) => {
     try {
         const existingResult = await query(
-            'SELECT id, created_by, category FROM events WHERE id = $1 AND circle_id = $2',
+            'SELECT id, created_by, category, title, start_time FROM events WHERE id = $1 AND circle_id = $2',
             [req.params.id, req.circleId]
         );
         const existing = existingResult.rows[0];
@@ -672,6 +699,7 @@ router.delete('/:id', async (req: CircleRequest, res: Response) => {
 
         await query('DELETE FROM events WHERE id = $1 AND circle_id = $2', [req.params.id, req.circleId]);
         await broadcastToCircle(req.circleId!, { type: 'update', entity: 'events', action: 'deleted' });
+        await logChange(req.circleId!, req.userId, { source: 'agenda', action: 'deleted', event_id: existing.id, title: existing.title, start_time: asLocalISO(existing.start_time) });
         res.json({ success: true });
     } catch (error) {
         console.error('Delete event error:', error);
@@ -765,7 +793,11 @@ router.put('/:id/occurrences/:date', async (req: CircleRequest, res: Response) =
         const exceptions = parseExceptions(event.exceptions).filter((e) => e.date !== date);
         exceptions.push(exception);
         exceptions.sort((a, b) => a.date.localeCompare(b.date));
-        res.json({ success: true, data: await writeExceptions(req, exceptions) });
+        const saved = await writeExceptions(req, exceptions);
+        await logChange(req.circleId!, req.userId, exception.action === 'skip'
+            ? { source: 'agenda', action: 'skipped', event_id: event.id, title: event.title, date }
+            : { source: 'agenda', action: 'occurrence_moved', event_id: event.id, title: event.title, date, start_time: exception.start_time });
+        res.json({ success: true, data: saved });
     } catch (error) {
         console.error('Update event occurrence error:', error);
         res.status(500).json({ success: false, error: 'Internal server error' });
@@ -787,7 +819,9 @@ router.delete('/:id/occurrences/:date', async (req: CircleRequest, res: Response
         if (next.length === exceptions.length) {
             return res.status(404).json({ success: false, error: 'No exception on that occurrence' });
         }
-        res.json({ success: true, data: await writeExceptions(req, next) });
+        const saved = await writeExceptions(req, next);
+        await logChange(req.circleId!, req.userId, { source: 'agenda', action: 'restored', event_id: loaded.event!.id, title: loaded.event!.title, date });
+        res.json({ success: true, data: saved });
     } catch (error) {
         console.error('Delete event occurrence exception error:', error);
         res.status(500).json({ success: false, error: 'Internal server error' });

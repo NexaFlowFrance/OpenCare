@@ -15,6 +15,7 @@ import { api, API_BASE_URL } from '../lib/api';
 import { serverUrl } from '../lib/serverUrl';
 import { cn } from '../lib/utils';
 import { useCircle } from '../contexts/CircleContext';
+import { CARE_WORKER_ROLES } from '../lib/roles';
 import { circleWeekStart, weekStartsOn, orderedIsoDays, inWeekOrder } from '../lib/weekStart';
 import { useAuth } from '../contexts/AuthContext';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
@@ -26,7 +27,7 @@ import { shiftEndTime } from '../lib/clock';
 type EventCategory = 'visit' | 'medical' | 'nurse' | 'aide' | 'other';
 
 const CATEGORIES: EventCategory[] = ['visit', 'medical', 'nurse', 'aide', 'other'];
-/** Categories a professional can create and manage (their own care visits). */
+/** Categories a care worker (lib/roles) can create and manage (their own care visits). */
 const PRO_CATEGORIES: EventCategory[] = ['visit', 'nurse', 'aide'];
 
 /** Soft semantic palette: dot color + muted chip background per category. */
@@ -235,12 +236,13 @@ const Calendar: React.FC = () => {
     const [feedBusy, setFeedBusy] = useState(false);
     const [feedCopied, setFeedCopied] = useState(false);
 
-    const canCreate = canWriteContent || myRole === 'professional';
+    const isCareWorker = myRole !== null && CARE_WORKER_ROLES.includes(myRole);
+    const canCreate = canWriteContent || isCareWorker;
     const categoryChoices = canWriteContent ? CATEGORIES : PRO_CATEGORIES;
 
     const canManage = (occ: EventOccurrence): boolean => {
         if (canWriteContent) return true;
-        if (myRole === 'professional') {
+        if (isCareWorker) {
             return occ.created_by === user?.id && PRO_CATEGORIES.includes(occ.category);
         }
         return false;

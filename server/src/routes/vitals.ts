@@ -1,7 +1,7 @@
 import { Router, Response } from 'express';
 import { query } from '../db';
 import { authMiddleware } from '../middleware/auth';
-import { circleMiddleware, requireRole, CircleRequest } from '../middleware/circle';
+import { circleMiddleware, requireRole, CircleRequest, CARE_WORKER_ROLES } from '../middleware/circle';
 import { broadcastToCircle } from '../lib/broadcaster';
 import { createNotification } from '../lib/notifications';
 import { langFromRequest, t, pick, pickLang, textLang, type TextLang } from '../lib/i18n';
@@ -11,10 +11,10 @@ import { formatVital, isVitalType, numberLocale } from '../lib/units';
 const router = Router();
 
 // Donnees de sante: la matrice de docs/SPEC.md exclut le role neighbor
-// (lecture pour viewer, ecriture pour admin/family/professional).
-router.use(authMiddleware, circleMiddleware, requireRole('admin', 'family', 'professional', 'viewer'));
+// (lecture pour viewer, ecriture pour admin/family/nurse/helper).
+router.use(authMiddleware, circleMiddleware, requireRole('admin', 'family', ...CARE_WORKER_ROLES, 'viewer'));
 
-const requireHealthWriter = requireRole('admin', 'family', 'professional');
+const requireHealthWriter = requireRole('admin', 'family', ...CARE_WORKER_ROLES);
 
 const VITAL_TYPES = ['weight', 'bp', 'pain', 'mood', 'temperature', 'glucose', 'spo2', 'heart_rate'];
 

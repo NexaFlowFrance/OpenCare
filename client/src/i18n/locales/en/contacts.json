@@ -47,5 +47,10 @@
     "load": "Could not load contacts.",
     "save": "Could not save the contact.",
     "delete": "Could not delete the contact."
+  },
+  "member": {
+    "badge": "Circle member",
+    "note": "OpenCare user: their details come from their account and cannot be edited or deleted here.",
+    "link": "See the circle's members"
   }
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { BookUser, Building2, Edit2, KeyRound, Mail, MapPin, Phone, Plus, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useCircle } from '../contexts/CircleContext';
@@ -20,6 +21,8 @@ interface Contact {
     address: string | null;
     has_key: boolean;
     notes: string | null;
+    /** Set on a circle member listed by the contacts_show_members setting: read-only here. */
+    member_role?: string;
 }
 
 const emptyForm = {
@@ -74,7 +77,7 @@ const Contacts: React.FC = () => {
         setLoading(true);
         void loadContacts();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeCircle?.id]);
+    }, [activeCircle?.id, activeCircle?.settings?.contacts_show_members]);
 
     useWebSocketUpdates('contacts', () => {
         void loadContacts();
@@ -173,6 +176,7 @@ const Contacts: React.FC = () => {
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="text-body font-semibold">{contact.name}</span>
                             <Badge variant="primary">{categoryLabel(contact.category)}</Badge>
+                            {contact.member_role ? <Badge variant="secondary">{t('contacts:member.badge')}</Badge> : null}
                             {contact.has_key ? (
                                 <Badge variant="secondary" className="gap-1">
                                     <KeyRound className="h-3 w-3" />
@@ -216,8 +220,16 @@ const Contacts: React.FC = () => {
                         {contact.notes ? (
                             <p className="mt-1.5 text-caption text-muted-foreground">{contact.notes}</p>
                         ) : null}
+                        {contact.member_role ? (
+                            <p className="mt-1.5 text-caption text-muted-foreground">
+                                {t('contacts:member.note')}{' '}
+                                <Link to="/circle" className="font-medium text-primary hover:underline">
+                                    {t('contacts:member.link')}
+                                </Link>
+                            </p>
+                        ) : null}
                     </div>
-                    {canWriteContent ? (
+                    {canWriteContent && !contact.member_role ? (
                         <div className="flex shrink-0 items-center gap-1">
                             <Button
                                 variant="ghost"

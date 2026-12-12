@@ -24,12 +24,12 @@ Principe : tout est rattaché à un cercle de soin. Un cercle correspond à un p
 ### Cercle et membres
 - `care_circles` : id, name, created_by, settings JSONB.
 - `care_recipients` : 1 par cercle. Identité, date de naissance, photo, adresse, médecin traitant, groupe sanguin, allergies, antécédents, directives anticipées, numéro de sécurité sociale, notes médicales.
-- `circle_members` : circle_id, user_id, role, display_name, color. Rôles : `admin` (gère le cercle), `family` (fratrie, écrit partout), `professional` (écrit journal/constantes/médicaments), `neighbor` (écrit journal simple, lit calendrier), `viewer` (lecture seule).
+- `circle_members` : circle_id, user_id, role, display_name, color. Rôles : `admin` (gère le cercle), `family` (fratrie, écrit partout), `nurse`, `helper` et `physio` (infirmier(ère), aide à domicile et kiné : mêmes droits, écrivent journal/constantes/médicaments), `neighbor` (écrit journal simple, lit calendrier), `viewer` (lecture seule).
 - `circle_invites` : token, rôle pré-assigné, email optionnel, expiration.
 - `caregiver_links` : liens magiques pour intervenants SANS compte (auxiliaire, infirmière). Token long, nom affiché, rôle, portée limitée (journal + lecture du jour), expiration optionnelle, accessible par URL/QR/SMS.
 
 ### Journal de liaison (cœur de l'app)
-- `journal_entries` : circle_id, auteur (user OU caregiver_link), type (`visit`, `note`, `vital`, `medication`, `incident`, `mood`), texte, données structurées JSONB, photos, horodatage du passage, temps réel via WebSocket.
+- `journal_entries` : circle_id, auteur (user OU caregiver_link), type (`visit`, `note`, `vital`, `medication`, `incident`, `mood`, `log` : modification faite dans l'agenda, les médicaments, les ordonnances, les tâches, les courses ou les contacts, écrite par le serveur au nom de son auteur, jamais modifiée, supprimable par un admin seulement, masquée par défaut dans le journal ; le voisin ne voit pas celles des médicaments et ordonnances), texte, données structurées JSONB, photos, horodatage du passage, temps réel via WebSocket.
 - `journal_photos` : fichiers liés à une entrée.
 
 ### Santé
@@ -66,7 +66,7 @@ Pas de table dédiée : statistiques calculées depuis `journal_entries` (visite
 
 ## 3. Permissions par rôle
 
-| Action | admin | family | professional | neighbor | viewer | lien magique |
+| Action | admin | family | nurse, helper, physio | neighbor | viewer | lien magique |
 |---|---|---|---|---|---|---|
 | Gérer cercle, membres, invitations | x | | | | | |
 | Profil du proche, médicaments, documents | x | x | lecture + ajout doc | | lecture | |

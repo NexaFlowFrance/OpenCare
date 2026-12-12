@@ -2,7 +2,9 @@ import React, { createContext, useContext, useState, useEffect, useCallback, Rea
 import { api } from '../lib/api';
 import { useAuth } from './AuthContext';
 
-export type CircleRole = 'admin' | 'family' | 'professional' | 'neighbor' | 'viewer';
+// The roles are defined in lib/roles (how to add one: docs/ADDING_A_ROLE.md).
+import type { CircleRole } from '../lib/roles';
+export type { CircleRole };
 
 /** Un cercle tel que listé par GET /api/circles (avec le rôle du user et le proche). */
 export interface CircleSummary {
@@ -11,7 +13,7 @@ export interface CircleSummary {
     currency: string;
     /** Reglages publics du cercle. Le serveur ne renvoie que ceux-la : les
      *  secrets, comme l'empreinte du code aidant, ne sortent pas. */
-    settings: { unit_system?: 'metric' | 'imperial'; week_start?: 'monday' | 'sunday'; emergency_numbers?: string | null; aid_types?: string[] | null } & Record<string, unknown>;
+    settings: { unit_system?: 'metric' | 'imperial'; week_start?: 'monday' | 'sunday'; emergency_numbers?: string | null; aid_types?: string[] | null; contacts_show_members?: boolean } & Record<string, unknown>;
     created_at: string;
     /** Foyer (couple): cercles partageant cet id; null = cercle isole. */
     household_id: string | null;

@@ -76,7 +76,7 @@ Le serveur maintient les connexions WebSocket par utilisateur (`server/src/lib/b
 
 ### Rôles et cercles
 
-Tout est rattaché à un `care_circle` (un cercle = un proche aidé). Un utilisateur peut appartenir à plusieurs cercles avec un rôle distinct dans chacun : `admin`, `family`, `professional`, `neighbor`, `viewer`. Les requêtes API portent l'en-tête `X-Circle-Id` et passent par un middleware qui vérifie l'appartenance et le rôle. Les intervenants **sans compte** écrivent au journal via des liens magiques (`caregiver_links`).
+Tout est rattaché à un `care_circle` (un cercle = un proche aidé). Un utilisateur peut appartenir à plusieurs cercles avec un rôle distinct dans chacun : `admin`, `family`, `nurse`, `helper` (aide à domicile), `physio` (kiné), `neighbor`, `viewer`. Les requêtes API portent l'en-tête `X-Circle-Id` et passent par un middleware qui vérifie l'appartenance et le rôle. Les intervenants **sans compte** écrivent au journal via des liens magiques (`caregiver_links`). Pour ajouter un rôle, voir [docs/ADDING_A_ROLE.md](docs/ADDING_A_ROLE.md).
 
 ### Tâches planifiées
 
@@ -117,7 +117,7 @@ Toutes les routes (sauf mention contraire) exigent un JWT (`Authorization: Beare
 
 ### Journal de liaison (`/api/journal`) : le cœur de l'app
 
-- `GET / POST /api/journal`, `PUT / DELETE /api/journal/:id` : entrées typées (`visit`, `note`, `vital`, `medication`, `incident`, `mood`), photos, horodatage du passage, diffusion temps réel.
+- `GET / POST /api/journal`, `PUT / DELETE /api/journal/:id` : entrées typées (`visit`, `note`, `vital`, `medication`, `incident`, `mood`), photos, plus le journal des modifications : des entrées `log` que le serveur écrit au nom du membre qui ajoute, modifie ou supprime un rendez-vous, un médicament, une ordonnance, une tâche, un article de courses ou un contact (lecture seule ; une tâche confiée à un rôle n'y apparaît que pour les membres qui voient cette tâche ; `data.source` dit d'où vient le changement, `?logs=0` ne garde que les entrées écrites), horodatage du passage, diffusion temps réel.
 - `GET /api/journal/link/:linkToken/today` et `POST /api/journal/link/:linkToken/entries` : accès par lien magique, sans compte.
 
 ### Santé et constantes (`/api/vitals`)
@@ -159,6 +159,7 @@ Toutes les routes (sauf mention contraire) exigent un JWT (`Authorization: Beare
 
 - Documents par catégorie (ordonnance, compte-rendu, mutuelle, juridique, autre), CRUD complet.
 - Carnet d'adresses du cercle (médecin traitant, SSIAD, kiné, la voisine qui a la clé), CRUD complet.
+- Membres dans les Contacts : un admin active l'interrupteur « Afficher les membres dans les Contacts » (page Cercle, carte Réglages du cercle ; clé publique `contacts_show_members` de `care_circles.settings`, `false` par défaut). `GET /api/contacts` ajoute alors chaque membre avec son nom, son e-mail, sa catégorie tirée du rôle (admin et famille → famille, infirmier, aide à domicile et kiné → leur métier, voisin → voisin, lecteur → autre) et un champ `member_role`, dans l'ordre alphabétique de la base, mêlé aux autres contacts. Le téléphone (champ facultatif du profil) n'y figure que si la personne a coché « Afficher mon téléphone dans les Contacts de mes cercles » dans Paramètres › Profil (`share_phone`, `false` par défaut) : seul `PUT /api/auth/profile` le change, jamais un administrateur depuis la page Cercle, même s'il peut y saisir le numéro. Ces fiches sont en lecture seule : elles viennent du compte, `PUT` et `DELETE` ne les trouvent pas, et la page renvoie vers la page Cercle. Un membre que la famille a déjà saisi à la main (même nom ou même e-mail, casse et espaces mis à part) n'apparaît pas une seconde fois : la fiche saisie reste, avec la clé, les notes et l'adresse. Le téléphone seul ne suffit pas, car un fixe est souvent partagé.
 
 ### Liens magiques (`/api/caregiver-links`)
 
@@ -325,7 +326,7 @@ L'affiche imprimable de la fiche urgence porte une ligne de numéros d'urgence, 
 
 Chaque requête vérifie le rôle du membre dans le cercle visé. La matrice de référence (docs/SPEC.md) :
 
-| Action | admin | family | professional | neighbor | viewer | lien magique |
+| Action | admin | family | nurse, helper, physio | neighbor | viewer | lien magique |
 |---|---|---|---|---|---|---|
 | Gérer cercle, membres, invitations | x | | | | | |
 | Profil du proche, médicaments, documents | x | x | lecture + ajout doc | | lecture | |

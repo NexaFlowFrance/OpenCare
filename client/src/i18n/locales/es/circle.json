@@ -43,14 +43,18 @@
   "roles": {
     "admin": "Administrador",
     "family": "Familia",
-    "professional": "Profesional",
+    "nurse": "Enfermero/a",
+    "helper": "Auxiliar a domicilio",
+    "physio": "Fisioterapeuta",
     "neighbor": "Vecino/allegado",
     "viewer": "Solo lectura"
   },
   "roleHints": {
     "admin": "Gestiona el círculo, los miembros y las invitaciones. Acceso completo.",
     "family": "Escribe en todo: diario, perfil del familiar, calendario, gastos.",
-    "professional": "Escribe en el diario, las constantes y los medicamentos.",
+    "nurse": "Escribe en el diario, las constantes y los medicamentos.",
+    "helper": "Escribe en el diario, las constantes y los medicamentos.",
+    "physio": "Escribe en el diario, las constantes y los medicamentos.",
     "neighbor": "Escribe notas sencillas en el diario y consulta el calendario.",
     "viewer": "Consulta sin modificar nada."
   },
@@ -72,7 +76,8 @@
     "editProfile": "Editar el perfil",
     "profileTitle": "Perfil del miembro",
     "profileHint": "El nombre y la foto son los de la cuenta: cambian en todos los círculos de esta persona. La dirección de correo y la contraseña siguen siendo suyas.",
-    "profileSaved": "Perfil actualizado"
+    "profileSaved": "Perfil actualizado",
+    "roleReview": "Era «Profesional»: elija su oficio."
   },
   "invites": {
     "title": "Invitaciones",
@@ -180,7 +185,9 @@
     "deleteDialogTitle": "Eliminar el círculo de forma definitiva",
     "deletePrompt": "Para confirmar, escriba el nombre de su familiar: {{name}}",
     "deleteConfirm": "Eliminar definitivamente",
-    "deleted": "Círculo eliminado"
+    "deleted": "Círculo eliminado",
+    "membersInContacts": "Mostrar los miembros en Contactos",
+    "membersInContactsHint": "Cada miembro del círculo aparece en la agenda con su correo y su teléfono, si eligió compartirlo en su perfil. Allí son de solo lectura: sus datos vienen de su cuenta."
   },
   "errors": {
     "load": "No se puede cargar el círculo.",

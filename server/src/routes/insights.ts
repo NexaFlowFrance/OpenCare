@@ -1,7 +1,7 @@
 import { Router, Response } from 'express';
 import { query } from '../db';
 import { authMiddleware } from '../middleware/auth';
-import { circleMiddleware, requireContentWriter, CircleRequest } from '../middleware/circle';
+import { circleMiddleware, requireContentWriter, CircleRequest, CARE_WORKER_ROLES } from '../middleware/circle';
 
 const router = Router();
 
@@ -23,7 +23,7 @@ interface EquityCounts {
 }
 
 /**
- * Compte, par membre actif du cercle (admin, family, professional), ce qu'il a
+ * Compte, par membre actif du cercle (admin, family, metiers de soin), ce qu'il a
  * porté sur [start, end): entrées de journal de type visit, tâches complétées,
  * événements passés auxquels il participait (member_ids JSONB).
  */
@@ -48,9 +48,9 @@ const aggregateEquity = async (circleId: string, start: Date, end: Date): Promis
          FROM circle_members m
          JOIN users u ON u.id = m.user_id
          WHERE m.circle_id = $1
-           AND m.role IN ('admin', 'family', 'professional')
+           AND m.role = ANY($4::text[])
          ORDER BY u.name`,
-        [circleId, start, end]
+        [circleId, start, end, ['admin', 'family', ...CARE_WORKER_ROLES]]
     );
     return result.rows as EquityCounts[];
 };

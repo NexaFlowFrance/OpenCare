@@ -80,6 +80,8 @@ interface JournalRow {
     type: string;
     author_name: string;
     content: string;
+    /** Name typed or picked on the kiosk: a claim, not an account */
+    from_kiosk: boolean;
     /** Naive local 'YYYY-MM-DDTHH:mm:ss' (see the pg type parser in db.ts). */
     occurred_at: string;
 }
@@ -111,9 +113,10 @@ async function collectFacts(circleId: string, weekStart: string, info: CircleInf
     const [journalResult, journalCountResult, vitalsResult, intakesResult, missedDaysResult, tasksResult] =
         await Promise.all([
             query(
-                `SELECT type, author_name, content, occurred_at
+                `SELECT type, author_name, content, occurred_at,
+                        COALESCE(data->>'source', '') IN ('kiosk_visitor', 'kiosk', 'phone') AS from_kiosk
                  FROM journal_entries
-                 WHERE circle_id = $1 AND occurred_at >= $2::date AND occurred_at < $3::date
+                 WHERE circle_id = $1 AND type <> 'log' AND occurred_at >= $2::date AND occurred_at < $3::date
                  ORDER BY occurred_at
                  LIMIT 80`,
                 [circleId, weekStart, weekEndExclusive]
@@ -122,7 +125,7 @@ async function collectFacts(circleId: string, weekStart: string, info: CircleInf
                 `SELECT COUNT(*)::int AS total,
                         COUNT(*) FILTER (WHERE type = 'visit')::int AS visits
                  FROM journal_entries
-                 WHERE circle_id = $1 AND occurred_at >= $2::date AND occurred_at < $3::date`,
+                 WHERE circle_id = $1 AND type <> 'log' AND occurred_at >= $2::date AND occurred_at < $3::date`,
                 [circleId, weekStart, weekEndExclusive]
             ),
             query(
@@ -166,7 +169,7 @@ async function collectFacts(circleId: string, weekStart: string, info: CircleInf
     const journalEntries: WeeklyDigestJournalLine[] = (journalResult.rows as JournalRow[]).map((row) => ({
         day: dayLabel(row.occurred_at.slice(0, 10)),
         type: row.type,
-        author: row.author_name,
+        author: row.from_kiosk ? `${row.author_name} (kiosk)` : row.author_name,
         content: (row.content || '').replace(/\s+/g, ' ').trim().slice(0, 200),
     }));
 

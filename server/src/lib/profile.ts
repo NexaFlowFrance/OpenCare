@@ -19,9 +19,11 @@ export function canEditMemberProfile(memberships: Membership[], requesterId: str
  * PUT /api/circles/:circleId/members/:memberId/profile (un administrateur du
  * cercle) : les deux suivent les memes regles. Renvoie les morceaux de
  * "UPDATE users SET ..." (parametres $1, $2...) ou le message d'erreur 400.
+ * `self` : la personne elle-meme. Elle seule choisit de partager son telephone
+ * (share_phone) ; un administrateur peut le saisir, pas le rendre visible.
  */
-export function profileUpdate(body: unknown, lang: Lang): { fields: string[]; values: unknown[] } | { error: string } {
-    const { name, avatar_url } = (body ?? {}) as { name?: unknown; avatar_url?: unknown };
+export function profileUpdate(body: unknown, lang: Lang, self = false): { fields: string[]; values: unknown[] } | { error: string } {
+    const { name, avatar_url, phone, share_phone } = (body ?? {}) as { name?: unknown; avatar_url?: unknown; phone?: unknown; share_phone?: unknown };
 
     const fields: string[] = [];
     const values: unknown[] = [];
@@ -49,6 +51,21 @@ export function profileUpdate(body: unknown, lang: Lang): { fields: string[]; va
         }
         fields.push(`avatar_url = $${idx++}`);
         values.push(avatar_url);
+    }
+
+    // Optional; null or "" clears it. Same length as a contact's phone (VARCHAR(30)).
+    if (phone === null || typeof phone === 'string') {
+        const cleaned = typeof phone === 'string' ? phone.trim() : '';
+        if (cleaned.length > 30 || /[\u0000-\u001f\u007f]/.test(cleaned)) {
+            return { error: 'Invalid phone' };
+        }
+        fields.push(`phone = $${idx++}`);
+        values.push(cleaned || null);
+    }
+
+    if (self && typeof share_phone === 'boolean') {
+        fields.push(`share_phone = $${idx++}`);
+        values.push(share_phone);
     }
 
     if (fields.length === 0) {

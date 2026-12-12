@@ -61,7 +61,9 @@
     "priority": "Priority",
     "frequency": "Recurrence",
     "assignees": "Assign to (optional)",
-    "noMembers": "No members in the circle yet."
+    "noMembers": "No members in the circle yet.",
+    "role": "Assign to a role (optional)",
+    "roleHint": "Everyone with this role sees the task, on their dashboard and on Kiosk mode when they check in. Family and administrators see every task."
   },
   "confirmDelete": "Delete this task?",
   "errors": {
@@ -70,5 +72,12 @@
     "toggle": "Unable to update this task.",
     "save": "Unable to save this task.",
     "delete": "Unable to delete this task."
+  },
+  "roles": {
+    "none": "No role",
+    "nurse": "Nurse",
+    "helper": "Helper",
+    "physio": "Physiotherapist",
+    "family": "Family"
   }
 }

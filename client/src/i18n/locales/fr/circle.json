@@ -43,14 +43,18 @@
   "roles": {
     "admin": "Administrateur",
     "family": "Famille",
-    "professional": "Professionnel",
+    "nurse": "Infirmier(ère)",
+    "helper": "Aide à domicile",
+    "physio": "Kiné",
     "neighbor": "Voisin/proche",
     "viewer": "Lecture seule"
   },
   "roleHints": {
     "admin": "Gère le cercle, les membres et les invitations. Accès complet.",
     "family": "Écrit partout : journal, profil du proche, calendrier, frais.",
-    "professional": "Écrit dans le journal, les constantes et les médicaments.",
+    "nurse": "Écrit dans le journal, les constantes et les médicaments.",
+    "helper": "Écrit dans le journal, les constantes et les médicaments.",
+    "physio": "Écrit dans le journal, les constantes et les médicaments.",
     "neighbor": "Écrit des notes simples au journal et consulte le calendrier.",
     "viewer": "Consulte sans rien modifier."
   },
@@ -72,7 +76,8 @@
     "editProfile": "Modifier le profil",
     "profileTitle": "Profil du membre",
     "profileHint": "Le nom et la photo sont ceux du compte : ils changent dans tous les cercles de cette personne. L'adresse e-mail et le mot de passe restent les siens.",
-    "profileSaved": "Profil mis à jour"
+    "profileSaved": "Profil mis à jour",
+    "roleReview": "Était « Professionnel » : choisissez son métier."
   },
   "invites": {
     "title": "Invitations",
@@ -180,7 +185,9 @@
     "deleteDialogTitle": "Supprimer définitivement le cercle",
     "deletePrompt": "Pour confirmer, saisissez le prénom du proche : {{name}}",
     "deleteConfirm": "Supprimer définitivement",
-    "deleted": "Cercle supprimé"
+    "deleted": "Cercle supprimé",
+    "membersInContacts": "Afficher les membres dans les Contacts",
+    "membersInContactsHint": "Chaque membre du cercle apparaît dans le carnet d'adresses avec son e-mail, et son téléphone s'il a choisi de le partager dans son profil. Ces fiches ne se modifient pas depuis les Contacts : elles viennent du compte de chacun."
   },
   "errors": {
     "load": "Impossible de charger le cercle.",

@@ -4,6 +4,7 @@ import { format, parseISO } from 'date-fns';
 import { Camera, Download, Edit2, Eye, FileText, FolderLock, Image as ImageIcon, Plus, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useCircle } from '../contexts/CircleContext';
+import { CARE_WORKER_ROLES } from '../lib/roles';
 import { useAuth } from '../contexts/AuthContext';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { Badge, Button, Card, CardContent, Dialog, Input, Select, Textarea } from '../components/ui';
@@ -120,7 +121,7 @@ const Documents: React.FC = () => {
     const [previewLoading, setPreviewLoading] = useState(false);
 
     const canRead = myRole !== null && myRole !== 'neighbor';
-    const canUpload = myRole === 'admin' || myRole === 'family' || myRole === 'professional';
+    const canUpload = myRole === 'admin' || myRole === 'family' || (myRole !== null && CARE_WORKER_ROLES.includes(myRole));
 
     const sizeFormatter = useMemo(
         () => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }),

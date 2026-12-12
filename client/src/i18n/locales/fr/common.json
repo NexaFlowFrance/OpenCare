@@ -105,5 +105,9 @@
     "Oct",
     "Nov",
     "Déc"
-  ]
+  ],
+  "kioskOrigin": {
+    "atKiosk": "au kiosk",
+    "fromAccount": "au kiosk, depuis le compte de {{name}}"
+  }
 }

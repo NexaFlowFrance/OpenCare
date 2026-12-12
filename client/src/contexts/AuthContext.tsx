@@ -7,6 +7,8 @@ interface User {
     email: string;
     name: string;
     avatar_url?: string | null;
+    phone?: string | null;
+    share_phone?: boolean;
     language?: string;
 }
 
@@ -18,7 +20,7 @@ interface AuthContextType {
     refreshToken: () => Promise<void>;
     logout: () => void;
     isAuthenticated: boolean;
-    updateProfile: (data: { name?: string; avatar_url?: string | null }) => Promise<void>;
+    updateProfile: (data: { name?: string; avatar_url?: string | null; phone?: string | null; share_phone?: boolean }) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -124,7 +126,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         navigator.serviceWorker?.controller?.postMessage({ type: 'PURGE_API_CACHE' });
     };
 
-    const updateProfile = async (data: { name?: string; avatar_url?: string | null }) => {
+    const updateProfile = async (data: { name?: string; avatar_url?: string | null; phone?: string | null; share_phone?: boolean }) => {
         const response = await api.put<{ success: boolean; data: { user: User } }>('/api/auth/profile', data);
         if (response.success && response.data?.user) {
             setUser(response.data.user);

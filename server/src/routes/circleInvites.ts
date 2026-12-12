@@ -2,14 +2,14 @@ import { Router, Response } from 'express';
 import crypto from 'crypto';
 import { query } from '../db';
 import { authMiddleware, AuthRequest } from '../middleware/auth';
-import { circleMiddleware, requireAdmin, CircleRequest } from '../middleware/circle';
+import { circleMiddleware, requireAdmin, CircleRequest, CIRCLE_ROLES, legacyRole } from '../middleware/circle';
 import { broadcastToCircle } from '../lib/broadcaster';
 import { normalizeEmail } from '../lib/normalize';
 import { langFromRequest, t } from '../lib/i18n';
 
 const router = Router();
 
-const VALID_ROLES = ['admin', 'family', 'professional', 'neighbor', 'viewer'];
+const VALID_ROLES: string[] = CIRCLE_ROLES;
 
 // Public preview of an invite (shown before signup). No auth.
 router.get('/info/:token', async (req, res) => {
@@ -109,7 +109,8 @@ router.get('/', async (req: CircleRequest, res: Response) => {
 // Create an invite (role chosen by the admin, optional target email, 1 to 30 days)
 router.post('/', async (req: CircleRequest, res: Response) => {
     try {
-        const { role, invitee_email, expires_in_days } = req.body;
+        const { invitee_email, expires_in_days } = req.body;
+        const role = legacyRole(req.body.role);
 
         const cleanedRole = typeof role === 'string' && VALID_ROLES.includes(role) ? role : 'family';
         const days = Number.parseInt(String(expires_in_days ?? 7), 10);

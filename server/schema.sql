@@ -15,6 +15,10 @@ CREATE TABLE users (
     name VARCHAR(255) NOT NULL,
     language VARCHAR(8) NOT NULL DEFAULT 'fr',
     avatar_url TEXT,
+    -- Optionnel. Visible dans les Contacts des cercles qui y montrent leurs membres,
+    -- seulement si la personne l'a choisi elle-meme (share_phone).
+    phone VARCHAR(30),
+    share_phone BOOLEAN NOT NULL DEFAULT FALSE,
     calendar_token VARCHAR(64),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -50,13 +54,15 @@ CREATE TABLE households (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Roles: admin, family, professional, neighbor, viewer
+-- Roles (server/src/lib/roles.ts): admin, family, nurse, helper (aide a domicile), physio (kine), neighbor, viewer
 CREATE TABLE circle_members (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     circle_id UUID NOT NULL REFERENCES care_circles(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     role VARCHAR(20) NOT NULL DEFAULT 'family'
-        CHECK (role IN ('admin', 'family', 'professional', 'neighbor', 'viewer')),
+        CHECK (role IN ('admin', 'family', 'nurse', 'helper', 'physio', 'neighbor', 'viewer')),
+    -- Ancien "professional" passe en nurse par la migration : un admin confirme nurse ou helper
+    role_review BOOLEAN NOT NULL DEFAULT FALSE,
     color VARCHAR(7) NOT NULL DEFAULT '#5B7C99',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(circle_id, user_id)
@@ -107,7 +113,7 @@ CREATE TABLE circle_invites (
     token VARCHAR(64) UNIQUE NOT NULL,
     invitee_email TEXT,
     role VARCHAR(20) NOT NULL DEFAULT 'family'
-        CHECK (role IN ('admin', 'family', 'professional', 'neighbor', 'viewer')),
+        CHECK (role IN ('admin', 'family', 'nurse', 'helper', 'physio', 'neighbor', 'viewer')),
     status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'revoked')),
     expires_at TIMESTAMP NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -135,7 +141,8 @@ CREATE INDEX idx_caregiver_links_circle ON caregiver_links(circle_id);
 -- ============================================================
 -- Journal de liaison (coeur de l'app)
 -- ============================================================
--- Types: visit, note, vital, medication, incident, mood
+-- Types: visit, note, vital, medication, incident, mood, log (a change to the agenda, medications,
+-- tasks, shopping or contacts, written by the server: lib/changeLog)
 CREATE TABLE journal_entries (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     circle_id UUID NOT NULL REFERENCES care_circles(id) ON DELETE CASCADE,
@@ -143,7 +150,7 @@ CREATE TABLE journal_entries (
     caregiver_link_id UUID REFERENCES caregiver_links(id) ON DELETE SET NULL,
     author_name VARCHAR(100) NOT NULL,
     type VARCHAR(20) NOT NULL DEFAULT 'note'
-        CHECK (type IN ('visit', 'note', 'vital', 'medication', 'incident', 'mood')),
+        CHECK (type IN ('visit', 'note', 'vital', 'medication', 'incident', 'mood', 'log')),
     content TEXT NOT NULL DEFAULT '',
     data JSONB NOT NULL DEFAULT '{}',
     occurred_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -312,6 +319,8 @@ CREATE TABLE tasks (
     frequency VARCHAR(50),
     priority VARCHAR(50),
     assigned_to JSONB DEFAULT '[]'::jsonb,
+    -- Tache confiee a un role (en plus ou a la place de personnes)
+    assigned_role VARCHAR(20) CHECK (assigned_role IN ('nurse', 'helper', 'physio', 'family')),
     completed_at TIMESTAMP,
     completed_by UUID REFERENCES users(id) ON DELETE SET NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -551,7 +560,7 @@ CREATE TABLE visits (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     circle_id UUID NOT NULL REFERENCES care_circles(id) ON DELETE CASCADE,
     visitor_type VARCHAR(20) NOT NULL DEFAULT 'other'
-        CHECK (visitor_type IN ('family', 'friend', 'caregiver', 'nurse', 'doctor', 'other')),
+        CHECK (visitor_type IN ('family', 'friend', 'nurse', 'caregiver', 'physio', 'doctor', 'other')),
     visitor_name VARCHAR(100) NOT NULL,
     member_id UUID REFERENCES circle_members(id) ON DELETE SET NULL,
     device_id UUID REFERENCES kiosk_devices(id) ON DELETE SET NULL,

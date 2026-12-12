@@ -4,6 +4,7 @@ import path from 'path';
 import { loadEnv } from './config/loadEnv';
 import logger from './lib/logger';
 import { nodeTimeZone, pgTimeZoneOptions } from './lib/dbTimeZone';
+import { CIRCLE_ROLES, TASK_ROLES, VISITOR_TYPES } from './lib/roles';
 
 loadEnv();
 
@@ -129,6 +130,27 @@ const bootstrapSchema = async () => {
     await pool.query(sql);
     logger.info('db.bootstrap_complete');
     return true;
+};
+
+/**
+ * Keeps a CHECK (column IN (...)) constraint equal to a list from the code (lib/roles).
+ * It is recreated only while a value is missing, so it runs once per new value. A value
+ * removed from the list stays allowed: removing one needs its own data migration first.
+ */
+export const syncInCheck = (table: string, column: string, values: readonly string[]) => {
+    if (!values.every((v) => /^[a-z_]+$/.test(v))) throw new Error(`syncInCheck: unexpected value in ${values.join(',')}`);
+    const name = `${table}_${column}_check`;
+    const quoted = values.map((v) => `'${v}'`);
+    return `DO $$ BEGIN
+        IF NOT EXISTS (
+            SELECT 1 FROM pg_constraint
+            WHERE conname = '${name}'
+              AND pg_get_constraintdef(oid) LIKE ALL (ARRAY[${values.map((v) => `'%''${v}''%'`).join(', ')}])
+        ) THEN
+            ALTER TABLE ${table} DROP CONSTRAINT IF EXISTS ${name};
+            ALTER TABLE ${table} ADD CONSTRAINT ${name} CHECK (${column} IN (${quoted.join(', ')}));
+        END IF;
+    END $$;`;
 };
 
 export const runMigrations = async () => {
@@ -330,6 +352,10 @@ export const runMigrations = async () => {
         // un des quatre types francais.
         `ALTER TABLE aid_records DROP CONSTRAINT IF EXISTS aid_records_type_check;`,
         `ALTER TABLE aid_records ALTER COLUMN type TYPE VARCHAR(40);`,
+        // Telephone du compte, montre dans les Contacts quand le cercle y affiche ses membres.
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(30);`,
+        // Le telephone ne sort que si la personne l'a choisi (jamais un admin pour elle).
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS share_phone BOOLEAN NOT NULL DEFAULT FALSE;`,
         // Saturation en oxygene (spo2) et pouls (heart_rate) : CREATE TABLE IF NOT EXISTS ne touche pas
         // les bases existantes, on y remplace donc la liste des types autorises.
         // Le test sur le dernier type ajoute evite de reverifier la table a chaque demarrage.
@@ -355,6 +381,42 @@ export const runMigrations = async () => {
                 UPDATE ai_settings SET digest_enabled = TRUE WHERE provider = 'ollama';
             END IF;
         END $$;`,
+        // Journal des modifications (type 'log', lib/changeLog) : meme remplacement de la liste.
+        `DO $$ BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM pg_constraint
+                WHERE conname = 'journal_entries_type_check' AND pg_get_constraintdef(oid) LIKE '%''log''%'
+            ) THEN
+                ALTER TABLE journal_entries DROP CONSTRAINT IF EXISTS journal_entries_type_check;
+                ALTER TABLE journal_entries ADD CONSTRAINT journal_entries_type_check
+                    CHECK (type IN ('visit', 'note', 'vital', 'medication', 'incident', 'mood', 'log'));
+            END IF;
+        END $$;`,
+        // Le role professional devient un metier : nurse ou helper (aide a domicile), memes droits.
+        // Les professionnels existants deviennent nurse avec role_review : le tableau de bord
+        // des admins demande de confirmer nurse ou helper (lib/attention roles_to_review).
+        // Le test sur 'helper' dans la contrainte evite de refaire le travail a chaque demarrage.
+        `ALTER TABLE circle_members ADD COLUMN IF NOT EXISTS role_review BOOLEAN NOT NULL DEFAULT FALSE;`,
+        ...['circle_members', 'circle_invites'].map((table) => `DO $$ BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM pg_constraint
+                WHERE conname = '${table}_role_check' AND pg_get_constraintdef(oid) LIKE '%helper%'
+            ) THEN
+                ALTER TABLE ${table} DROP CONSTRAINT IF EXISTS ${table}_role_check;
+                UPDATE ${table} SET role = 'nurse'${table === 'circle_members' ? ', role_review = TRUE' : ''} WHERE role = 'professional';
+                ALTER TABLE ${table} ADD CONSTRAINT ${table}_role_check
+                    CHECK (role IN (${CIRCLE_ROLES.map((role) => `'${role}'`).join(', ')}));
+            END IF;
+        END $$;`),
+        // Taches confiees a un role (lib/roles), en plus ou a la place de personnes.
+        `ALTER TABLE tasks ADD COLUMN IF NOT EXISTS assigned_role VARCHAR(20);`,
+        // Roles et types de visiteur : toujours les listes de lib/roles. Un role ajoute la-bas
+        // elargit ces contraintes au demarrage suivant (docs/ADDING_A_ROLE.md). Ces lignes
+        // restent apres les anciennes migrations de roles (professional ci-dessus).
+        syncInCheck('circle_members', 'role', CIRCLE_ROLES),
+        syncInCheck('circle_invites', 'role', CIRCLE_ROLES),
+        syncInCheck('tasks', 'assigned_role', TASK_ROLES),
+        syncInCheck('visits', 'visitor_type', VISITOR_TYPES),
     ];
 
     for (const migration of migrations) {

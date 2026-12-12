@@ -2,7 +2,7 @@ import { Router, Response } from 'express';
 import crypto from 'crypto';
 import { query, getClient } from '../db';
 import { authMiddleware, AuthRequest } from '../middleware/auth';
-import { circleMiddleware, requireAdmin, CircleRequest } from '../middleware/circle';
+import { circleMiddleware, requireAdmin, CircleRequest, CIRCLE_ROLES, legacyRole } from '../middleware/circle';
 import { broadcastToCircle } from '../lib/broadcaster';
 import { langFromRequest, t } from '../lib/i18n';
 import { profileUpdate, canEditMemberProfile } from '../lib/profile';
@@ -137,8 +137,8 @@ router.post('/', async (req: AuthRequest, res: Response) => {
         // Copy the linked circle's caregiver team (except the creator, already admin).
         if (linkCircleId && copy_members === true) {
             await client.query(
-                `INSERT INTO circle_members (circle_id, user_id, role, color)
-                 SELECT $1, user_id, role, color FROM circle_members
+                `INSERT INTO circle_members (circle_id, user_id, role, color, role_review)
+                 SELECT $1, user_id, role, color, role_review FROM circle_members
                  WHERE circle_id = $2 AND user_id <> $3
                  ON CONFLICT (circle_id, user_id) DO NOTHING`,
                 [circle.id, linkCircleId, req.userId]
@@ -174,8 +174,8 @@ router.get('/:circleId', circleMiddleware, async (req: CircleRequest, res: Respo
             query('SELECT * FROM care_circles WHERE id = $1', [req.circleId]),
             query(`SELECT ${recipientFieldsFor(req.circleRole)} FROM care_recipients WHERE circle_id = $1`, [req.circleId]),
             query(
-                `SELECT m.id, m.circle_id, m.user_id, m.role, m.color, m.created_at,
-                        u.name, u.email, u.avatar_url
+                `SELECT m.id, m.circle_id, m.user_id, m.role, m.role_review, m.color, m.created_at,
+                        u.name, u.email, u.avatar_url, u.phone
                  FROM circle_members m
                  JOIN users u ON u.id = m.user_id
                  WHERE m.circle_id = $1
@@ -191,10 +191,11 @@ router.get('/:circleId', circleMiddleware, async (req: CircleRequest, res: Respo
         // profile_editable: the "Edit profile" button, only where lib/profile allows it.
         const isAdmin = req.circleRole === 'admin';
         const around = isAdmin ? await membershipsAroundUsers(membersResult.rows.map((m) => m.user_id)) : [];
-        const members = membersResult.rows.map((m) => ({
-            ...m,
-            profile_editable: isAdmin && canEditMemberProfile(around, req.userId!, m.user_id),
-        }));
+        // The phone shows here only to the admin who may edit it; the circle sees it in Contacts, if shared there.
+        const members = membersResult.rows.map(({ phone, ...m }) => {
+            const profile_editable = isAdmin && canEditMemberProfile(around, req.userId!, m.user_id);
+            return { ...m, profile_editable, ...(profile_editable ? { phone } : {}) };
+        });
 
         res.json({
             success: true,
@@ -412,8 +413,9 @@ router.put('/:circleId/household', circleMiddleware, requireAdmin, async (req: C
 router.put('/:circleId/members/:memberId', circleMiddleware, requireAdmin, async (req: CircleRequest, res: Response) => {
     const lang = langFromRequest(req);
     try {
-        const { role, color } = req.body;
-        const validRoles = ['admin', 'family', 'professional', 'neighbor', 'viewer'];
+        const { color } = req.body;
+        const role = legacyRole(req.body.role);
+        const validRoles: string[] = CIRCLE_ROLES;
 
         const memberResult = await query(
             'SELECT id, role FROM circle_members WHERE id = $1 AND circle_id = $2',
@@ -442,6 +444,8 @@ router.put('/:circleId/members/:memberId', circleMiddleware, requireAdmin, async
             }
             fields.push(`role = $${idx++}`);
             values.push(role);
+            // An admin picking the role (even the same one) settles a migrated "professional".
+            fields.push('role_review = FALSE');
         }
 
         if (typeof color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(color)) {

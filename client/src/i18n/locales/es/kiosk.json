@@ -42,7 +42,9 @@
     "roles": {
       "admin": "Familia",
       "family": "Familia",
-      "professional": "Profesional",
+      "nurse": "Enfermero/a",
+      "helper": "Auxiliar a domicilio",
+      "physio": "Fisioterapeuta",
       "neighbor": "Vecino/a",
       "viewer": "Persona cercana"
     }
@@ -231,6 +233,7 @@
       "friend": "Amigo/a o vecino/a",
       "caregiver": "Auxiliar a domicilio",
       "nurse": "Enfermero/a",
+      "physio": "Fisioterapeuta",
       "doctor": "Médico o cita",
       "other": "Otro"
     },
@@ -246,7 +249,10 @@
       "triggers": "Lo que le molesta",
       "calming": "Lo que le calma",
       "emergency": "En caso de urgencia"
-    }
+    },
+    "tasksTitle": "Sus tareas",
+    "taskTick": "¿Hecho?",
+    "taskDone": "Hecho"
   },
   "reminder": {
     "title": "Es la hora de tus medicamentos",

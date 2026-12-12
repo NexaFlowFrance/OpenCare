@@ -6,6 +6,7 @@
 // Le cercle actif est résolu depuis localStorage (la clé qu'utilise
 // ApiClient.setCircleId), faute d'en-tête X-Circle-Id dans le mock.
 import { SUPPORTED_LANGUAGES } from '../i18n';
+import { CARE_WORKER_ROLES, type CircleRole } from '../lib/roles';
 import { createSeed, type CircleData, type DemoStore, type Json } from './seed';
 import { detectIntent, answerIntent, hasDistressSignal, distressHint, type CompanionFactsInput, type CompanionLang } from './companionAnswers';
 
@@ -489,7 +490,7 @@ function equityWindow(c: CircleData, start: Date, end: Date): Json[] {
         return t >= start.getTime() && t < end.getTime();
     };
     return c.members
-        .filter((m) => ['admin', 'family', 'professional'].includes(m.role))
+        .filter((m) => ['admin', 'family', ...CARE_WORKER_ROLES].includes(m.role))
         .map((m) => ({
             member_id: m.id,
             user_id: m.user_id,
@@ -542,6 +543,11 @@ function enrichTask(c: CircleData, task: Json): Json {
             .map((m) => ({ id: m!.id, color: m!.color, name: m!.name })),
     };
 }
+
+// Comme routes/contacts.ts : la categorie d'un membre dans les Contacts.
+const MEMBER_CATEGORIES: Record<CircleRole, string> = {
+    admin: 'family', family: 'family', nurse: 'nurse', helper: 'aide', physio: 'physio', neighbor: 'neighbor', viewer: 'other',
+};
 
 const sortTasks = (tasks: Json[]): Json[] =>
     [...tasks].sort((a, b) => {
@@ -877,6 +883,8 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     if (path === '/api/auth/profile') {
         if (typeof body.name === 'string' && body.name.trim()) store.user.name = body.name.trim();
         if ('avatar_url' in body) store.user.avatar_url = body.avatar_url ?? null;
+        if ('phone' in body) store.user.phone = typeof body.phone === 'string' && body.phone.trim() ? body.phone.trim() : null;
+        if (typeof body.share_phone === 'boolean') store.user.share_phone = body.share_phone;
         return ok({ user: store.user });
     }
     // Mot de passe oublie : la demo n'envoie rien, elle montre le parcours
@@ -934,7 +942,11 @@ async function route(method: string, path: string, q: Record<string, string>, bo
                 if (body.settings && typeof body.settings === 'object') {
                     const patch = body.settings as Record<string, unknown>;
                     for (const key of Object.keys(patch)) {
-                        if (key !== 'unit_system' && key !== 'week_start' && key !== 'emergency_numbers' && key !== 'aid_types') throw new Error('Unknown setting: ' + key);
+                        if (key !== 'unit_system' && key !== 'week_start' && key !== 'emergency_numbers' && key !== 'aid_types' && key !== 'contacts_show_members') throw new Error('Unknown setting: ' + key);
+                    }
+                    if (patch.contacts_show_members !== undefined) {
+                        if (typeof patch.contacts_show_members !== 'boolean') throw new Error('contacts_show_members must be true or false');
+                        target.settings = { ...(target.settings as Json), contacts_show_members: patch.contacts_show_members };
                     }
                     if (patch.unit_system !== undefined) {
                         if (patch.unit_system !== 'metric' && patch.unit_system !== 'imperial') throw new Error('unit_system must be metric or imperial');
@@ -1280,6 +1292,7 @@ async function route(method: string, path: string, q: Record<string, string>, bo
             category: body.category || 'other', is_completed: false,
             due_date: body.due_date || null, frequency: body.frequency || null, priority: body.priority || null,
             assigned_to: Array.isArray(body.assigned_to) ? body.assigned_to : [],
+            assigned_role: body.assigned_role || null,
             completed_at: null, completed_by: null, created_at: naiveNow(),
         };
         c.tasks.unshift(task);
@@ -1416,7 +1429,16 @@ async function route(method: string, path: string, q: Record<string, string>, bo
 
     // ── Contacts ─────────────────────────────────────────────────────────────
     if (path === '/api/contacts' && method === 'GET') {
-        return ok([...c.contacts].sort((a, b) => String(a.name).localeCompare(String(b.name))));
+        // Comme le serveur : les membres en lecture seule si le cercle l'a choisi.
+        const members = (c.settings as Json)?.contacts_show_members === true
+            ? c.members.filter((m) => !c.contacts.some((k) => String(k.name).trim().toLowerCase() === String(m.name).trim().toLowerCase()
+                || (m.email && String(k.email ?? '').trim().toLowerCase() === String(m.email).toLowerCase()))).map((m) => ({
+                id: m.id, member_role: m.role, name: m.name, email: m.email, phone: m.share_phone === true ? m.phone ?? null : null,
+                category: MEMBER_CATEGORIES[m.role as CircleRole] ?? 'other',
+                organization: null, phone2: null, address: null, has_key: false, notes: null,
+            }))
+            : [];
+        return ok([...c.contacts, ...members].sort((a, b) => String(a.name).localeCompare(String(b.name))));
     }
     if (path === '/api/contacts' && method === 'POST') {
         const contact = {
