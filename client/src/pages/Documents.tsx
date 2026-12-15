@@ -116,6 +116,7 @@ const Documents: React.FC = () => {
     const [fileProcessing, setFileProcessing] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const fileSelectionVersion = useRef(0);
 
     const [preview, setPreview] = useState<PreviewState | null>(null);
     const [previewLoading, setPreviewLoading] = useState(false);
@@ -164,7 +165,17 @@ const Documents: React.FC = () => {
 
     // ── Upload / edit ─────────────────────────────────────────────
 
+    const handleDialogOpenChange = (open: boolean) => {
+        if (!open) {
+            fileSelectionVersion.current += 1;
+            setFileProcessing(false);
+        }
+        setDialogOpen(open);
+    };
+
     const openUpload = () => {
+        fileSelectionVersion.current += 1;
+        setFileProcessing(false);
         setEditingDoc(null);
         setForm(emptyForm);
         setFormError('');
@@ -174,6 +185,8 @@ const Documents: React.FC = () => {
     };
 
     const openEdit = (doc: DocumentItem) => {
+        fileSelectionVersion.current += 1;
+        setFileProcessing(false);
         setEditingDoc(doc);
         setForm({ title: doc.title, category: doc.category, notes: doc.notes ?? '' });
         setFormError('');
@@ -184,9 +197,11 @@ const Documents: React.FC = () => {
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
+        const selectionVersion = ++fileSelectionVersion.current;
         setFormError('');
         setFileDataUrl(null);
         setFileName('');
+        setFileProcessing(false);
         if (!file) return;
 
         if (file.type === 'application/pdf') {
@@ -194,12 +209,20 @@ const Documents: React.FC = () => {
                 setFormError(t('documents:errors.fileTooLarge'));
                 return;
             }
+            setFileProcessing(true);
             try {
                 const dataUrl = await readAsDataUrl(file);
+                if (selectionVersion !== fileSelectionVersion.current) return;
                 setFileDataUrl(dataUrl);
                 setFileName(file.name);
             } catch {
-                setFormError(t('documents:errors.fileType'));
+                if (selectionVersion === fileSelectionVersion.current) {
+                    setFormError(t('documents:errors.fileType'));
+                }
+            } finally {
+                if (selectionVersion === fileSelectionVersion.current) {
+                    setFileProcessing(false);
+                }
             }
             return;
         }
@@ -208,6 +231,7 @@ const Documents: React.FC = () => {
             setFileProcessing(true);
             try {
                 const compressed = await compressImage(file);
+                if (selectionVersion !== fileSelectionVersion.current) return;
                 if (!compressed) {
                     setFormError(t('documents:errors.compressFailed'));
                     return;
@@ -215,9 +239,13 @@ const Documents: React.FC = () => {
                 setFileDataUrl(compressed);
                 setFileName(file.name);
             } catch {
-                setFormError(t('documents:errors.fileType'));
+                if (selectionVersion === fileSelectionVersion.current) {
+                    setFormError(t('documents:errors.fileType'));
+                }
             } finally {
-                setFileProcessing(false);
+                if (selectionVersion === fileSelectionVersion.current) {
+                    setFileProcessing(false);
+                }
             }
             return;
         }
@@ -251,7 +279,7 @@ const Documents: React.FC = () => {
             } else {
                 await api.post('/api/documents', { ...payload, file: fileDataUrl });
             }
-            setDialogOpen(false);
+            handleDialogOpenChange(false);
             void loadDocuments();
         } catch (err) {
             console.error('Failed to save document:', err);
@@ -440,7 +468,7 @@ const Documents: React.FC = () => {
             {/* Upload / edit dialog */}
             <Dialog
                 open={dialogOpen}
-                onOpenChange={setDialogOpen}
+                onOpenChange={handleDialogOpenChange}
                 title={editingDoc ? t('documents:dialog.editTitle') : t('documents:dialog.uploadTitle')}
                 description={editingDoc ? undefined : t('documents:dialog.uploadDescription')}
             >
@@ -520,7 +548,7 @@ const Documents: React.FC = () => {
                         </div>
                     ) : null}
                     <div className="flex justify-end gap-3 pt-2">
-                        <Button type="button" variant="secondary" onClick={() => setDialogOpen(false)}>
+                        <Button type="button" variant="secondary" onClick={() => handleDialogOpenChange(false)}>
                             {t('common:actions.cancel')}
                         </Button>
                         <Button type="submit" disabled={submitting || fileProcessing}>
