@@ -30,7 +30,7 @@
     },
     "overrides": {
         "serialize-javascript": "7.1.4",
-        "qs": "6.16.2"
+        "qs": "6.16.3"
     },
     "engines": {
         "node": ">=20.0.0",
