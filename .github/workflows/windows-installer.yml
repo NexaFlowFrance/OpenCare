@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version à compiler (ex. 1.2.4)"
+        description: "Version à compiler (ex. 1.3.0)"
         required: false
-        default: "1.2.4"
+        default: "1.3.0"
 
 permissions:
   contents: write
