@@ -218,6 +218,8 @@ const Journal: React.FC = () => {
     const [content, setContent] = useState('');
     const [entryType, setEntryType] = useState<EntryType>('note');
     const [occurredAt, setOccurredAt] = useState(() => toLocalInputValue(new Date()));
+    // L'heure suit l'horloge tant que l'aidant ne l'a pas choisie: une page restee ouverte ne date pas les saisies dans le passe.
+    const occurredAtEditedRef = useRef(false);
     const [photos, setPhotos] = useState<string[]>([]);
     const [photoError, setPhotoError] = useState('');
     const [publishing, setPublishing] = useState(false);
@@ -284,6 +286,14 @@ const Journal: React.FC = () => {
         void refresh({ spinner: true, reset: true });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeCircle?.id, typeFilter, showChanges]);
+
+    // Le champ date affiche l'heure courante tant qu'elle n'a pas ete modifiee.
+    useEffect(() => {
+        const id = window.setInterval(() => {
+            if (!occurredAtEditedRef.current) setOccurredAt(toLocalInputValue(new Date()));
+        }, 30_000);
+        return () => window.clearInterval(id);
+    }, []);
 
     // Temps réel: un autre membre publie, modifie ou supprime une entrée.
     useWebSocketUpdates('journal', () => {
@@ -362,6 +372,7 @@ const Journal: React.FC = () => {
         setContent('');
         setPhotos([]);
         setPhotoError('');
+        occurredAtEditedRef.current = false;
         setOccurredAt(toLocalInputValue(new Date()));
         setVitalValue('');
         setVitalValue2('');
@@ -535,7 +546,9 @@ const Journal: React.FC = () => {
                 content: trimmed,
                 photos,
             };
-            if (occurredAt) payload.occurred_at = new Date(occurredAt).toISOString();
+            // Un onglet en arriere-plan ralentit le minuteur: l'heure non modifiee est prise a l'envoi.
+            if (!occurredAtEditedRef.current) payload.occurred_at = new Date().toISOString();
+            else if (occurredAt) payload.occurred_at = new Date(occurredAt).toISOString();
             if (vitalData) payload.data = vitalData;
 
             await api.post('/api/journal', payload);
@@ -790,7 +803,10 @@ const Journal: React.FC = () => {
                                             label={t('journal:composer.dateLabel')}
                                             type="datetime-local"
                                             value={occurredAt}
-                                            onChange={(e) => setOccurredAt(e.target.value)}
+                                            onChange={(e) => {
+                                                occurredAtEditedRef.current = true;
+                                                setOccurredAt(e.target.value);
+                                            }}
                                         />
                                     </div>
                                     <input
