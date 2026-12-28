@@ -40,6 +40,14 @@ export const VISITOR_TYPES: VisitorType[] = ['family', 'friend', ...Object.value
 /** Professionals on the kiosk: they can leave a note and confirm the doses due now. */
 export const PROFESSIONAL_VISITOR_TYPES: VisitorType[] = [...Object.values(CARE_JOBS), 'doctor'];
 
+/** The visitor type a member stands for on the kiosk, by role. */
+export const MEMBER_VISITOR_TYPE: Record<CircleRole, VisitorType> = { admin: 'family', family: 'family', ...CARE_JOBS, neighbor: 'friend', viewer: 'other' };
+
+/** The Contacts category matching each visitor type (members are filed the same way). */
+export const VISITOR_CONTACT_CATEGORY: Record<VisitorType, string> = {
+    family: 'family', friend: 'neighbor', caregiver: 'aide', nurse: 'nurse', physio: 'physio', doctor: 'doctor', other: 'other',
+};
+
 /** The tasks shown on the kiosk during a visit, by visitor type; other types get none. */
 export const VISITOR_TASK_ROLE: Partial<Record<VisitorType, TaskRole>> = {
     family: 'family',

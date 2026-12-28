@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcrypt';
 import { query, getClient } from '../db';
 import { authMiddleware } from '../middleware/auth';
-import { circleMiddleware, requireContentWriter, JOURNAL_WRITER_ROLES, CARE_WORKER_ROLES, CircleRequest, CircleRole } from '../middleware/circle';
+import { circleMiddleware, requireRole, requireContentWriter, JOURNAL_WRITER_ROLES, CARE_WORKER_ROLES, CircleRequest, CircleRole } from '../middleware/circle';
 import { kioskOrMember, allowDeviceOr, requireDevice, kioskSender, KioskRequest, KioskDeviceKind } from '../middleware/kioskDevice';
 import { broadcastToCircle } from '../lib/broadcaster';
 import { createNotification } from '../lib/notifications';
@@ -16,6 +16,7 @@ import { loadRules, createHelpRequest, resolveTargets } from '../lib/escalation'
 import { fetchImmichRandomPhoto } from '../services/integrations/immich';
 import { checkIn, checkOut, addVisitNote, VISITOR_TYPES, VisitorType } from '../lib/visits';
 import { VISITOR_TASK_ROLE, kioskTaskScope } from '../lib/taskRoles';
+import { VISITOR_CONTACT_CATEGORY } from '../lib/roles';
 import { assertSafeIntegrationUrl, UnsafeUrlError } from '../utils/urlGuard';
 import { langFromRequest, pickLang, textLang, type TextLang, type Lang } from '../lib/i18n';
 
@@ -360,6 +361,40 @@ router.post('/visits/check-in', kioskOrMember(), allowDeviceOr(...JOURNAL_WRITER
         res.json({ success: true, data: visit });
     } catch (error) {
         console.error('Kiosk visit check-in error:', error);
+        res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+});
+
+// GET /api/kiosk/visits/names?type=nurse : names to tap instead of typing, for the
+// visitor type picked: the last ten visitors of that type, then the Contacts of the
+// matching category. Admin and family sessions only: a paired screen has no role,
+// so anyone walking past it never sees who came before.
+router.get('/visits/names', kioskOrMember(), requireRole('admin', 'family'), async (req: KioskRequest, res: Response) => {
+    try {
+        const type = req.query.type as VisitorType;
+        if (!VISITOR_TYPES.includes(type)) {
+            return res.status(400).json({ success: false, error: 'type required' });
+        }
+        const [recent, contacts] = await Promise.all([
+            query(
+                `SELECT visitor_name AS name FROM (
+                     SELECT DISTINCT ON (lower(visitor_name)) visitor_name, checked_in_at
+                     FROM visits WHERE circle_id = $1 AND visitor_type = $2
+                     ORDER BY lower(visitor_name), checked_in_at DESC
+                 ) latest
+                 ORDER BY checked_in_at DESC
+                 LIMIT 10`,
+                [req.circleId, type]
+            ),
+            query('SELECT name FROM contacts WHERE circle_id = $1 AND category = $2 ORDER BY name', [req.circleId, VISITOR_CONTACT_CATEGORY[type]]),
+        ]);
+        const seen = new Set<string>();
+        const names = [...recent.rows, ...contacts.rows]
+            .map((r) => String(r.name).trim())
+            .filter((n) => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase()));
+        res.json({ success: true, data: names });
+    } catch (error) {
+        console.error('Kiosk visitor names error:', error);
         res.status(500).json({ success: false, error: 'Internal server error' });
     }
 });

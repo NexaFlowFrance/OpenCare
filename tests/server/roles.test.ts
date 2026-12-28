@@ -24,6 +24,15 @@ describe('one list of roles', () => {
         expect(client.TASK_ROLES).toEqual(server.TASK_ROLES);
         expect(client.VISITOR_TYPES).toEqual(server.VISITOR_TYPES);
         expect(client.PROFESSIONAL_VISITOR_TYPES).toEqual(server.PROFESSIONAL_VISITOR_TYPES);
+        expect(client.MEMBER_VISITOR_TYPE).toEqual(server.MEMBER_VISITOR_TYPE);
+        expect(client.VISITOR_CONTACT_CATEGORY).toEqual(server.VISITOR_CONTACT_CATEGORY);
+    });
+
+    it('members keep the Contacts category they had, and the kiosk offers them under the matching visitor type', () => {
+        const category = (role: server.CircleRole) => server.VISITOR_CONTACT_CATEGORY[server.MEMBER_VISITOR_TYPE[role]];
+        expect(Object.fromEntries(server.CIRCLE_ROLES.map((role) => [role, category(role)]))).toEqual({
+            admin: 'family', family: 'family', nurse: 'nurse', helper: 'aide', physio: 'physio', neighbor: 'neighbor', viewer: 'other',
+        });
     });
 
     it('shared matches the server', () => {

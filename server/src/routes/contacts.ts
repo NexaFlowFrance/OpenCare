@@ -6,7 +6,7 @@ import { broadcastToCircle } from '../lib/broadcaster';
 import { editAction, logChange } from '../lib/changeLog';
 import { getPublicSettings } from '../lib/circleSettings';
 import { sameContactPerson } from '../lib/normalize';
-import type { CircleRole } from '../lib/roles';
+import { MEMBER_VISITOR_TYPE, VISITOR_CONTACT_CATEGORY, type CircleRole } from '../lib/roles';
 
 const router = Router();
 
@@ -20,16 +20,6 @@ const OPTIONAL_TEXT_FIELDS = ['organization', 'phone', 'phone2', 'email', 'addre
 const cleanOptionalText = (value: unknown): string | null =>
     typeof value === 'string' && value.trim() ? value.trim() : null;
 
-// A circle role shown as a contact category. Typed by role: a new one must get its entry.
-const MEMBER_CATEGORIES: Record<CircleRole, string> = {
-    admin: 'family',
-    family: 'family',
-    nurse: 'nurse',
-    helper: 'aide',
-    physio: 'physio',
-    neighbor: 'neighbor',
-    viewer: 'other',
-};
 
 // The circle's address book, readable by every member. With the circle setting
 // contacts_show_members, the members are listed too, read-only: their details
@@ -60,7 +50,7 @@ router.get('/', async (req: CircleRequest, res: Response) => {
         const contacts = result.rows.filter((row) => !row.member_role);
         const data = result.rows
             .filter((row) => !row.member_role || !contacts.some((c) => sameContactPerson(c, row)))
-            .map((row) => (row.member_role ? { ...row, category: MEMBER_CATEGORIES[row.member_role as CircleRole] ?? 'other' } : row));
+            .map((row) => (row.member_role ? { ...row, category: VISITOR_CONTACT_CATEGORY[MEMBER_VISITOR_TYPE[row.member_role as CircleRole]] ?? 'other' } : row));
         res.json({ success: true, data });
     } catch (error) {
         console.error('List contacts error:', error);
