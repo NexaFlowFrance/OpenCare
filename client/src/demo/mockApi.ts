@@ -6,7 +6,7 @@
 // Le cercle actif est résolu depuis localStorage (la clé qu'utilise
 // ApiClient.setCircleId), faute d'en-tête X-Circle-Id dans le mock.
 import { SUPPORTED_LANGUAGES } from '../i18n';
-import { CARE_WORKER_ROLES, type CircleRole } from '../lib/roles';
+import { CARE_WORKER_ROLES, MEMBER_VISITOR_TYPE, VISITOR_CONTACT_CATEGORY, type CircleRole, type VisitorType } from '../lib/roles';
 import { createSeed, type CircleData, type DemoStore, type Json } from './seed';
 import { detectIntent, answerIntent, hasDistressSignal, distressHint, type CompanionFactsInput, type CompanionLang } from './companionAnswers';
 
@@ -543,11 +543,6 @@ function enrichTask(c: CircleData, task: Json): Json {
             .map((m) => ({ id: m!.id, color: m!.color, name: m!.name })),
     };
 }
-
-// Comme routes/contacts.ts : la categorie d'un membre dans les Contacts.
-const MEMBER_CATEGORIES: Record<CircleRole, string> = {
-    admin: 'family', family: 'family', nurse: 'nurse', helper: 'aide', physio: 'physio', neighbor: 'neighbor', viewer: 'other',
-};
 
 const sortTasks = (tasks: Json[]): Json[] =>
     [...tasks].sort((a, b) => {
@@ -1434,7 +1429,7 @@ async function route(method: string, path: string, q: Record<string, string>, bo
             ? c.members.filter((m) => !c.contacts.some((k) => String(k.name).trim().toLowerCase() === String(m.name).trim().toLowerCase()
                 || (m.email && String(k.email ?? '').trim().toLowerCase() === String(m.email).toLowerCase()))).map((m) => ({
                 id: m.id, member_role: m.role, name: m.name, email: m.email, phone: m.share_phone === true ? m.phone ?? null : null,
-                category: MEMBER_CATEGORIES[m.role as CircleRole] ?? 'other',
+                category: VISITOR_CONTACT_CATEGORY[MEMBER_VISITOR_TYPE[m.role as CircleRole]] ?? 'other',
                 organization: null, phone2: null, address: null, has_key: false, notes: null,
             }))
             : [];
@@ -1857,6 +1852,16 @@ async function route(method: string, path: string, q: Record<string, string>, bo
             c.journal.unshift({ id: uid(), circle_id: c.id, author_user_id: null, caregiver_link_id: null, author_name: visit.visitor_name, type: 'visit', content, data: { source: 'kiosk_visitor', visit_id: visit.id, note: true }, occurred_at: naiveNow(), created_at: naiveNow(), photos: [] });
             return ok(visit);
         }
+    }
+    if (path === '/api/kiosk/visits/names' && method === 'GET') {
+        const type = String(q.type) as VisitorType;
+        const seen = new Set<string>();
+        const recent = [...c.visits].filter((v) => v.visitor_type === type)
+            .sort((a, b) => String(b.checked_in_at).localeCompare(String(a.checked_in_at)))
+            .map((v) => String(v.visitor_name)).filter((n) => !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase())).slice(0, 10);
+        const contacts = c.contacts.filter((k) => k.category === VISITOR_CONTACT_CATEGORY[type]).map((k) => String(k.name))
+            .sort().filter((n) => !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase()));
+        return ok([...recent, ...contacts]);
     }
     if (path === '/api/visits' && method === 'GET') {
         const from = q.from ? `${q.from}T00:00:00` : '0000';

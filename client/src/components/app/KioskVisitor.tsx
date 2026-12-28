@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, ArrowLeft, ArrowRight, Users, HeartHandshake, Stethoscope, Syringe, PersonStanding, BriefcaseMedical, UserRound, Check, Pill, PenLine, LogOut, ClipboardList, ListChecks } from 'lucide-react';
 import { api } from '../../lib/api';
+import { getKioskToken } from '../../lib/kioskDevice';
 import { formatAmount } from '../../lib/medications';
-import { VISITOR_TYPES, PROFESSIONAL_VISITOR_TYPES, type VisitorType } from '../../lib/roles';
+import { VISITOR_TYPES, PROFESSIONAL_VISITOR_TYPES, MEMBER_VISITOR_TYPE, type CircleRole, type VisitorType } from '../../lib/roles';
 
 /**
  * Parcours visiteur du mode Kiosk : type, prenom, arrivee notee.
@@ -74,6 +75,17 @@ const KioskVisitor: React.FC<Props> = ({ recipientName, members, dueNow, activeV
     // Tâches confiées au rôle du visiteur (infirmier, aide, famille), cochables pendant la visite.
     const [roleTasks, setRoleTasks] = useState<RoleTask[]>([]);
     const [tickedIds, setTickedIds] = useState<string[]>([]);
+    // Derniers visiteurs et Contacts du type choisi, a toucher plutot qu'a taper : sessions admin/famille seulement (le serveur refuse le reste).
+    const [knownNames, setKnownNames] = useState<string[]>([]);
+    useEffect(() => {
+        setKnownNames([]);
+        if (!type || activeVisit || getKioskToken()) return;
+        let live = true;
+        api.get<{ success: boolean; data: string[] }>(`/api/kiosk/visits/names?type=${type}`)
+            .then((res) => { if (live) setKnownNames(res.success && Array.isArray(res.data) ? res.data : []); })
+            .catch(() => undefined);
+        return () => { live = false; };
+    }, [type, activeVisit]);
     const visitId = visit?.id;
     useEffect(() => {
         if (!visitId) return;
@@ -225,25 +237,32 @@ const KioskVisitor: React.FC<Props> = ({ recipientName, members, dueNow, activeV
                                 className="w-full rounded-2xl px-5 py-4 font-bold outline-none"
                                 style={{ ...fs(30), border: `2px solid ${C.border}`, backgroundColor: C.card, color: C.text }}
                             />
-                            {members.length > 0 && !isPro && (
-                                <div>
-                                    <p className="mb-2 font-bold" style={{ ...fs(18), color: C.muted }}>{t('kiosk:visitor.namePick')}</p>
-                                    <div className="flex flex-wrap gap-2">
-                                        {members.map((m) => (
-                                            <button
-                                                key={m.id}
-                                                type="button"
-                                                onClick={() => { setName(m.name); setMemberId(m.id); }}
-                                                aria-pressed={memberId === m.id}
-                                                className="min-h-[52px] rounded-full px-5 font-bold"
-                                                style={{ ...fs(18), backgroundColor: memberId === m.id ? C.blue : C.card, color: memberId === m.id ? '#fff' : C.text, border: `1px solid ${C.border}` }}
-                                            >
-                                                {m.name}
-                                            </button>
-                                        ))}
+                            {(() => {
+                                // Only the names of the type picked: members of that role, then recent visitors and Contacts of it.
+                                const typeMembers = members.filter((m) => MEMBER_VISITOR_TYPE[m.role as CircleRole] === type);
+                                const others = knownNames.filter((n) => !typeMembers.some((m) => m.name.toLowerCase() === n.toLowerCase()));
+                                const chip = (key: string, label: string, pressed: boolean, onPick: () => void) => (
+                                    <button
+                                        key={key}
+                                        type="button"
+                                        onClick={onPick}
+                                        aria-pressed={pressed}
+                                        className="min-h-[52px] rounded-full px-5 font-bold"
+                                        style={{ ...fs(18), backgroundColor: pressed ? C.blue : C.card, color: pressed ? '#fff' : C.text, border: `1px solid ${C.border}` }}
+                                    >
+                                        {label}
+                                    </button>
+                                );
+                                return (typeMembers.length > 0 || others.length > 0) && (
+                                    <div>
+                                        <p className="mb-2 font-bold" style={{ ...fs(18), color: C.muted }}>{t('kiosk:visitor.namePick')}</p>
+                                        <div className="flex flex-wrap gap-2">
+                                            {typeMembers.map((m) => chip(`m:${m.id}`, m.name, memberId === m.id, () => { setName(m.name); setMemberId(m.id); }))}
+                                            {others.map((n) => chip(`n:${n}`, n, !memberId && name === n, () => { setName(n); setMemberId(null); }))}
+                                        </div>
                                     </div>
-                                </div>
-                            )}
+                                );
+                            })()}
                             <div className="grid grid-cols-2 gap-3">
                                 <button type="button" onClick={() => setStep('type')} className="flex min-h-[64px] items-center justify-center gap-2 rounded-2xl font-bold" style={{ ...fs(20), ...tile }}>
                                     <ArrowLeft className="h-6 w-6" aria-hidden="true" />{t('kiosk:visitor.back')}
