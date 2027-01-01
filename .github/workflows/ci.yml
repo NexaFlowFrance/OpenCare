@@ -94,6 +94,17 @@ jobs:
           docker compose logs --tail=200 server
           exit 1
 
+      - name: Check that the client serves its pages directly
+        run: |
+          for path in / /kiosk /kiosk/ /medications; do
+            code=$(curl -s -o /tmp/page.html -w '%{http_code}' "http://localhost:3000$path")
+            if [ "$code" != 200 ] || ! grep -q 'id="root"' /tmp/page.html; then
+              echo "$path answered $code instead of the app"
+              exit 1
+            fi
+          done
+          curl -fsS -o /dev/null http://localhost:3000/kiosk/hero.jpg
+
       - name: Run smoke API
         run: npm run smoke:api
 
