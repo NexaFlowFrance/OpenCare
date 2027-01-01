@@ -162,6 +162,11 @@ verify=$(curl -sS -X POST "$API_BASE/api/kiosk/pin/verify" -H "Content-Type: app
 echo "$verify" | jq -e '.data.ok == true' >/dev/null
 visit=$(curl -sS -X POST "$API_BASE/api/kiosk/visits/check-in" -H "Content-Type: application/json" -H "X-Kiosk-Token: $kiosk_token" -d '{"visitor_type":"nurse","visitor_name":"Camille"}')
 echo "$visit" | jq -e '.success == true and .data.visitor_type == "nurse" and .data.checked_out_at == null' >/dev/null
+# Noms proposes a l'arrivee : les visiteurs passes ne sortent jamais sur un ecran appaire.
+request GET "/api/kiosk/visits/names?type=nurse" | jq -e '.data | index("Camille") != null' >/dev/null
+request GET "/api/kiosk/visits/names?type=doctor" | jq -e '.data | index("Camille") == null' >/dev/null
+names_device=$(curl -sS -o /dev/null -w "%{http_code}" "$API_BASE/api/kiosk/visits/names?type=nurse" -H "X-Kiosk-Token: $kiosk_token")
+[[ "$names_device" == "403" ]] || { echo "[FAIL] a paired screen read past visitors (got $names_device)"; exit 1; }
 visit_id=$(echo "$visit" | jq -r '.data.id')
 dash=$(request GET "/api/dashboard")
 echo "$dash" | jq -e '.data.attention | type == "array" and (map(.kind) | index("visitor_present") != null)' >/dev/null
@@ -280,6 +285,8 @@ NTOKEN=$(echo "$nreg" | jq -r '.data.token')
 as_neighbor() { curl -sS "$API_BASE$1" -H "Authorization: Bearer $NTOKEN" -H "X-Circle-Id: $CIRCLE_ID"; }
 n_digests=$(curl -sS -o /dev/null -w "%{http_code}" "$API_BASE/api/digests" -H "Authorization: Bearer $NTOKEN" -H "X-Circle-Id: $CIRCLE_ID")
 [[ "$n_digests" == "403" ]] || { echo "[FAIL] neighbor read the weekly digests (got $n_digests)"; exit 1; }
+n_names=$(curl -sS -o /dev/null -w "%{http_code}" "$API_BASE/api/kiosk/visits/names?type=nurse" -H "Authorization: Bearer $NTOKEN" -H "X-Circle-Id: $CIRCLE_ID")
+[[ "$n_names" == "403" ]] || { echo "[FAIL] neighbor read past visitors (got $n_names)"; exit 1; }
 request GET "/api/digests" >/dev/null
 request GET "/api/journal" | jq -e 'any(.data[]; .type == "incident" or .type == "medication")' >/dev/null
 as_neighbor "/api/journal" | jq -e '(.data | length > 0) and all(.data[]; .type != "vital" and .type != "medication" and .type != "incident")' >/dev/null

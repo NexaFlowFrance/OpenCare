@@ -20,7 +20,6 @@ const OPTIONAL_TEXT_FIELDS = ['organization', 'phone', 'phone2', 'email', 'addre
 const cleanOptionalText = (value: unknown): string | null =>
     typeof value === 'string' && value.trim() ? value.trim() : null;
 
-
 // The circle's address book, readable by every member. With the circle setting
 // contacts_show_members, the members are listed too, read-only: their details
 // come from their account (member_role marks them; PUT and DELETE never find them).
