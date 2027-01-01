@@ -100,5 +100,9 @@ export const sameContactPerson = (
     member: { name: string; email: string | null },
 ): boolean => {
     const text = (value: string | null) => (value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
-    return text(contact.name) === text(member.name) || (Boolean(member.email) && text(contact.email) === text(member.email));
+    const contactName = text(contact.name);
+    const memberName = text(member.name);
+    const contactEmail = text(contact.email);
+    const memberEmail = text(member.email);
+    return (Boolean(contactName) && contactName === memberName) || (Boolean(memberEmail) && contactEmail === memberEmail);
 };
