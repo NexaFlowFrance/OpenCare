@@ -29,4 +29,9 @@ describe('sameContactPerson', () => {
         const husband = { ...member({}), phone: '04 78 00 00 00' };
         expect(sameContactPerson(spouse, husband)).toBe(false);
     });
+
+    it('ne confond pas deux fiches dont le nom ou l e-mail est vide ou compose d espaces', () => {
+        expect(sameContactPerson(contact({ email: null }), member({ email: '   ' }))).toBe(false);
+        expect(sameContactPerson(contact({ name: '   ', email: null }), member({ name: '', email: null }))).toBe(false);
+    });
 });
